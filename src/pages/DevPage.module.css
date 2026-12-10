@@ -1,0 +1,125 @@
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding-inline-end: 64px; /* room for the sound toggle */
+}
+
+.header p {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.block {
+  padding: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.block h2 {
+  font-size: 1.25rem;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.7;
+}
+
+.stage {
+  height: 280px;
+}
+
+.device {
+  width: 96px;
+  height: 96px;
+  border-radius: 28px;
+  background: var(--navy);
+  box-shadow: inset 0 0 0 6px #0f1a30;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.signalBtn {
+  flex-direction: column;
+  min-width: 170px;
+  box-shadow: inset 0 0 0 2px var(--kind);
+}
+
+.signalBtn :global(.mono) {
+  font-size: 0.75rem;
+  opacity: 0.65;
+  font-weight: 400;
+}
+
+.log {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  min-height: 3rem;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.swatch {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+
+.swatch span {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-button);
+  box-shadow: inset 0 0 0 1px rgb(27 42 74 / 0.15);
+}
+
+.fontHeading {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.75rem;
+  margin: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.fig {
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+  border-radius: 16px;
+}
+
+.fig figcaption {
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.list {
+  margin: 0;
+  columns: 2 260px;
+  font-size: 0.75rem;
+}

@@ -1,0 +1,23 @@
+# dependencies & build
+node_modules/
+dist/
+*.local
+
+# env & secrets (Supabase keys, any API keys) — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+supabase/.temp/
+
+# editors / OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+npm-debug.log*
+
+# Vercel
+.vercel
