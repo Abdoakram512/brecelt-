@@ -1,0 +1,73 @@
+.map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ground {
+  fill: #efe9dd;
+}
+
+.river {
+  fill: #cfe7e3;
+}
+
+.block {
+  fill: #e2dacb;
+}
+
+.park {
+  fill: #d7e6d3;
+}
+
+.road {
+  fill: none;
+  stroke: #fbf9f4;
+  stroke-width: 26;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.light,
+.lightGlow {
+  fill: none;
+  stroke: var(--teal);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.light {
+  stroke-width: 7;
+}
+
+.lightGlow {
+  stroke-width: 22;
+  opacity: 0.25;
+  filter: blur(6px);
+}
+
+.dot {
+  fill: var(--surface);
+  stroke: var(--teal);
+  stroke-width: 6;
+  opacity: 0;
+}
+
+.building {
+  fill: var(--navy);
+}
+
+.buildingIcon {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.back {
+  /* the reply runs back on the same street, in the same light */
+  stroke-width: 9;
+}

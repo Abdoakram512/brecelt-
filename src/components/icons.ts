@@ -2,7 +2,23 @@
  * Tile symbols (24×24, stroked). One source for both the DOM tiles (SVG) and the
  * bracelet screen's CanvasTexture (Path2D), so the two always look the same.
  */
-export type IconName = 'why' | 'message' | 'inside' | 'team' | 'contact' | 'water' | 'call' | 'back' | 'home' | 'school';
+export type IconName =
+  | 'why'
+  | 'message'
+  | 'inside'
+  | 'team'
+  | 'contact'
+  | 'water'
+  | 'call'
+  | 'back'
+  | 'home'
+  | 'school'
+  | 'ok'
+  | 'heart'
+  | 'again'
+  | 'pin'
+  | 'edit'
+  | 'drag';
 
 export const ICONS: Record<IconName, string[]> = {
   why: [
@@ -26,4 +42,10 @@ export const ICONS: Record<IconName, string[]> = {
   back: ['M10 6l6 6-6 6'],
   home: ['M4 11l8-6.5 8 6.5', 'M6 9.6V20h12V9.6', 'M10 20v-5h4v5'],
   school: ['M3 9l9-5 9 5-9 5z', 'M7 11.3V16c1.4 1.4 3 2 5 2s3.6-.6 5-2v-4.7', 'M21 9v5'],
+  ok: ['M4.5 12.5l4.8 4.8L19.5 7'],
+  heart: ['M12 20s-7.5-4.6-7.5-10.1A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z'],
+  again: ['M4.5 12a7.5 7.5 0 1 0 2.2-5.3', 'M4.5 4v4.5H9'],
+  pin: ['M12 21s6.5-6.1 6.5-11.2a6.5 6.5 0 1 0-13 0C5.5 14.9 12 21 12 21z', 'M12 12.3a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5z'],
+  edit: ['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4'],
+  drag: ['M8 8l-4 4 4 4', 'M16 8l4 4-4 4', 'M4 12h16'],
 };

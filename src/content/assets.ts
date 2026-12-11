@@ -149,3 +149,6 @@ export const SCENE_ANCHORS = {
   desktop: { mother: [0.24, 0.4], boyWrist: [0.7, 0.7] },
   mobile: { mother: [0.24, 0.32], boyWrist: [0.66, 0.74] },
 } as const satisfies Record<'desktop' | 'mobile', Record<'mother' | 'boyWrist', readonly [number, number]>>;
+
+/** Where the phone's screen is inside Z4 (fractions of the image) — the notification card sits there. */
+export const PHONE_SCREEN_IN_Z4 = { x: 0.405, y: 0.2, w: 0.19 } as const;

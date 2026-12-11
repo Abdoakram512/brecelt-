@@ -64,6 +64,19 @@ export const site = {
 
   journey: {
     exampleNeed: final('أريد ماء'),
+    /** Need tiles the visitor can send. The plan names two; the rest come from the presentation. */
+    needs: [
+      { icon: 'water', label: final('أريد ماء') },
+      { icon: 'contact', label: final('أريد التواصل مع والدي') },
+      { icon: 'message', label: todo('need 3 (from the presentation needs screen)') },
+      { icon: 'message', label: todo('need 4 (from the presentation needs screen)') },
+    ] as const,
+    /** The mother's quick replies — shown as symbols; these are their screen-reader labels. */
+    replies: [
+      { icon: 'ok', label: proposed('تمام') },
+      { icon: 'heart', label: proposed('جاية حالًا') },
+    ] as const,
+    again: proposed('ابعت رسالة تانية'),
     childName: temp('ليلى'),
     features: {
       dashboard: final('لوحة المتابعة'),
