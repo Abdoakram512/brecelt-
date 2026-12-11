@@ -37,9 +37,17 @@ export type SignalEvent = {
 type Listener = (e: SignalEvent) => void;
 const listeners = new Set<Listener>();
 
-export function signal(kind: SignalKind): SignalEvent {
-  playSound(SIGNAL_SOUND[kind]);
-  const vibrated = vibrate(kind);
+export type SignalOptions = {
+  /** Play a different sound for this moment (e.g. A1 on wake, A2 on a tile) or none. */
+  sound?: AudioCode | null;
+  /** Skip the vibration (e.g. when a vibration just fired). Default true. */
+  haptic?: boolean;
+};
+
+export function signal(kind: SignalKind, opts: SignalOptions = {}): SignalEvent {
+  const sound = opts.sound === undefined ? SIGNAL_SOUND[kind] : opts.sound;
+  if (sound) playSound(sound);
+  const vibrated = opts.haptic === false ? false : vibrate(kind);
   const event: SignalEvent = {
     kind,
     color: SIGNAL_COLORS[kind],

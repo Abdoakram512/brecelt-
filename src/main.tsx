@@ -14,8 +14,10 @@ resumeSoundOnFirstGesture();
  * Dev-only pages. The `import.meta.env.DEV &&` guard lets Vite drop them (and
  * their chunks) from the production build entirely.
  *   /dev → fire each signal, see every asset placeholder
+ *   /lab → tune the procedural bracelet, save og.png / poster.webp
  */
 const DevPage = import.meta.env.DEV ? lazy(() => import('./pages/DevPage')) : null;
+const Lab = import.meta.env.DEV ? lazy(() => import('./three/Lab')) : null;
 
 function Root() {
   const path = window.location.pathname.replace(/\/+$/, '');
@@ -23,6 +25,13 @@ function Root() {
     return (
       <Suspense fallback={null}>
         <DevPage />
+      </Suspense>
+    );
+  }
+  if (Lab && path === '/lab') {
+    return (
+      <Suspense fallback={null}>
+        <Lab />
       </Suspense>
     );
   }

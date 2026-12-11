@@ -1,9 +1,10 @@
-import type { ElementType, HTMLAttributes } from 'react';
+import type { ElementType, HTMLAttributes, Ref } from 'react';
 import type { Txt } from '../content/types';
 
 type Props = HTMLAttributes<HTMLElement> & {
   t: Txt;
   as?: ElementType;
+  ref?: Ref<HTMLElement>;
 };
 
 /** Renders a copy entry from site.ts / team.ts; placeholders get a dashed outline in dev. */

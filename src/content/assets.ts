@@ -125,7 +125,7 @@ export const AUDIO = {
 
 export const STILLS = {
   OG: { kind: 'still', code: 'OG', note: 'Share image, shot from /lab', placeholder: true, src: '/media/og.png', width: 1200, height: 630 },
-  POSTER: { kind: 'still', code: 'POSTER', note: 'Still of the model shown until Three.js loads (<100KB)', placeholder: true, src: '/media/poster.webp', width: 1200, height: 1200 },
+  POSTER: { kind: 'still', code: 'POSTER', note: 'Still of the model shown until Three.js loads (<100KB)', placeholder: false, src: '/media/poster.webp', width: 1200, height: 1200 },
 } as const satisfies Record<string, StillAsset>;
 
 export type ImageCode = keyof typeof IMAGES;

@@ -1,0 +1,231 @@
+import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import * as THREE from 'three';
+import { onSignal, type SignalEvent } from '../core/signal';
+import { DEFAULT_DIMS, EXPLODE, partHome, screenZ, type Dims, bodyCenterZ } from './dims';
+import { useClaspTexture, useEngravedTexture, hitName } from './EngravedStrap';
+import { accentGeometry, bodyGeometry, claspGeometry, ledRingGeometry, screenGeometry, strapGeometry } from './geometry';
+
+export type BraceletProps = {
+  dims?: Dims;
+  /** Asleep (dim screen, faint ring) or awake. Animates internally. */
+  awake?: boolean;
+  /** 0 = assembled, 1 = fully apart; each part moves along its own axis. */
+  exploded?: number;
+  /** Resting colour of the LED ring (signals flash their own colour on top). */
+  ledColor?: string;
+  /** What the screen shows (board CanvasTexture). Black when omitted. */
+  screenTexture?: THREE.Texture | null;
+  /** Names engraved along the strap, supervisor on the clasp. */
+  names?: string[];
+  supervisor?: string;
+  highlightName?: number;
+  onNameClick?: (index: number) => void;
+  /** Flash the LED ring on every signal() (default true). */
+  reactToSignals?: boolean;
+  /** Called every frame with the screen mesh (used to pin the DOM board on it). */
+  onScreenFrame?: (screen: THREE.Mesh) => void;
+  children?: ReactNode;
+};
+
+const NAVY = '#1B2A4A';
+const TEAL = '#17A89A';
+const GOLD = '#E8B04B';
+const METAL = '#C7CCD3';
+
+function vec(part: string, d: Dims, e: number): [number, number, number] {
+  const h = partHome(part, d);
+  const o = EXPLODE[part] ?? [0, 0, 0];
+  return [h[0] + o[0] * e, h[1] + o[1] * e, h[2] + o[2] * e];
+}
+
+/** Light envelope of a signal at time t (ms since it fired): one bump per vibration beat. */
+function envelope(ev: SignalEvent, t: number): number {
+  let v = 0;
+  for (const [start, dur] of ev.beats) {
+    const x = t - start;
+    if (x < 0) continue;
+    if (x < 60) v = Math.max(v, x / 60);
+    else if (x < dur) v = Math.max(v, 1);
+    else v = Math.max(v, Math.max(0, 1 - (x - dur) / 450));
+  }
+  return v;
+}
+
+/**
+ * The bracelet, built procedurally in Three.js from basic shapes — no GLB.
+ * Every part is a named mesh in one group: strap, accent, body, screen, led_ring,
+ * motor, battery, chip, clasp.
+ */
+export function BraceletModel({
+  dims = DEFAULT_DIMS,
+  awake = true,
+  exploded = 0,
+  ledColor = TEAL,
+  screenTexture = null,
+  names,
+  supervisor,
+  highlightName = -1,
+  onNameClick,
+  reactToSignals = true,
+  onScreenFrame,
+  children,
+}: BraceletProps) {
+  const d = dims;
+  const geo = useMemo(
+    () => ({
+      strap: strapGeometry(d),
+      accent: accentGeometry(d),
+      body: bodyGeometry(d),
+      screen: screenGeometry(d),
+      ring: ledRingGeometry(d),
+      clasp: claspGeometry(),
+      motor: new THREE.CylinderGeometry(0.33, 0.33, 0.2, 32).rotateX(Math.PI / 2),
+      battery: new THREE.BoxGeometry(1.5, 0.85, 0.2),
+      chip: new THREE.BoxGeometry(0.62, 0.62, 0.08),
+    }),
+    [d],
+  );
+  useEffect(() => () => Object.values(geo).forEach((g) => g.dispose()), [geo]);
+
+  const engraved = useEngravedTexture(names ?? [], d, highlightName);
+  const claspTex = useClaspTexture(supervisor ?? '');
+  const hasNames = (names?.length ?? 0) > 0;
+
+  const mats = useMemo(
+    () => ({
+      strap: new THREE.MeshPhysicalMaterial({ color: NAVY, roughness: 0.8, sheen: 0.4, sheenColor: new THREE.Color('#3a4f7a') }),
+      accent: new THREE.MeshStandardMaterial({ color: TEAL, roughness: 0.55 }),
+      body: new THREE.MeshPhysicalMaterial({ color: NAVY, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5 }),
+      screen: new THREE.MeshPhysicalMaterial({
+        color: '#04070d',
+        roughness: 0.18,
+        specularIntensity: 0.2, // dark glass: a faint sheen, not a grey mirror
+        clearcoat: 0,
+        clearcoatRoughness: 0.1,
+        emissive: new THREE.Color('#ffffff'),
+        emissiveIntensity: 0,
+        toneMapped: false, // keep the board's colours crisp, like a real display
+        envMapIntensity: 0.4,
+      }),
+      ring: new THREE.MeshStandardMaterial({ color: '#0b1220', emissive: new THREE.Color(ledColor), emissiveIntensity: 0.1, roughness: 0.4, toneMapped: false }),
+      metal: new THREE.MeshStandardMaterial({ color: METAL, metalness: 0.75, roughness: 0.32 }),
+      clasp: new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.85, roughness: 0.3 }),
+    }),
+    [], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
+
+  // textures → materials
+  useEffect(() => {
+    mats.strap.map = hasNames ? engraved.texture : null;
+    mats.strap.color.set(hasNames ? '#ffffff' : NAVY);
+    mats.strap.needsUpdate = true;
+  }, [mats, hasNames, engraved.texture]);
+  useEffect(() => {
+    mats.clasp.map = supervisor ? claspTex : null;
+    mats.clasp.color.set(supervisor ? '#ffffff' : GOLD);
+    mats.clasp.needsUpdate = true;
+  }, [mats, supervisor, claspTex]);
+  useEffect(() => {
+    mats.screen.emissiveMap = screenTexture;
+    // no texture → the screen glows its own dark navy, not grey
+    mats.screen.emissive.set(screenTexture ? '#ffffff' : '#0d1628');
+    mats.screen.needsUpdate = true;
+  }, [mats, screenTexture]);
+
+  // signals → LED ring
+  const lastSignal = useRef<SignalEvent | null>(null);
+  useEffect(() => {
+    if (!reactToSignals) return;
+    return onSignal((e) => (lastSignal.current = e));
+  }, [reactToSignals]);
+
+  const refs = {
+    screen: useRef<THREE.Mesh>(null),
+    ring: useRef<THREE.Mesh>(null),
+    body: useRef<THREE.Mesh>(null),
+    strap: useRef<THREE.Mesh>(null),
+    accent: useRef<THREE.Mesh>(null),
+    motor: useRef<THREE.Mesh>(null),
+    battery: useRef<THREE.Mesh>(null),
+    chip: useRef<THREE.Mesh>(null),
+    clasp: useRef<THREE.Mesh>(null),
+  };
+  const anim = useRef({ wake: awake ? 1 : 0, ex: exploded });
+  const restColor = useMemo(() => new THREE.Color(ledColor), [ledColor]);
+  const tmpColor = useMemo(() => new THREE.Color(), []);
+
+  useFrame((_, dt) => {
+    const a = anim.current;
+    a.wake = THREE.MathUtils.damp(a.wake, awake ? 1 : 0, 3.2, dt);
+    a.ex = THREE.MathUtils.damp(a.ex, exploded, 9, dt);
+    const e = a.ex;
+
+    const set = (r: RefObject<THREE.Mesh | null>, part: string) => {
+      const m = r.current;
+      if (!m) return;
+      const p = vec(part, d, e);
+      m.position.set(p[0], p[1], p[2]);
+    };
+    // screen & ring are positioned by their centre, not partHome's corner anchor
+    const sz = screenZ(d);
+    refs.screen.current?.position.set(0, 0, sz + EXPLODE.screen![2] * e);
+    refs.ring.current?.position.set(0, 0, sz - 0.006 + EXPLODE.led_ring![2] * e);
+    refs.body.current?.position.set(0, 0, bodyCenterZ(d) + EXPLODE.body![2] * e);
+    refs.strap.current?.position.set(0, 0, EXPLODE.strap![2] * e);
+    refs.accent.current?.position.set(0, 0, EXPLODE.accent![2] * e);
+    set(refs.motor, 'motor');
+    set(refs.battery, 'battery');
+    set(refs.chip, 'chip');
+    set(refs.clasp, 'clasp');
+    const inner = e > 0.01;
+    [refs.motor, refs.battery, refs.chip].forEach((r) => r.current && (r.current.visible = inner));
+
+    mats.screen.emissiveIntensity = 0.04 + 0.96 * a.wake;
+
+    // LED: resting glow + signal envelope in the signal's colour
+    let pulse = 0;
+    const ev = lastSignal.current;
+    if (ev) {
+      const t = performance.now() - ev.at;
+      if (t > ev.totalMs + 800) lastSignal.current = null;
+      else pulse = envelope(ev, t);
+    }
+    tmpColor.copy(restColor);
+    if (ev && pulse > 0) tmpColor.lerp(new THREE.Color(ev.color.hex), Math.min(1, pulse * 1.4));
+    mats.ring.emissive.copy(tmpColor);
+    mats.ring.emissiveIntensity = 0.08 + 0.5 * a.wake + 0.85 * pulse;
+
+    if (onScreenFrame && refs.screen.current) onScreenFrame(refs.screen.current);
+  });
+
+  const strapClick = (ev: ThreeEvent<MouseEvent>) => {
+    if (!onNameClick || !ev.uv) return;
+    const i = hitName(ev.uv, engraved.boxes);
+    if (i >= 0) {
+      ev.stopPropagation();
+      onNameClick(i);
+    }
+  };
+
+  return (
+    <group name="bracelet">
+      <mesh ref={refs.strap} name="strap" geometry={geo.strap} material={mats.strap} castShadow onClick={strapClick} />
+      <mesh ref={refs.accent} name="accent" geometry={geo.accent} material={mats.accent} />
+      <mesh ref={refs.body} name="body" geometry={geo.body} material={mats.body} castShadow />
+      <mesh ref={refs.screen} name="screen" geometry={geo.screen} material={mats.screen} />
+      <mesh ref={refs.ring} name="led_ring" geometry={geo.ring} material={mats.ring} />
+      <mesh ref={refs.motor} name="motor" geometry={geo.motor} material={mats.metal} visible={false} />
+      <mesh ref={refs.battery} name="battery" geometry={geo.battery} material={mats.metal} visible={false} />
+      <mesh ref={refs.chip} name="chip" geometry={geo.chip} material={mats.metal} visible={false} />
+      <mesh ref={refs.clasp} name="clasp" geometry={geo.clasp} material={mats.clasp} rotation={[0, Math.PI, 0]} />
+      {children}
+    </group>
+  );
+}
+
+/** World-space anchor of a part for labels, given the current explode amount. */
+export function partAnchor(part: string, d: Dims, e: number): [number, number, number] {
+  return vec(part, d, e);
+}

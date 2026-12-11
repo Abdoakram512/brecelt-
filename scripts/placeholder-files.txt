@@ -41,4 +41,3 @@ public/media/Z4.webp
 public/media/Z5-m.webp
 public/media/Z5.webp
 public/media/og.png
-public/media/poster.webp
