@@ -22,4 +22,36 @@ Result: full body, three views, plain cream background. Waiting for the owner's 
 Character sheet of an Egyptian mother in her thirties, soft teal hijab, cream long-sleeve top, kind face, front view, side view and back view on a plain cream background. + STYLE
 ```
 
-Result: three views, but waist-up and on an Egyptian courtyard background instead of plain cream. Waiting for the owner's decision (keep, or redo with a changed prompt).
+Result: three views, but waist-up and on an Egyptian courtyard background instead of plain cream. Owner asked for a redo.
+
+## C2 (v2) — mother character sheet, stricter prompt · 2026-12-11 · Dreamina Unlimited mode (0 credits)
+
+```
+Full-body character turnaround sheet of an Egyptian mother in her thirties, soft teal hijab, cream long-sleeve top and long cream skirt, kind face, three full-length views from head to feet: front view, side view and back view, standing side by side, isolated on a seamless flat plain cream studio background, no environment, no scenery, no props. + STYLE
+```
+
+C1 approved by the owner (2026-12-11).
+
+## Sounds — ElevenLabs (Bevonta account) · 2026-12-11
+
+Sound Effects v3, duration Auto (the length is in the prompt), prompt influence 30%, 4 variants each — variant #1 is used unless the owner picks another in the ElevenLabs history.
+
+| Code | Prompt | Length |
+| --- | --- | --- |
+| A1 | soft electronic power-on hum that swells gently, warm, 1 second | 1.0s |
+| A2 | soft rounded tap on a rubber button, subtle, 0.2 seconds | 0.5s |
+| A3 | gentle airy whoosh rising upward, light, 0.6 seconds | — |
+| A4 | warm two-note notification chime, friendly, 0.8 seconds | — |
+| A5 | two short soft low buzzes like a smartwatch vibration | 2.0s |
+| A6 | one long soft low buzz like a smartwatch vibration, 1 second | — |
+| A7 | three soft buzzes getting slightly stronger each time | — |
+| A8 | soft continuous air movement, smooth and quiet, 2 seconds | — |
+| A9 | soft precise mechanical separation, small parts gliding apart | 3.0s |
+| A10 | a woman's voice calling a name from another room, heavily muffled as if through water, fading out | — |
+| A11 | three tiny soft bell-like ticks in a gentle rhythm, 0.6 seconds | 0.6s |
+
+A12 — ElevenLabs Music v2.5, 1:00, instrumental, 1 variant (900 credits), result titled "Quiet Ascent":
+
+```
+calm minimal ambient loop, soft piano and warm pads, hopeful, 60 seconds, seamless loop
+```
