@@ -82,11 +82,7 @@ function drawEngraved(
   ctx.restore();
 }
 
-/**
- * Wraps a u coordinate drawing: names that straddle u = 1 are drawn twice (u and u − 1).
- * The canvas is mirrored horizontally (u increases right → left on screen when viewed
- * from outside), so text reads correctly on the outer face.
- */
+/** Names that straddle u = 1 are drawn twice (at u and u − 1) so the seam is invisible. */
 function drawStrap(canvas: HTMLCanvasElement, names: string[], boxes: NameBox[], highlight: number) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -99,9 +95,6 @@ function drawStrap(canvas: HTMLCanvasElement, names: string[], boxes: NameBox[],
   ctx.direction = 'rtl';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  // mirror X so text is not reversed on the outside of the band
-  ctx.translate(TW, 0);
-  ctx.scale(-1, 1);
   boxes.forEach((b) => {
     const name = names[b.index];
     if (!name) return;
@@ -152,8 +145,8 @@ export function useEngravedTexture(names: string[], d: Dims, highlight: number) 
 export function useClaspTexture(text: string) {
   const texture = useMemo(() => {
     const c = document.createElement('canvas');
-    c.width = 1024;
-    c.height = 512;
+    c.width = 512; // plate across the band
+    c.height = 1280; // plate along the strap
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
@@ -166,22 +159,27 @@ export function useClaspTexture(text: string) {
       const c = texture.image as HTMLCanvasElement;
       const ctx = c.getContext('2d');
       if (!ctx) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = '#E8B04B';
       ctx.fillRect(0, 0, c.width, c.height);
+      // the clasp's long side runs along the strap (the plate's v axis): write along it
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.translate(-c.height / 2, -c.width / 2);
       if (text) {
         ctx.direction = 'rtl';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        let size = 150;
+        let size = 120;
         ctx.font = `700 ${size}px Alexandria, sans-serif`;
-        while (ctx.measureText(text).width > c.width * 0.86 && size > 30) {
+        while (ctx.measureText(text).width > c.height * 0.88 && size > 30) {
           size -= 6;
           ctx.font = `700 ${size}px Alexandria, sans-serif`;
         }
         ctx.fillStyle = 'rgba(255,240,200,0.6)';
-        ctx.fillText(text, c.width / 2 + 3, c.height / 2 + 4);
+        ctx.fillText(text, c.height / 2 + 3, c.width / 2 + 4);
         ctx.fillStyle = '#6b4a12';
-        ctx.fillText(text, c.width / 2, c.height / 2);
+        ctx.fillText(text, c.height / 2, c.width / 2);
       }
       texture.needsUpdate = true;
     };

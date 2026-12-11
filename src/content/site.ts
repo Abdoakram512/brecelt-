@@ -122,6 +122,7 @@ export const site = {
     soundOn: proposed('إيقاف الصوت'),
     /** Screen-reader label of the sleeping bracelet (the visitor taps it to wake it). */
     wake: proposed('صحّي الإسورة'),
+    close: proposed('إغلاق'),
   },
 } as const;
 

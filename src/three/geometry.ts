@@ -144,7 +144,8 @@ export function bodyGeometry(d: Dims): THREE.BufferGeometry {
 }
 
 export function claspGeometry(): THREE.BufferGeometry {
-  return new RoundedBoxGeometry(1.5, 0.8, 0.32, 4, 0.12);
+  // long along the strap (Y at the back of the wrist), narrow across it
+  return new RoundedBoxGeometry(0.85, 2.1, 0.32, 4, 0.14);
 }
 
 /** Half-height, in v, of the strap's flat outer face (text must stay inside 0.5 ± this). */

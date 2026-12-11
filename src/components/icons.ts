@@ -18,7 +18,8 @@ export type IconName =
   | 'again'
   | 'pin'
   | 'edit'
-  | 'drag';
+  | 'drag'
+  | 'close';
 
 export const ICONS: Record<IconName, string[]> = {
   why: [
@@ -48,4 +49,5 @@ export const ICONS: Record<IconName, string[]> = {
   pin: ['M12 21s6.5-6.1 6.5-11.2a6.5 6.5 0 1 0-13 0C5.5 14.9 12 21 12 21z', 'M12 12.3a2.5 2.5 0 1 0 0-5a2.5 2.5 0 0 0 0 5z'],
   edit: ['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4'],
   drag: ['M8 8l-4 4 4 4', 'M16 8l4 4-4 4', 'M4 12h16'],
+  close: ['M6 6l12 12', 'M18 6L6 18'],
 };

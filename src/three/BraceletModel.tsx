@@ -21,6 +21,7 @@ export type BraceletProps = {
   supervisor?: string;
   highlightName?: number;
   onNameClick?: (index: number) => void;
+  onClaspClick?: () => void;
   /** Flash the LED ring on every signal() (default true). */
   reactToSignals?: boolean;
   /** Called every frame with the screen mesh (used to pin the DOM board on it). */
@@ -67,6 +68,7 @@ export function BraceletModel({
   supervisor,
   highlightName = -1,
   onNameClick,
+  onClaspClick,
   reactToSignals = true,
   onScreenFrame,
   children,
@@ -201,7 +203,7 @@ export function BraceletModel({
   });
 
   const strapClick = (ev: ThreeEvent<MouseEvent>) => {
-    if (!onNameClick || !ev.uv) return;
+    if (!onNameClick || !ev.uv || ev.delta > 8) return; // a drag is not a tap
     const i = hitName(ev.uv, engraved.boxes);
     if (i >= 0) {
       ev.stopPropagation();
@@ -219,7 +221,18 @@ export function BraceletModel({
       <mesh ref={refs.motor} name="motor" geometry={geo.motor} material={mats.metal} visible={false} />
       <mesh ref={refs.battery} name="battery" geometry={geo.battery} material={mats.metal} visible={false} />
       <mesh ref={refs.chip} name="chip" geometry={geo.chip} material={mats.metal} visible={false} />
-      <mesh ref={refs.clasp} name="clasp" geometry={geo.clasp} material={mats.clasp} rotation={[0, Math.PI, 0]} />
+      <mesh
+        ref={refs.clasp}
+        name="clasp"
+        geometry={geo.clasp}
+        material={mats.clasp}
+        rotation={[0, Math.PI, 0]}
+        onClick={(ev) => {
+          if (!onClaspClick || ev.delta > 8) return;
+          ev.stopPropagation();
+          onClaspClick();
+        }}
+      />
       {children}
     </group>
   );
