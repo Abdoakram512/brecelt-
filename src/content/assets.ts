@@ -139,3 +139,13 @@ export const ALL_ASSETS: readonly Asset[] = [
   ...Object.values(AUDIO),
   ...Object.values(STILLS),
 ];
+
+/**
+ * Points in the Problem scene, as fractions of the image (x, y from top-left).
+ * Defaults follow the P1 prompt (mother in the doorway on one side, boy on the rug);
+ * nudge them once the real P1/P2 arrive — no other code changes.
+ */
+export const SCENE_ANCHORS = {
+  desktop: { mother: [0.24, 0.4], boyWrist: [0.7, 0.7] },
+  mobile: { mother: [0.24, 0.32], boyWrist: [0.66, 0.74] },
+} as const satisfies Record<'desktop' | 'mobile', Record<'mother' | 'boyWrist', readonly [number, number]>>;

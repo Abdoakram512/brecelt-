@@ -74,7 +74,17 @@ export function AssetImage({
 }
 
 /** Silent looping video (V1, V2) with its still as poster. */
-export function AssetVideo({ code, className, style }: { code: VideoCode; className?: string; style?: CSSProperties }) {
+export function AssetVideo({
+  code,
+  className,
+  style,
+  onPlaying,
+}: {
+  code: VideoCode;
+  className?: string;
+  style?: CSSProperties;
+  onPlaying?: () => void;
+}) {
   const a = VIDEOS[code];
   const [failed, setFailed] = useState(false);
   if (failed) return <Placeholder code={code} ratio={`${a.width} / ${a.height}`} className={className} style={style} />;
@@ -93,6 +103,7 @@ export function AssetVideo({ code, className, style }: { code: VideoCode; classN
       aria-hidden="true"
       data-placeholder={devFlag(a.placeholder)}
       onError={() => setFailed(true)}
+      onPlaying={onPlaying}
     >
       <source src={a.webm} type="video/webm" />
       <source src={a.mp4} type="video/mp4" onError={() => setFailed(true)} />
