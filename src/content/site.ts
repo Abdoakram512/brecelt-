@@ -54,11 +54,19 @@ export const site = {
       todo('problem line 2 (from the presentation)'),
       todo('problem line 3 (from the presentation)'),
     ],
-    /** One sourced statistic (WHO or CAPMAS) — filled in Phase 0 by web search, never invented. */
+    /**
+     * One sourced statistic — CAPMAS, National Survey of Persons with Disabilities (Jan–Apr 2022),
+     * final results report, section 2-5 (hearing disability): «أشار ٢٣٫٦٪ من ذوي الإعاقة السمعية
+     * أي ما يقارب الربع أن الإعاقة حدثت لهم منذ الولادة». The same table counts 840,174 people with
+     * a hearing disability (all degrees). Wording below is Claude's — the owner confirms it.
+     */
     statistic: {
-      value: todo('one official statistic on deaf / hard-of-hearing children in Egypt'),
-      sourceName: todo('source name (WHO or CAPMAS)'),
-      sourceUrl: { text: '', placeholder: true } as Txt,
+      value: proposed('حوالي ربع ذوي الإعاقة السمعية في مصر (٢٣٫٦٪) حدثت لهم الإعاقة منذ الولادة'),
+      sourceName: proposed('الجهاز المركزي للتعبئة العامة والإحصاء — المسح القومي للأشخاص ذوي الإعاقة ٢٠٢٢'),
+      sourceUrl: {
+        text: 'https://censusinfo.capmas.gov.eg/Metadata-ar-v4.2/index.php/catalog/1922/download/6946',
+        placeholder: false,
+      } as Txt,
     },
   },
 
