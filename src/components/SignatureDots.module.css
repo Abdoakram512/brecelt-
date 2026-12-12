@@ -11,7 +11,7 @@
   border-radius: 50%;
   background: var(--dot-color);
   /* a hairline so yellow stays visible on cream */
-  box-shadow: 0 0 0 1px rgb(27 42 74 / 0.12);
+  box-shadow: 0 0 0 1px rgb(29 39 153 / 0.12);
   opacity: 0.55;
   will-change: transform, opacity;
 }

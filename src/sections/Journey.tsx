@@ -339,7 +339,7 @@ export default function Journey() {
         </div>
         <div ref={cardDash} className={`card ${styles.appCard}`}>
           <span className={styles.cardIcon}>
-            <SignatureDots size={7} paused color="var(--teal)" />
+            <SignatureDots size={7} paused color="var(--mint)" />
           </span>
           <div>
             <T t={site.journey.features.dashboard} as="h3" className={styles.cardTitle} />

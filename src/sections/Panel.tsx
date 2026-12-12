@@ -6,7 +6,7 @@ import { T } from '../components/Text';
 import { site } from '../content/site';
 import type { Txt } from '../content/types';
 import { DUR, prefersReducedMotion } from '../core/motion';
-import type { SectionId } from './boardLayout';
+import { BOARD, type SectionId } from './boardLayout';
 import styles from './Panel.module.css';
 
 gsap.registerPlugin(Flip);
@@ -37,7 +37,7 @@ export function Panel({ id, title, from, closing, onBack, onClosed, children }: 
     if (from && from.isConnected && !reduced) {
       // Flip.fit gives the transform that lays the panel exactly over the tile; animate from it.
       const fit = Flip.fit(el, from, { getVars: true, scale: true }) as gsap.TweenVars;
-      tl.from(el, { ...fit, backgroundColor: '#FFFDF8', duration: DUR.zoom, ease: 'power3.inOut' });
+      tl.from(el, { ...fit, backgroundColor: from.style.getPropertyValue('--tone') || '#FFFFFF', duration: DUR.zoom, ease: 'power3.inOut' });
       tl.fromTo(content, { opacity: 0 }, { opacity: 1, duration: DUR.pulse, ease: 'power1.out' }, DUR.zoom - DUR.pulse * 0.5);
     } else {
       tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: reduced ? DUR.press : DUR.pulse, ease: 'power1.out' });
@@ -65,10 +65,17 @@ export function Panel({ id, title, from, closing, onBack, onClosed, children }: 
   }, [onBack]);
 
   return (
-    <section ref={root} className={styles.panel} data-flip-id={id} aria-labelledby={`h-${id}`} data-section={id}>
+    <section
+      ref={root}
+      className={styles.panel}
+      data-flip-id={id}
+      aria-labelledby={`h-${id}`}
+      data-section={id}
+      style={{ ['--tone' as string]: BOARD.find((b) => b.id === id)?.tone }}
+    >
       <div ref={inner} className={styles.inner}>
         <header className={styles.top}>
-          <button type="button" className={`btn ${styles.back}`} onClick={onBack}>
+          <button type="button" className={styles.back} onClick={onBack}>
             <Icon name="back" size={20} strokeWidth={2.2} />
             <T t={site.board.back} />
           </button>

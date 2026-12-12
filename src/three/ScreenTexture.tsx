@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { DISPLAY_FONT, DISPLAY_WEIGHT, PALETTE } from '../core/palette';
 import { ICONS } from '../components/icons';
 import { BOARD, SCREEN_BG, TILE_RADIUS, type SectionId } from '../sections/boardLayout';
 
@@ -21,7 +22,7 @@ function drawIcon(ctx: CanvasRenderingContext2D, name: keyof typeof ICONS, cx: n
   ctx.translate(cx - size / 2, cy - size / 2);
   ctx.scale(size / 24, size / 24);
   ctx.strokeStyle = color;
-  ctx.lineWidth = 1.9;
+  ctx.lineWidth = 2.2;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ICONS[name].forEach((d) => ctx.stroke(new Path2D(d)));
@@ -54,21 +55,21 @@ export function drawBoard(canvas: HTMLCanvasElement, state: BoardDrawState) {
     const bh = h * H;
     const isBar = item.id === 'support';
     roundRect(ctx, x, y, bw, bh, TILE_RADIUS * W);
-    ctx.fillStyle = isBar ? '#17A89A' : '#FFFDF8';
+    ctx.fillStyle = item.tone;
     ctx.fill();
     if (state.pressed === item.id) {
-      ctx.lineWidth = 10;
-      ctx.strokeStyle = '#E8B04B';
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = PALETTE.paper;
       ctx.stroke();
     }
-    ctx.fillStyle = '#1B2A4A';
-    ctx.font = `700 ${Math.round(W * 0.075)}px Alexandria, "IBM Plex Sans Arabic", sans-serif`;
+    ctx.fillStyle = PALETTE.ink;
+    ctx.font = `${DISPLAY_WEIGHT} ${Math.round(W * 0.088)}px ${DISPLAY_FONT}, "IBM Plex Sans Arabic", sans-serif`;
     if (isBar) {
-      drawIcon(ctx, item.icon, x + bw - bh * 0.55, y + bh / 2, bh * 0.48, '#1B2A4A');
-      ctx.fillText(item.label.text, x + bw / 2 - bh * 0.2, y + bh / 2 + 4);
+      drawIcon(ctx, item.icon, x + bw - bh * 0.55, y + bh / 2, bh * 0.46, PALETTE.ink);
+      ctx.fillText(item.label.text, x + bw / 2 - bh * 0.2, y + bh / 2 + 6);
     } else {
-      drawIcon(ctx, item.icon, x + bw / 2, y + bh * 0.4, bh * 0.4, '#17A89A');
-      ctx.fillText(item.label.text, x + bw / 2, y + bh * 0.78);
+      drawIcon(ctx, item.icon, x + bw / 2, y + bh * 0.36, bh * 0.36, PALETTE.ink);
+      ctx.fillText(item.label.text, x + bw / 2, y + bh * 0.76);
     }
   });
 }
@@ -93,7 +94,7 @@ export function useScreenTexture(state: BoardDrawState): THREE.CanvasTexture {
       texture.needsUpdate = true;
     };
     paint();
-    document.fonts?.load(`700 64px Alexandria`).then(paint, () => undefined);
+    document.fonts?.load(`${DISPLAY_WEIGHT} 64px ${DISPLAY_FONT}`).then(paint, () => undefined);
     return () => {
       alive = false;
     };

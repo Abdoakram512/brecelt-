@@ -1,9 +1,48 @@
+/* Asleep: the world is silent (hush grey).
+   Awake: the bracelet's light floods out from its centre and the page turns sun yellow. */
 .home {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background:
-    radial-gradient(120% 80% at 50% 38%, #fbf9f4 0%, var(--cream) 55%, #ece6da 100%);
+  background: var(--hush);
+  isolation: isolate;
+}
+
+.flood {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sun);
+  clip-path: circle(0 at 50% 50%);
+  transition: clip-path var(--dur-zoom) cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.home[data-awake='true'] .flood {
+  clip-path: circle(150vmax at 50% 50%);
+}
+
+.home[data-instant='true'] .flood {
+  transition: none;
+}
+
+/* the project's name, huge and quiet behind the sleeping bracelet */
+.name {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 15.5vw, 18rem);
+  line-height: 1;
+  color: rgb(29 39 153 / 0.09);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity var(--dur-pulse) ease-out;
+}
+
+.home[data-awake='true'] .name {
+  opacity: 0;
 }
 
 .pulse {
@@ -28,6 +67,7 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .wakeHit {
@@ -37,9 +77,11 @@
   background: transparent;
   cursor: pointer;
   display: grid;
-  align-items: end;
+  align-content: end;
   justify-items: center;
-  padding-bottom: max(9vh, 56px);
+  gap: 0.9rem;
+  padding-bottom: max(8vh, 48px);
+  color: var(--ink);
 }
 
 .wakeHit:focus-visible {
@@ -47,14 +89,19 @@
 }
 
 .wakeHit:focus-visible .dots {
-  outline: 3px solid var(--teal);
+  outline: 3px solid var(--ink);
   outline-offset: 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .dots {
   display: inline-flex;
   padding: 10px 14px;
+}
+
+.wakeLabel {
+  font-weight: 600;
+  font-size: 1rem;
 }
 
 .boardPinned {
@@ -68,72 +115,175 @@
   width: min(86vw, 360px);
   aspect-ratio: 5 / 6;
   translate: -50% -50%;
-  box-shadow: 0 0 0 10px var(--navy), 0 24px 60px rgb(27 42 74 / 0.25);
+  box-shadow: 0 0 0 14px var(--paper);
 }
 
-.lines {
+/* small wordmark, top corner, once awake */
+.mark {
   position: absolute;
-  inset-inline: 0;
-  bottom: max(4vh, 20px);
-  display: grid;
-  justify-items: center;
-  pointer-events: none;
-  padding-inline: 1rem;
-}
-
-.line,
-.mobileLine {
-  background: rgb(255 253 248 / 0.92);
-  border-radius: 999px;
-  padding: 0.35em 1em;
-  box-shadow: 0 6px 20px rgb(27 42 74 / 0.12);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-
-.line {
+  top: max(20px, env(safe-area-inset-top));
+  inset-inline-start: 24px;
   margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: clamp(1.05rem, 2.6vw, 1.6rem);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity var(--dur-pulse) ease-out var(--dur-zoom);
+}
+
+.home[data-awake='true'] .mark {
+  opacity: 1;
+}
+
+/* ── The line, in poster type, either side of the screen ── */
+.headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.half {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: block;
+  font-size: clamp(3rem, 6.2vw, 7.5rem);
+  line-height: 1.02;
   text-align: center;
-  animation: fadeUp var(--dur-pulse) ease-out both;
+  text-wrap: balance;
+  animation: rise var(--dur-pulse) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* RTL reading order: the first half sits right of the screen, the second left of it */
+.first {
+  right: 2vw;
+  left: calc(var(--scr-r, calc(50% + 200px)) + 2vw);
+  animation-delay: calc(var(--dur-zoom) * 0.75);
+}
+
+.second {
+  left: 2vw;
+  right: calc(100% - var(--scr-l, calc(50% - 200px)) + 2vw);
+  animation-delay: calc(var(--dur-zoom) * 0.75 + var(--dur-press));
+}
+
+.ellipsis {
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: -0.05em;
 }
 
 .mobileLine {
   display: none;
 }
 
-@media (max-width: 599px) {
-  .mobileLine {
-    display: block;
+/* Narrow screens: the screen takes the width, so the line goes above and below it */
+@media (max-width: 899px) {
+  .half {
     position: absolute;
-    top: max(18px, env(safe-area-inset-top));
-    inset-inline-start: 16px;
-    inset-inline-end: 76px;
-    margin: 0;
-    width: fit-content;
-    margin-inline: auto;
-    text-align: center;
-    font-family: var(--font-heading);
-    font-weight: 600;
-    font-size: 0.95rem;
-    line-height: 1.35;
-    animation: fadeUp var(--dur-pulse) ease-out var(--dur-zoom) both;
+    top: auto;
+    translate: none;
+    left: 1rem;
+    right: 1rem;
+    font-size: clamp(1.9rem, 6vw, 3rem);
+    line-height: 1.1;
   }
 
-  .line {
-    font-size: 1rem;
+  .first {
+    top: max(5.5vh, 64px);
+  }
+
+  .first::after {
+    content: ' ';
+  }
+
+  .second {
+    bottom: max(5vh, 28px);
+  }
+
+  .mark {
+    display: none;
   }
 }
 
-@keyframes fadeUp {
+/* Phones: the bracelet's screen is the phone's screen */
+@media (max-width: 599px) {
+  /* full-width bands of the page's yellow: the strap runs under them, the line stays clear */
+  .headline {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 0.7rem 1rem max(0.9rem, env(safe-area-inset-bottom));
+    background: var(--sun);
+    text-align: center;
+    font-size: 1.7rem;
+    line-height: 1.15;
+  }
+
+  .half {
+    position: static;
+    display: inline;
+    font-size: inherit;
+    animation-delay: var(--dur-zoom);
+  }
+
+  .first::after {
+    content: ' ';
+  }
+
+  .mobileLine {
+    display: block;
+    position: absolute;
+    top: 0;
+    inset-inline: 0;
+    margin: 0;
+    padding: max(18px, env(safe-area-inset-top)) 18px 12px 76px;
+    background: var(--sun);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.35;
+    color: var(--ink);
+    animation: rise var(--dur-pulse) ease-out var(--dur-zoom) both;
+  }
+
+  .name {
+    font-size: 30vw;
+    white-space: normal;
+    text-align: center;
+    line-height: 0.95;
+  }
+}
+
+@keyframes rise {
   from {
     opacity: 0;
-    translate: 0 8px;
+    translate: 0 calc(-50% + 24px);
   }
   to {
     opacity: 1;
-    translate: 0 0;
+  }
+}
+
+@media (max-width: 899px) {
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flood {
+    transition-duration: var(--dur-press);
   }
 }

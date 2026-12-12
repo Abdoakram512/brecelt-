@@ -1,5 +1,6 @@
 import type { AudioCode } from '../content/assets';
 import { patternBeats, patternLength, vibrate, type SignalKind } from './haptics';
+import { PALETTE } from './palette';
 import { playSound } from './sound';
 
 /**
@@ -12,9 +13,9 @@ export type { SignalKind };
 
 /** Hex values for Three.js materials; CSS uses the matching custom properties. */
 export const SIGNAL_COLORS: Record<SignalKind, { hex: string; css: string }> = {
-  parent: { hex: '#17A89A', css: 'var(--teal)' },
-  school: { hex: '#FFD84D', css: 'var(--yellow)' },
-  urgent: { hex: '#F0807A', css: 'var(--coral)' },
+  parent: { hex: PALETTE.mint, css: 'var(--mint)' },
+  school: { hex: PALETTE.sun, css: 'var(--sun)' },
+  urgent: { hex: PALETTE.coral, css: 'var(--coral)' },
 };
 
 const SIGNAL_SOUND: Record<SignalKind, AudioCode> = {

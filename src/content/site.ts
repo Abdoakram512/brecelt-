@@ -125,6 +125,48 @@ export const site = {
     note: final('المشروع تصور مقترح، لم يُصنع أو يُختبر بعد'),
   },
 
+  /** The scroll story (PLAN.md v2 scenario). Lines are Claude's proposal until the owner approves them. */
+  story: {
+    silence: {
+      hint: proposed('اسكرول عشان تبدأ الحكاية'),
+      soundHint: proposed('شغّل الصوت عشان تسمع اللي هو سامعه'),
+    },
+    call: {
+      first: final('ماما بتنادي…'),
+      second: final('…وهو مش سامع'),
+      muffled: proposed('ده اللي هو سامعه'),
+    },
+    build: {
+      line: proposed('إسورة بتحوّل نداء ماما لنور ورعشة على إيده'),
+      parts: proposed('شاشة، موتور اهتزاز، حلقة ليد، بطارية، شريحة اتصال'),
+    },
+    light: {
+      line: proposed('نفس النداء… بس المرة دي وصل'),
+      replay: proposed('نادي تاني'),
+      phone: proposed('على أندرويد موبايلك هيرعش نفس الرعشة'),
+    },
+    haptics: {
+      title: proposed('كل رعشة ليها معنى'),
+      hint: proposed('دوس على أي واحدة وحسّها'),
+    },
+    journey: {
+      pick: proposed('اختار هو عايز إيه'),
+      sent: proposed('الرسالة طالعة من حوش المدرسة'),
+      arrived: proposed('وصلت لماما'),
+      reply: proposed('رد مكان ماما'),
+      back: proposed('الرد رجع على إيده'),
+    },
+    inside: {
+      title: proposed('من جوه'),
+      hint: proposed('اسكرول والإسورة تتفك'),
+    },
+    team: {
+      title: proposed('اللي عملوها'),
+      hint: proposed('أسامينا محفورة على السوار. دوس على أي اسم.'),
+    },
+    nav: proposed('فصول الحكاية'),
+  },
+
   ui: {
     soundOff: proposed('تشغيل الصوت'),
     soundOn: proposed('إيقاف الصوت'),

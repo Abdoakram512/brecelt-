@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
+import { PALETTE } from '../core/palette';
 import { onSignal, type SignalEvent } from '../core/signal';
 import { DEFAULT_DIMS, EXPLODE, partHome, screenZ, type Dims, bodyCenterZ } from './dims';
 import { useClaspTexture, useEngravedTexture, hitName } from './EngravedStrap';
@@ -26,12 +27,16 @@ export type BraceletProps = {
   reactToSignals?: boolean;
   /** Called every frame with the screen mesh (used to pin the DOM board on it). */
   onScreenFrame?: (screen: THREE.Mesh) => void;
+  /** Driven every frame without re-rendering (the scroll story): overrides `awake` / `exploded`. */
+  live?: { awake: boolean; exploded: number };
   children?: ReactNode;
 };
 
-const NAVY = '#1B2A4A';
-const TEAL = '#17A89A';
-const GOLD = '#E8B04B';
+// ballpoint-blue silicone strap, soft white shell, sun-yellow trim
+const STRAP = PALETTE.ink;
+const SHELL = PALETTE.shell;
+const TRIM = PALETTE.sun;
+const LED = PALETTE.paper; // rests white; signals flash their own colour
 const METAL = '#C7CCD3';
 
 function vec(part: string, d: Dims, e: number): [number, number, number] {
@@ -62,7 +67,7 @@ export function BraceletModel({
   dims = DEFAULT_DIMS,
   awake = true,
   exploded = 0,
-  ledColor = TEAL,
+  ledColor = LED,
   screenTexture = null,
   names,
   supervisor,
@@ -71,6 +76,7 @@ export function BraceletModel({
   onClaspClick,
   reactToSignals = true,
   onScreenFrame,
+  live,
   children,
 }: BraceletProps) {
   const d = dims;
@@ -96,11 +102,11 @@ export function BraceletModel({
 
   const mats = useMemo(
     () => ({
-      strap: new THREE.MeshPhysicalMaterial({ color: NAVY, roughness: 0.8, sheen: 0.4, sheenColor: new THREE.Color('#3a4f7a') }),
-      accent: new THREE.MeshStandardMaterial({ color: TEAL, roughness: 0.55 }),
-      body: new THREE.MeshPhysicalMaterial({ color: NAVY, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5 }),
+      strap: new THREE.MeshPhysicalMaterial({ color: STRAP, roughness: 0.72, sheen: 0.5, sheenColor: new THREE.Color('#6f7cff') }),
+      accent: new THREE.MeshStandardMaterial({ color: TRIM, roughness: 0.5 }),
+      body: new THREE.MeshPhysicalMaterial({ color: SHELL, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.35 }),
       screen: new THREE.MeshPhysicalMaterial({
-        color: '#04070d',
+        color: '#05071a',
         roughness: 0.18,
         specularIntensity: 0.2, // dark glass: a faint sheen, not a grey mirror
         clearcoat: 0,
@@ -110,9 +116,9 @@ export function BraceletModel({
         toneMapped: false, // keep the board's colours crisp, like a real display
         envMapIntensity: 0.4,
       }),
-      ring: new THREE.MeshStandardMaterial({ color: '#0b1220', emissive: new THREE.Color(ledColor), emissiveIntensity: 0.1, roughness: 0.4, toneMapped: false }),
+      ring: new THREE.MeshStandardMaterial({ color: '#10153a', emissive: new THREE.Color(ledColor), emissiveIntensity: 0.1, roughness: 0.4, toneMapped: false }),
       metal: new THREE.MeshStandardMaterial({ color: METAL, metalness: 0.75, roughness: 0.32 }),
-      clasp: new THREE.MeshStandardMaterial({ color: GOLD, metalness: 0.85, roughness: 0.3 }),
+      clasp: new THREE.MeshStandardMaterial({ color: TRIM, metalness: 0.1, roughness: 0.45 }),
     }),
     [], // eslint-disable-line react-hooks/exhaustive-deps
   );
@@ -121,18 +127,18 @@ export function BraceletModel({
   // textures → materials
   useEffect(() => {
     mats.strap.map = hasNames ? engraved.texture : null;
-    mats.strap.color.set(hasNames ? '#ffffff' : NAVY);
+    mats.strap.color.set(hasNames ? '#ffffff' : STRAP);
     mats.strap.needsUpdate = true;
   }, [mats, hasNames, engraved.texture]);
   useEffect(() => {
     mats.clasp.map = supervisor ? claspTex : null;
-    mats.clasp.color.set(supervisor ? '#ffffff' : GOLD);
+    mats.clasp.color.set(supervisor ? '#ffffff' : TRIM);
     mats.clasp.needsUpdate = true;
   }, [mats, supervisor, claspTex]);
   useEffect(() => {
     mats.screen.emissiveMap = screenTexture;
-    // no texture → the screen glows its own dark navy, not grey
-    mats.screen.emissive.set(screenTexture ? '#ffffff' : '#0d1628');
+    // no texture → the screen glows its own dark glass colour, not grey
+    mats.screen.emissive.set(screenTexture ? '#ffffff' : PALETTE.screen);
     mats.screen.needsUpdate = true;
   }, [mats, screenTexture]);
 
@@ -160,8 +166,8 @@ export function BraceletModel({
 
   useFrame((_, dt) => {
     const a = anim.current;
-    a.wake = THREE.MathUtils.damp(a.wake, awake ? 1 : 0, 3.2, dt);
-    a.ex = THREE.MathUtils.damp(a.ex, exploded, 9, dt);
+    a.wake = THREE.MathUtils.damp(a.wake, (live ? live.awake : awake) ? 1 : 0, 3.2, dt);
+    a.ex = THREE.MathUtils.damp(a.ex, live ? live.exploded : exploded, 9, dt);
     const e = a.ex;
 
     const set = (r: RefObject<THREE.Mesh | null>, part: string) => {

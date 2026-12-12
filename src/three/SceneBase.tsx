@@ -21,13 +21,13 @@ export function SceneBase({
       <ambientLight intensity={0.35} />
       <directionalLight position={[3.5, 6, 7]} intensity={1.6} color="#fff6e8" />
       <Environment resolution={128} frames={1}>
-        <color attach="background" args={['#f4f1ea']} />
+        <color attach="background" args={['#fff8dc']} />
         <Lightformer form="rect" intensity={2.2} color="#fffaf0" position={[0, 5, 4]} scale={[10, 4, 1]} />
         <Lightformer form="rect" intensity={1.1} color="#e9f6f4" position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[8, 4, 1]} />
         <Lightformer form="rect" intensity={0.8} color="#fff1dc" position={[6, 0, 1]} rotation-y={-Math.PI / 2} scale={[8, 4, 1]} />
         <Lightformer form="circle" intensity={0.6} color="#ffffff" position={[0, -4, 3]} scale={3} />
       </Environment>
-      <ContactShadows position={[0, shadowY, 0]} scale={shadowScale} blur={2.6} far={4} opacity={shadowOpacity} color="#1B2A4A" frames={shadowFrames} resolution={512} />
+      <ContactShadows position={[0, shadowY, 0]} scale={shadowScale} blur={2.6} far={4} opacity={shadowOpacity} color="#2a1f05" frames={shadowFrames} resolution={512} />
     </>
   );
 }

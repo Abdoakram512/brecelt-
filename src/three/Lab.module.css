@@ -11,7 +11,7 @@
 .panel {
   overflow: auto;
   padding: 1rem;
-  background: var(--surface);
+  background: var(--paper);
   display: grid;
   align-content: start;
   gap: 0.6rem;
@@ -31,7 +31,7 @@
 
 .panel label input[type='range'] {
   grid-column: 1 / -1;
-  accent-color: var(--teal);
+  accent-color: var(--mint);
 }
 
 .panel .check {
@@ -43,15 +43,15 @@
   font: inherit;
   padding: 0.5rem;
   border-radius: 10px;
-  border: 1px solid rgb(27 42 74 / 0.2);
-  background: var(--cream);
+  border: 1px solid rgb(29 39 153 / 0.2);
+  background: var(--wash);
   cursor: pointer;
 }
 
 .panel hr {
   width: 100%;
   border: 0;
-  border-top: 1px solid rgb(27 42 74 / 0.12);
+  border-top: 1px solid rgb(29 39 153 / 0.12);
 }
 
 @media (max-width: 700px) {

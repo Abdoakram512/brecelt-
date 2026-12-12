@@ -2,13 +2,13 @@
   display: grid;
   place-items: center;
   width: 100%;
-  background: #ebe5d8;
-  border-radius: var(--radius-card);
-  color: rgb(27 42 74 / 0.55);
+  background: var(--wash);
+  border-radius: var(--radius-stage);
+  color: var(--ink-soft);
 }
 
 .code {
-  font-family: var(--font-heading);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(1.5rem, 6vw, 3rem);
   letter-spacing: 0.04em;

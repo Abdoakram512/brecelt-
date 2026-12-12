@@ -1,7 +1,7 @@
 .board {
   position: absolute;
   container-type: size;
-  background: #0d1628;
+  background: var(--screen);
   border-radius: var(--board-radius, 24px);
   overflow: hidden;
 }
@@ -16,13 +16,14 @@
   padding: 0;
   cursor: pointer;
   border-radius: 7cqw;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 7.5cqw;
-  line-height: 1.1;
-  color: var(--navy);
+  background: var(--tone, var(--paper));
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 8.8cqw;
+  line-height: 1;
+  color: var(--ink);
   transform-origin: 50% 50%;
-  transition: box-shadow var(--dur-pulse) ease-out;
+  transition: box-shadow var(--dur-press) ease-out;
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
@@ -30,43 +31,42 @@
 
 .tile {
   flex-direction: column;
-  gap: 3cqh;
-  background: var(--surface);
+  gap: 3.5cqh;
 }
 
 .tile .icon {
-  width: 12cqh;
-  height: 12cqh;
-  color: var(--teal);
+  width: 10.8cqh;
+  height: 10.8cqh;
 }
 
 .bar {
   gap: 4cqw;
-  background: var(--teal);
 }
 
 .bar .icon {
-  width: 10cqh;
-  height: 10cqh;
+  width: 9.6cqh;
+  height: 9.6cqh;
 }
 
 .label {
   display: block;
+  /* Lalezar sits low; lift it to the optical centre */
+  translate: 0 -0.06em;
 }
 
 .tile:focus-visible,
 .bar:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 3px;
+  outline: 1cqw solid var(--paper);
+  outline-offset: 1cqw;
 }
 
 .pressed {
-  box-shadow: 0 0 0 1.2cqw var(--gold), 0 0 6cqw 1cqw rgb(232 176 75 / 0.65);
+  box-shadow: 0 0 0 1.4cqw var(--paper);
 }
 
 @media (hover: hover) {
   .tile:hover,
   .bar:hover {
-    box-shadow: 0 0 0 0.6cqw rgb(232 176 75 / 0.85);
+    box-shadow: 0 0 0 0.9cqw rgb(255 255 255 / 0.85);
   }
 }

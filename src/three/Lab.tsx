@@ -61,7 +61,7 @@ export default function Lab() {
     out.height = h;
     const ctx = out.getContext('2d');
     if (!ctx) return;
-    ctx.fillStyle = '#F4F1EA';
+    ctx.fillStyle = '#D9DADF';
     ctx.fillRect(0, 0, w, h);
     const s = Math.max(w / src.width, h / src.height);
     const dw = src.width * s;

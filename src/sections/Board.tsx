@@ -58,6 +58,7 @@ export const Board = forwardRef<HTMLElement, Props>(function Board({ style, clas
           data-tile
           className={item.id === 'support' ? styles.bar : styles.tile}
           style={{
+            ['--tone' as string]: item.tone,
             left: `${item.box[0] * 100}%`,
             top: `${item.box[1] * 100}%`,
             width: `${item.box[2] * 100}%`,
@@ -75,7 +76,7 @@ export const Board = forwardRef<HTMLElement, Props>(function Board({ style, clas
           onClick={(e) => activate(item.id, e.currentTarget)}
         >
           <span className={styles.icon}>
-            <Icon name={item.icon} size="100%" strokeWidth={1.9} />
+            <Icon name={item.icon} size="100%" strokeWidth={2.2} />
           </span>
           <T t={item.label} className={styles.label} />
         </button>

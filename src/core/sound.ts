@@ -90,6 +90,52 @@ export function playSound(code: AudioCode): void {
   howl.play();
 }
 
+/** Stop a sound that may still be playing (e.g. the mother's call when its chapter ends). */
+export function stopSound(code: AudioCode): void {
+  const howl = howls.get(code);
+  if (howl?.playing()) howl.fade(howl.volume(), 0, 300).once('fade', () => howl.stop().volume(UI_VOLUME));
+}
+
+/** Play `code` only if it isn't already playing (for sounds tied to a chapter, not a tap). */
+export function ensurePlaying(code: AudioCode): void {
+  if (!enabled) return;
+  const howl = getHowl(code);
+  if (!howl.playing()) {
+    howl.volume(UI_VOLUME);
+    howl.play();
+  }
+}
+
+/**
+ * Hearing loss, made audible: a low-pass filter on everything the site plays.
+ * 0 = clear, 1 = almost nothing left but a dull hum. Driven by the scroll in the «call» chapter.
+ */
+let muffleNode: BiquadFilterNode | null = null;
+
+function muffleFilter(): BiquadFilterNode | null {
+  if (muffleNode) return muffleNode;
+  const ctx = Howler.ctx;
+  const master = (Howler as unknown as { masterGain?: GainNode }).masterGain;
+  if (!ctx || !master) return null;
+  muffleNode = ctx.createBiquadFilter();
+  muffleNode.type = 'lowpass';
+  muffleNode.frequency.value = 18000;
+  muffleNode.Q.value = 0.8;
+  master.disconnect();
+  master.connect(muffleNode);
+  muffleNode.connect(ctx.destination);
+  return muffleNode;
+}
+
+export function setMuffle(amount: number): void {
+  if (!enabled) return;
+  const f = muffleFilter();
+  if (!f || !Howler.ctx) return;
+  const a = Math.min(1, Math.max(0, amount));
+  const hz = 18000 * Math.pow(180 / 18000, a); // log sweep: 18 kHz → 180 Hz
+  f.frequency.setTargetAtTime(hz, Howler.ctx.currentTime, 0.08);
+}
+
 function startMusic(): void {
   const howl = getHowl(MUSIC);
   if (!howl.playing()) {

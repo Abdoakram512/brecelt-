@@ -5,24 +5,24 @@
 }
 
 .ground {
-  fill: #efe9dd;
+  fill: var(--hush);
 }
 
 .river {
-  fill: #cfe7e3;
+  fill: #b9c6ee;
 }
 
 .block {
-  fill: #e2dacb;
+  fill: #c9cbd3;
 }
 
 .park {
-  fill: #d7e6d3;
+  fill: #bfe3d3;
 }
 
 .road {
   fill: none;
-  stroke: #fbf9f4;
+  stroke: #f4f5f8;
   stroke-width: 26;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -31,7 +31,7 @@
 .light,
 .lightGlow {
   fill: none;
-  stroke: var(--teal);
+  stroke: var(--mint);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
@@ -43,25 +43,25 @@
 }
 
 .lightGlow {
-  stroke-width: 22;
-  opacity: 0.25;
+  stroke-width: 26;
+  opacity: 0.45;
   filter: blur(6px);
 }
 
 .dot {
-  fill: var(--surface);
-  stroke: var(--teal);
+  fill: var(--paper);
+  stroke: var(--mint);
   stroke-width: 6;
   opacity: 0;
 }
 
 .building {
-  fill: var(--navy);
+  fill: var(--ink);
 }
 
 .buildingIcon {
   fill: none;
-  stroke: var(--surface);
+  stroke: var(--paper);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;

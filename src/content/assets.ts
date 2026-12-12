@@ -109,18 +109,18 @@ export const VIDEOS = {
 } as const;
 
 export const AUDIO = {
-  A1: snd('A1', 'Bracelet wake-up', 1),
-  A2: snd('A2', 'Tile tap', 0.2),
-  A3: snd('A3', 'Message sent (journey start)', 0.6),
-  A4: snd('A4', 'Notification arrives (mother’s phone)', 0.8),
-  A5: snd('A5', 'Vibration pattern 1 — message from the parents', 0.4),
-  A6: snd('A6', 'Vibration pattern 2 — school alert', 1),
-  A7: snd('A7', 'Vibration pattern 3 — important reminder', 1.1),
-  A8: snd('A8', 'Zoom movement', 2),
-  A9: snd('A9', 'Bracelet coming apart (Inside)', 1),
+  A1: snd('A1', 'Bracelet wake-up', 1, false, false),
+  A2: snd('A2', 'Tile tap', 0.2, false, false),
+  A3: snd('A3', 'Message sent (journey start)', 0.6, false, false),
+  A4: snd('A4', 'Notification arrives (mother’s phone)', 0.8, false, false),
+  A5: snd('A5', 'Vibration pattern 1 — message from the parents', 0.4, false, false),
+  A6: snd('A6', 'Vibration pattern 2 — school alert', 1, false, false),
+  A7: snd('A7', 'Vibration pattern 3 — important reminder', 1.1, false, false),
+  A8: snd('A8', 'Zoom movement', 2, false, false),
+  A9: snd('A9', 'Bracelet coming apart (Inside)', 1, false, false),
   A10: snd('A10', 'Mother’s call, muffled (Problem, without bracelet)', 3),
-  A11: snd('A11', 'Signature — three dots', 0.6),
-  A12: snd('A12', 'Background music loop', 60, true),
+  A11: snd('A11', 'Signature — three dots', 0.6, false, false),
+  A12: snd('A12', 'Background music loop', 60, true, false),
 } as const;
 
 export const STILLS = {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { DISPLAY_FONT, DISPLAY_WEIGHT, PALETTE } from '../core/palette';
 import type { Dims } from './dims';
 import { outerFaceHalfV } from './geometry';
 
@@ -11,7 +12,7 @@ import { outerFaceHalfV } from './geometry';
  */
 const TW = 4096;
 const TH = 1024;
-const STRAP_COLOR = '#1B2A4A';
+const STRAP_COLOR = PALETTE.ink;
 
 export type NameBox = { index: number; u0: number; u1: number; v0: number; v1: number };
 
@@ -67,17 +68,17 @@ function drawEngraved(
 ) {
   ctx.save();
   let size = sizePx;
-  ctx.font = `700 ${size}px Alexandria, "IBM Plex Sans Arabic", sans-serif`;
+  ctx.font = `${DISPLAY_WEIGHT} ${size}px ${DISPLAY_FONT}, "IBM Plex Sans Arabic", sans-serif`;
   while (ctx.measureText(text).width > maxW && size > 20) {
     size -= 4;
-    ctx.font = `700 ${size}px Alexandria, "IBM Plex Sans Arabic", sans-serif`;
+    ctx.font = `${DISPLAY_WEIGHT} ${size}px ${DISPLAY_FONT}, "IBM Plex Sans Arabic", sans-serif`;
   }
   // engraving: dark groove offset + light edge, then the face
-  ctx.fillStyle = 'rgba(5, 10, 22, 0.75)';
+  ctx.fillStyle = 'rgba(8, 12, 60, 0.7)';
   ctx.fillText(text, cx - 2, cy - 3);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
   ctx.fillText(text, cx + 2, cy + 3);
-  ctx.fillStyle = highlight ? '#E8B04B' : '#D9D3C4';
+  ctx.fillStyle = highlight ? PALETTE.sun : '#E4E7FF';
   ctx.fillText(text, cx, cy);
   ctx.restore();
 }
@@ -131,7 +132,7 @@ export function useEngravedTexture(names: string[], d: Dims, highlight: number) 
       texture.needsUpdate = true;
     };
     paint();
-    document.fonts?.load('700 64px Alexandria').then(paint, () => undefined);
+    document.fonts?.load(`${DISPLAY_WEIGHT} 64px ${DISPLAY_FONT}`).then(paint, () => undefined);
     return () => {
       alive = false;
     };
@@ -141,7 +142,7 @@ export function useEngravedTexture(names: string[], d: Dims, highlight: number) 
   return { texture, boxes };
 }
 
-/** Plain plate texture for the clasp: supervisor's name on gold. */
+/** Plain plate texture for the clasp: supervisor's name on sun yellow. */
 export function useClaspTexture(text: string) {
   const texture = useMemo(() => {
     const c = document.createElement('canvas');
@@ -160,7 +161,7 @@ export function useClaspTexture(text: string) {
       const ctx = c.getContext('2d');
       if (!ctx) return;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = '#E8B04B';
+      ctx.fillStyle = PALETTE.sun;
       ctx.fillRect(0, 0, c.width, c.height);
       // the clasp's long side runs along the strap (the plate's v axis): write along it
       ctx.translate(c.width / 2, c.height / 2);
@@ -171,20 +172,20 @@ export function useClaspTexture(text: string) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         let size = 120;
-        ctx.font = `700 ${size}px Alexandria, sans-serif`;
+        ctx.font = `${DISPLAY_WEIGHT} ${size}px ${DISPLAY_FONT}, sans-serif`;
         while (ctx.measureText(text).width > c.height * 0.88 && size > 30) {
           size -= 6;
-          ctx.font = `700 ${size}px Alexandria, sans-serif`;
+          ctx.font = `${DISPLAY_WEIGHT} ${size}px ${DISPLAY_FONT}, sans-serif`;
         }
-        ctx.fillStyle = 'rgba(255,240,200,0.6)';
+        ctx.fillStyle = 'rgba(255,248,210,0.7)';
         ctx.fillText(text, c.height / 2 + 3, c.width / 2 + 4);
-        ctx.fillStyle = '#6b4a12';
+        ctx.fillStyle = PALETTE.ink;
         ctx.fillText(text, c.height / 2, c.width / 2);
       }
       texture.needsUpdate = true;
     };
     paint();
-    document.fonts?.load('700 64px Alexandria').then(paint, () => undefined);
+    document.fonts?.load(`${DISPLAY_WEIGHT} 64px ${DISPLAY_FONT}`).then(paint, () => undefined);
     return () => {
       alive = false;
     };

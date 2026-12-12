@@ -68,8 +68,30 @@ export function Wake({ initiallyAwake, covered, onOpen }: Props) {
       }
     : undefined;
 
+  // where the 3D screen sits, so the headline can stand either side of it
+  const homeStyle = rect
+    ? { ['--scr-l' as string]: `${rect.x}px`, ['--scr-r' as string]: `${rect.x + rect.w}px` }
+    : undefined;
+  const [firstHalf, secondHalf] = splitLine(site.wake.line.text);
+
   return (
-    <main className={styles.home} data-awake={awake} data-no3d={no3d} inert={covered}>
+    <main className={styles.home} data-awake={awake} data-instant={initiallyAwake} data-no3d={no3d} inert={covered} style={homeStyle}>
+      <div className={styles.flood} aria-hidden="true" />
+      <T t={site.project.name} as="p" className={styles.name} aria-hidden="true" />
+
+      <div aria-live="polite">
+        {awake && (
+          <h1 className={styles.headline}>
+            <span className={`${styles.half} ${styles.first}`}>
+              {firstHalf}
+              {/* Lalezar draws «…» as a single dot; keep the pause readable */}
+              <span className={styles.ellipsis}>…</span>
+            </span>
+            <span className={`${styles.half} ${styles.second}`}>{secondHalf}</span>
+          </h1>
+        )}
+      </div>
+
       <Pulse size="min(58vmin, 520px)" className={styles.pulse}>
         <div className={styles.stage}>
           {!no3d && !ready && <img className={styles.poster} src={STILLS.POSTER.src} alt="" width={1200} height={1200} />}
@@ -89,19 +111,25 @@ export function Wake({ initiallyAwake, covered, onOpen }: Props) {
             />
           )}
           {!awake && (
-            <button type="button" className={styles.wakeHit} aria-label={site.ui.wake.text} onClick={wake}>
+            <button type="button" className={styles.wakeHit} onClick={wake}>
               <span className={styles.dots}>
-                <SignatureDots size={12} />
+                <SignatureDots size={14} />
               </span>
+              <T t={site.ui.wake} className={styles.wakeLabel} />
             </button>
           )}
         </div>
       </Pulse>
 
-      <div className={styles.lines} aria-live="polite">
-        {awake && <T t={site.wake.line} as="p" className={styles.line} />}
-      </div>
+      <T t={site.project.name} as="p" className={styles.mark} aria-hidden="true" />
       {awake && <T t={site.wake.mobileLine} as="p" className={styles.mobileLine} />}
     </main>
   );
+}
+
+/** «ماما بتنادي… وهو مش سامع» → two halves around the ellipsis (the pause in the call). */
+function splitLine(text: string): [string, string] {
+  const i = text.indexOf('…');
+  if (i < 0) return [text, ''];
+  return [text.slice(0, i).trim(), text.slice(i + 1).trim()];
 }

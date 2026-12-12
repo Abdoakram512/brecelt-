@@ -21,7 +21,7 @@ const REST = 1.4;
  * The project's mark: three dots pulsing in the «message from the parents» rhythm
  * (two short beats, then rest). Same rhythm as the vibration pattern `parent`.
  */
-export function SignatureDots({ size = 10, color = 'var(--yellow)', paused = false, className, label }: Props) {
+export function SignatureDots({ size = 10, color = 'var(--sun)', paused = false, className, label }: Props) {
   const root = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
