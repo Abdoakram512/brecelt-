@@ -12,22 +12,24 @@ import { chapterKeys, scrollToChapter, setScrollLocked, startScroll, trackChapte
 import Haptics from '../sections/Haptics';
 import { CHAPTER_VH, CHAPTERS, HASH_TO_CHAPTER, local, range, story, type ChapterId } from './chapters';
 import { SignalFlash, VoiceCall } from './Feel';
+import { PhoneLink, openLinkPanel } from './Panels';
+import { CHILD, fill } from './fill';
 import { MiniBoard } from './MiniBoard';
 import { getStory, partLabels, setStory, useStory } from './state';
 import styles from './Story.module.css';
 
 const World = lazy(() => import('../world/World'));
+const SignLesson = lazy(() => import('./SignLesson').then((m) => ({ default: m.SignLesson })));
 
-/** The visitor's name, or the warm default when they skipped it. */
+/** The visitor's name ('' when they skipped it). */
 function useVisitor(): string {
-  const v = useStory((s) => s.visitor);
-  return v.trim() || site.story.you.text;
+  return useStory((s) => s.visitor.trim());
 }
 
-/** A copy line with {name} filled in. */
-function Fill({ t, as: Tag = 'span', className }: { t: Txt; as?: 'span' | 'p' | 'strong'; className?: string }) {
-  const name = useVisitor();
-  return <Tag className={className}>{t.text.replace('{name}', name)}</Tag>;
+/** A copy line with {child} / {name} filled in. */
+function Fill({ t, anon, as: Tag = 'span', className }: { t: Txt; anon?: Txt; as?: 'span' | 'p' | 'strong'; className?: string }) {
+  const visitor = useVisitor();
+  return <Tag className={className}>{fill(t, visitor, anon)}</Tag>;
 }
 
 /** A line of the story, shown while its chapter's progress is inside [from, to]. */
@@ -120,6 +122,7 @@ function Intro({ onStart }: { onStart: (name: string, sound: boolean) => void })
         <h1 id="intro-ask" className={styles.introAsk}>
           <T t={site.story.intro.ask} />
         </h1>
+        <Fill t={site.story.intro.promise} as="p" className={styles.introPromise} />
         <label className={styles.field}>
           <span className="visually-hidden">{site.story.intro.field.text}</span>
           <input
@@ -198,7 +201,6 @@ function ReplyPicker() {
 }
 
 function PhoneCard() {
-  const visitor = useVisitor();
   const need = useStory((s) => NEEDS[s.need] ?? NEEDS[0]);
   if (!need) return null;
   return (
@@ -208,7 +210,7 @@ function PhoneCard() {
           <Icon name={need.icon} size={24} strokeWidth={2.2} />
         </span>
         <span>
-          <strong>{visitor}</strong>
+          <strong>{CHILD}</strong>
           <T t={need.label} as="span" className={styles.noticeText} />
         </span>
       </div>
@@ -291,17 +293,21 @@ function Names() {
  */
 function ShareCard() {
   const name = useVisitor();
+  const learned = useStory((s) => s.learned);
   const [img, setImg] = useState<{ url: string; file: File; shareable: boolean } | null>(null);
   const [saved, setSaved] = useState(false);
   useEffect(() => {
     let alive = true;
     let url = '';
     void drawCard({
-      name,
-      hello: site.story.light.screenHello.text,
-      title: site.story.card.title.text.replace('{name}', name),
+      strap: CHILD,
+      // the bracelet shows who is calling, like a real call; without a name it just greets him
+      hello: name ? site.story.card.from.text : site.story.light.screenHello.text,
+      screen: name || CHILD,
+      title: fill(site.story.card.title, name, site.story.card.titleAnon),
       line: site.story.card.line.text,
       brand: site.project.name.text,
+      badge: learned ? site.story.sign.badge.text : undefined,
       site: window.location.host,
     }).then((blob) => {
       if (!alive || !blob) return;
@@ -314,7 +320,7 @@ function ShareCard() {
       alive = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [name]);
+  }, [name, learned]);
   if (!img) return null;
 
   const share = () => {
@@ -329,7 +335,7 @@ function ShareCard() {
   };
   return (
     <div className={styles.card}>
-      <img className={styles.cardPreview} src={img.url} width={CARD_W} height={CARD_H} alt={site.story.card.title.text.replace('{name}', name)} />
+      <img className={styles.cardPreview} src={img.url} width={CARD_W} height={CARD_H} alt={fill(site.story.card.title, name, site.story.card.titleAnon)} />
       <div className={styles.cardActions}>
         <button type="button" className={styles.again} onClick={img.shareable ? share : save}>
           <Icon name="share" size={24} strokeWidth={2.4} />
@@ -344,10 +350,25 @@ function ShareCard() {
 }
 
 function Closing() {
+  const [lesson, setLesson] = useState(false);
+  const learned = useStory((s) => s.learned);
   return (
     <div className={styles.closing}>
       <T t={site.support.note} as="p" className={styles.note} />
       <ShareCard />
+      {!learned && (
+        <button type="button" className={`${styles.again} ${styles.signBtn}`} onClick={() => setLesson(true)}>
+          <span className={styles.signEmoji} aria-hidden="true">
+            🤟
+          </span>
+          <T t={site.story.sign.open} />
+        </button>
+      )}
+      {lesson && (
+        <Suspense fallback={null}>
+          <SignLesson onClose={() => setLesson(false)} />
+        </Suspense>
+      )}
       {/* no address is shown until the team gives a real one */}
       {!site.contact.email.placeholder && (
         <a className="btn" href={`mailto:${site.contact.email.text}`}>
@@ -414,6 +435,7 @@ export function Story() {
       </div>
       <PartLabels />
       <SignalFlash />
+      {started && <PhoneLink />}
       {!started && (
         <Intro
           onStart={(name, sound) => {
@@ -442,7 +464,7 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
   silence: () => (
     <>
       <Beat ch="silence" from={-1} to={0.7} className={styles.hero}>
-        <Fill t={site.story.silence.hello} as="p" className={styles.hello} />
+        <Fill t={site.story.silence.hello} anon={site.story.silence.helloAnon} as="p" className={styles.hello} />
         <h1 id="ch-silence" className={styles.title}>
           <T t={site.project.name} />
         </h1>
@@ -461,7 +483,7 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
       <Beat ch="call" from={0.06} to={0.5} className={`${styles.side} ${styles.top}`}>
         <h2 id="ch-call">
           <Sticker tone={TONE.paper} big>
-            <T t={site.story.call.first} />
+            <Fill t={site.story.call.first} />
           </Sticker>
         </h2>
       </Beat>
@@ -531,6 +553,9 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
       <div className={styles.haptics}>
         <Haptics />
       </div>
+      <button type="button" className={`${styles.voiceAlt} ${styles.desktopOnly}`} onClick={() => openLinkPanel(true)}>
+        <T t={site.story.link.haptics} />
+      </button>
     </Beat>
   ),
   journey: () => (
@@ -567,7 +592,7 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
       </Beat>
       <Beat ch="journey" from={0.93} to={1.06} className={styles.side}>
         <Sticker tone={TONE.mint} tilt={1.5}>
-          <T t={site.story.journey.back} />
+          <Fill t={site.story.journey.back} />
         </Sticker>
         <ReplyChip />
       </Beat>

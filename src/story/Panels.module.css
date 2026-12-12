@@ -1,0 +1,440 @@
+/* Panels over the story: the phone link, the sign lesson. Same sticker language as the story. */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(29 39 153 / 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade 220ms ease both;
+}
+
+.dialog {
+  width: min(44rem, 100%);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: var(--space-5);
+  border: 3px solid var(--ink);
+  border-radius: 28px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 8px 0 var(--ink);
+  animation: pop 320ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-xl);
+  line-height: 1.3;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* ── phone link ── */
+.link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.qrBox {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 248px;
+  height: 248px;
+  padding: 6px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+.qr {
+  display: block;
+  width: 232px;
+  height: 232px;
+  transition: opacity 0.3s ease;
+}
+
+.qrBox[data-state='connected'] .qr {
+  opacity: 0.12;
+}
+
+.qrDone {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--mint);
+}
+
+.qrWait {
+  width: 48px;
+  height: 48px;
+  border: 5px solid var(--hush);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+.linkText {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--hush);
+  font-weight: 600;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+.status[data-state='connected'] {
+  background: color-mix(in srgb, var(--mint) 25%, white);
+}
+
+.status[data-state='connected'] .dot {
+  background: var(--mint);
+  animation: none;
+}
+
+.status[data-state='error'] .dot {
+  background: var(--coral);
+  animation: none;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.sendTitle {
+  margin: var(--space-2) 0 0;
+  font-weight: 700;
+}
+
+.sends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.send,
+.ghost {
+  min-height: 48px;
+  padding: 0.4rem 1.1rem;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  box-shadow: 0 4px 0 var(--ink);
+  cursor: pointer;
+  transition: translate var(--dur-press), box-shadow var(--dur-press);
+}
+
+.ghost {
+  background: var(--paper);
+}
+
+.send:active,
+.ghost:active {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* corner button, next to the sound toggle — computers only (a phone can't scan itself) */
+.linkButton {
+  position: fixed;
+  z-index: 30;
+  inset-block-start: max(14px, env(safe-area-inset-top));
+  inset-inline-end: 76px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 1.1rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.85);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.live {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 35%, transparent);
+}
+
+.toast {
+  position: fixed;
+  z-index: 45;
+  inset-inline: 0;
+  inset-block-start: 76px;
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.7rem 1.4rem;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  box-shadow: 0 5px 0 var(--ink);
+  opacity: 0;
+  translate: 0 -12px;
+  pointer-events: none;
+  transition: opacity 0.25s ease, translate 0.25s ease;
+}
+
+.toast[data-on='true'] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.toast:empty {
+  display: none;
+}
+
+/* ── sign lesson ── */
+.sign {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.camera {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--screen, #0e1340);
+}
+
+.camera video,
+.camera canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* a mirror: move your right hand, the right hand moves */
+}
+
+.cameraMsg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  color: var(--paper);
+  text-align: center;
+  font-weight: 600;
+}
+
+.camera[data-done='true'] {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--mint) 45%, transparent);
+}
+
+.target {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 11rem;
+  text-align: center;
+}
+
+.emoji {
+  font-size: 6rem;
+  line-height: 1;
+}
+
+.fingers {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0.25rem 0.7rem;
+  border: 2px solid var(--hush);
+  border-radius: 12px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.finger[data-ok='true'] {
+  border-color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 18%, white);
+}
+
+.finger span:last-child {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.signHow {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.done {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--mint);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.done strong {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.done p {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .linkButton {
+    display: none;
+  }
+
+  .link,
+  .sign {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .target,
+  .camera {
+    width: 100%;
+  }
+
+  .fingers {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .finger {
+    flex-direction: column;
+    padding: 0.25rem;
+    font-size: 0.78rem;
+  }
+
+  .emoji {
+    font-size: 3.6rem;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .linkButton {
+    display: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 12px;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .dialog {
+    animation: none;
+  }
+
+  .qrWait,
+  .dot {
+    animation-duration: 3s;
+  }
+}

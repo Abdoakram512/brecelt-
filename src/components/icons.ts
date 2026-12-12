@@ -21,7 +21,8 @@ export type IconName =
   | 'drag'
   | 'close'
   | 'mic'
-  | 'share';
+  | 'share'
+  | 'phone';
 
 export const ICONS: Record<IconName, string[]> = {
   why: [
@@ -53,5 +54,6 @@ export const ICONS: Record<IconName, string[]> = {
   drag: ['M8 8l-4 4 4 4', 'M16 8l4 4-4 4', 'M4 12h16'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
   mic: ['M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z', 'M5.5 11a6.5 6.5 0 0 0 13 0', 'M12 17.5V21', 'M8.5 21h7'],
+  phone: ['M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5z', 'M11 18.5h2'],
   share: ['M12 3v12', 'M7.5 7.5L12 3l4.5 4.5', 'M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'],
 };

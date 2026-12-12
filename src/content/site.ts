@@ -96,8 +96,8 @@ export const site = {
   },
 
   /**
-   * The scroll story (PLAN.md v2). `{name}` is the visitor's name from the opening screen
-   * (or `story.you` when they skip it): the bracelet in the story is theirs.
+   * The scroll story (PLAN.md v2). `{child}` is the deaf child of the story; `{name}` is the
+   * visitor's name from the opening screen (lines with {name} have an `…Anon` twin for when they skip it).
    */
   story: {
     intro: {
@@ -106,20 +106,24 @@ export const site = {
       withSound: final('ابدأ بالصوت'),
       headphones: final('البس السماعة، الحكاية بتتسمع'),
       silent: final('ابدأ من غير صوت'),
+      /** What the visitor is about to do, under the question. */
+      promise: final('هتقابل {child}… وهتحاول توصّله صوتك'),
     },
-    you: final('حبيبي'),
+    /** The deaf child of the story. The mother's recording (A10) calls this name: change both together. */
+    child: final('آدم'),
     silence: {
       hello: final('أهلاً يا {name}'),
+      helloAnon: final('أهلاً بيك'),
       hint: final('اسكرول عشان تبدأ الحكاية'),
     },
     call: {
-      first: final('ماما بتنادي…'),
+      first: final('ماما بتنادي: «يا {child}!»'),
       second: final('…وهو مش سامع'),
       muffled: final('ده اللي هو سامعه'),
-      try: final('نادي عليه إنت'),
+      try: final('نادي على {child} إنت'),
       /** The visitor calls with their own voice (microphone, analysed on the device only). */
-      voice: final('نادي عليه بصوتك'),
-      say: final('قول بصوت عالي: «يا حبيبي!»'),
+      voice: final('نادي على {child} بصوتك'),
+      say: final('قول بصوت عالي: «يا {child}!»'),
       missed: final('صوتك وقف في نص الطريق… وهو ما سمعش'),
       noMic: final('من غير ميكروفون'),
       denied: final('الميكروفون مقفول، فماما هتنادي بدالك'),
@@ -133,13 +137,13 @@ export const site = {
       parts: final('شاشة، موتور اهتزاز، حلقة ليد، بطارية، شريحة اتصال'),
     },
     light: {
-      woke: final('الإسورة دي بتاعتك يا {name}'),
+      woke: final('دي إسورة {child}… واسمه محفور عليها'),
       /** Small LED line on the bracelet's screen when it wakes, over the owner's name. */
       screenHello: final('أهلاً'),
       line: final('نفس النداء… بس المرة دي وصل'),
       replay: final('نادي تاني'),
-      voice: final('نادي عليه تاني بصوتك'),
-      heard: final('وصل! نوّرت ورعشت على إيده'),
+      voice: final('نادي على {child} تاني بصوتك'),
+      heard: final('وصل! نوّرت ورعشت على إيد {child}'),
       phone: final('على أندرويد موبايلك هيرعش نفس الرعشة'),
     },
     haptics: {
@@ -147,11 +151,11 @@ export const site = {
       hint: final('دوس على أي واحدة وحسّها'),
     },
     journey: {
-      pick: final('إنت في المدرسة يا {name}. عايز إيه؟'),
-      sent: final('رسالتك طالعة من حوش المدرسة'),
+      pick: final('{child} في المدرسة. يبعت إيه لماما؟'),
+      sent: final('رسالته طالعة من حوش المدرسة'),
       arrived: final('وصلت لماما'),
       reply: final('رد مكان ماما'),
-      back: final('الرد رجع على إيدك'),
+      back: final('الرد رجع على إيد {child}'),
     },
     inside: {
       title: final('من جوه'),
@@ -164,12 +168,68 @@ export const site = {
     },
     /** The visitor's own bracelet card, drawn in the browser and shared or saved as a PNG. */
     card: {
-      title: final('إسورة {name}'),
-      line: final('بتحوّل نداء ماما لنور ورعشة'),
+      title: final('صوت {name} وصل ل{child}'),
+      titleAnon: final('صوتك وصل ل{child}'),
+      line: final('الإسورة حوّلت النداء لنور ورعشة على إيده'),
+      /** On the drawn bracelet's screen, over the caller's name. */
+      from: final('نداء من'),
       share: final('شارك كارت إسورتك'),
       save: final('نزّل كارت إسورتك'),
       saved: final('الكارت نزل على جهازك'),
       text: final('دي إسورتي من حكاية الإسورة الذكية'),
+    },
+    /** The phone becomes the bracelet (QR link from the computer). */
+    link: {
+      open: final('موبايلك إسورة'),
+      title: final('خلّي موبايلك إسورة {child}'),
+      scan: final('امسح الكود بكاميرا موبايلك، وخلّيه في إيدك'),
+      preparing: final('بنجهز الكود…'),
+      waiting: final('مستنيين موبايلك…'),
+      connected: final('موبايلك بقى إسورة {child}'),
+      error: final('الربط مش شغال دلوقتي'),
+      retry: final('جرّب تاني'),
+      everyBuzz: final('وكل رعشة في الحكاية هتوصل لموبايلك كمان'),
+      sendTitle: final('ابعت للإسورة'),
+      close: final('قفل'),
+      /** Toast on the computer when the phone sends a need: «{child} بعت: أريد ماء». */
+      got: final('{child} بعت:'),
+      haptics: final('حسّها على موبايلك'),
+      /** Local addresses can't be opened from a phone. */
+      localNote: final('الموقع شغال على الكمبيوتر بس دلوقتي، فالموبايل مش هيقدر يفتح الكود. جرّبه من الرابط المنشور.'),
+    },
+    /** What the phone shows once it is the bracelet. */
+    wrist: {
+      start: final('دوس عشان تلبس الإسورة'),
+      startNote: final('خلّي الشاشة منورة والموبايل في إيدك'),
+      connecting: final('بيوصل بالكمبيوتر…'),
+      connected: final('متوصل'),
+      lost: final('الاتصال وقع… بنحاول تاني'),
+      kinds: {
+        parent: final('ماما بتنادي'),
+        school: final('المدرسة'),
+        urgent: final('تذكير مهم'),
+      },
+      send: final('ابعت لماما'),
+      sent: final('اتبعتت'),
+      noVibrate: final('الموبايل ده مش بيرعش من المتصفح، فهينوّر بس'),
+    },
+    /** The last lesson: one sign, checked by the camera on the device. */
+    sign: {
+      open: final('اتعلم أول إشارة'),
+      title: final('إشارة «بحبك»'),
+      how: final('افرد الإبهام والسبابة والخنصر، واقفل الوسطى والبنصر، وارفع إيدك قدام الكاميرا'),
+      loading: final('بنجهز الكاميرا…'),
+      privacy: final('الكاميرا بتشتغل على جهازك بس، ومفيش أي تسجيل'),
+      fingers: [final('الإبهام'), final('السبابة'), final('الوسطى'), final('البنصر'), final('الخنصر')] as const,
+      hold: final('ثبّت إيدك…'),
+      done: final('برافو يا {name}! دي إشارة «بحبك»'),
+      doneAnon: final('برافو! دي إشارة «بحبك»'),
+      doneNote: final('إشارة بيستخدمها صم كتير حوالين العالم، وتقدر تقولها ل{child} دلوقتي'),
+      badge: final('🤟 اتعلم إشارة «بحبك»'),
+      denied: final('الكاميرا مقفولة. تقدر تفتحها من إعدادات المتصفح'),
+      noCamera: final('مفيش كاميرا شغالة على الجهاز ده'),
+      failed: final('الكاميرا مش راضية تشتغل دلوقتي'),
+      close: final('قفل'),
     },
     nav: final('فصول الحكاية'),
   },

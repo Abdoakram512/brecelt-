@@ -8,6 +8,7 @@ import { partLabels, setStory, useStory } from '../story/state';
 import { BraceletModel, partAnchor } from '../three/BraceletModel';
 import { DEFAULT_DIMS } from '../three/dims';
 import { useScreenTexture } from '../three/ScreenTexture';
+import { CHILD } from '../story/fill';
 import { HERO, HERO_SCALE } from './layout';
 
 const d = DEFAULT_DIMS;
@@ -31,8 +32,8 @@ export function Hero() {
   const [greet, setGreet] = useState(false);
   // the strap: plain while it is being built, the visitor's name once it is theirs, the team's at the end
   const [strap, setStrap] = useState<'blank' | 'owner' | 'team'>('blank');
-  const visitor = useStory((s) => s.visitor.trim() || site.story.you.text);
-  const tex = useScreenTexture({ lit: 5, greeting: greet ? { hello: site.story.light.screenHello.text, name: visitor } : null });
+  // the bracelet is the child's: it greets him by name, and his name is engraved on the strap
+  const tex = useScreenTexture({ lit: 5, greeting: greet ? { hello: site.story.light.screenHello.text, name: CHILD } : null });
   const names = useMemo(() => team.students.map((s) => s.text), []);
   const highlight = useStory((s) => s.name);
   const live = useRef({ awake: false, exploded: 1 }).current;
@@ -107,7 +108,7 @@ export function Hero() {
             live={live}
             screenTexture={tex}
             names={strap === 'team' ? names : []}
-            ownerName={strap === 'owner' ? visitor : null}
+            ownerName={strap === 'owner' ? CHILD : null}
             supervisor={team.supervisor.name.text}
             highlightName={highlight}
             onNameClick={(i) => setStory({ name: i })}

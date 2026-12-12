@@ -25,11 +25,11 @@
   --dur-pulse: 600ms;
   --dur-zoom: 1200ms;
 
-  /* Baloo Bhaijaan 2: round, warm, made for children — headlines (800) and text (400–600).
+  /* Rubik: one family, rounded ends, friendly and easy to read — headlines (700–800) and text (400–600).
      Handjet: LED dot-matrix — only for what the bracelet or a phone screen shows. */
-  --font-display: 'Marhey', 'Baloo Bhaijaan 2', system-ui, sans-serif;
-  --font-body: 'Baloo Bhaijaan 2', system-ui, sans-serif;
-  --font-led: 'Handjet', 'Baloo Bhaijaan 2', monospace;
+  --font-display: 'Rubik', system-ui, sans-serif;
+  --font-body: 'Rubik', system-ui, sans-serif;
+  --font-led: 'Handjet', 'Rubik', monospace;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   /* type scale (≈1.25 steps). Arabic needs taller lines than Latin: never below 1.3 */

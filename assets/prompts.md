@@ -47,7 +47,7 @@ Sound Effects v3, duration Auto (the length is in the prompt), prompt influence 
 | A7 | three soft buzzes getting slightly stronger each time | — |
 | A8 | soft continuous air movement, smooth and quiet, 2 seconds | — |
 | A9 | soft precise mechanical separation, small parts gliding apart | 3.0s |
-| A10 | ElevenLabs v3 speech, voice «Hoda – Expressive and Distinctive» (Egyptian, middle-aged), take 2 (picked over a Walaa Sarhan take; Scribe transcript matches word for word): `[strong Egyptian accent] [shouting] يا حبيبي!… [pause] [warmly] يا حَبيبي، تعالى… الأكل جاهز!` — recorded clear; the site muffles it live with a low-pass filter in the call chapter. Source: assets/sfx-src/a10/A10-hoda-v3-take2.mp3 | 5.2s |
+| A10 | ElevenLabs v3 speech, voice «Hoda – Expressive and Distinctive» (Egyptian, middle-aged), take 1 of 2: `[strong Egyptian accent] [shouting] يا آدم!… [pause] [warmly] يا آدم، تعالى… الأكل جاهز!` — the child is called by name (آدم, `site.story.child`); recorded clear, muffled live in the call chapter. Source: assets/sfx-src/a10/A10-hoda-adam-take1.mp3 | 5.36s |
 | A11 | three tiny soft bell-like ticks in a gentle rhythm, 0.6 seconds | 0.6s |
 
 A12 — ElevenLabs Music v2.5, 1:00, instrumental, 1 variant (900 credits), result titled "Quiet Ascent":

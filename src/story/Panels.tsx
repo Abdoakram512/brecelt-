@@ -1,0 +1,171 @@
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { Icon } from '../components/Icon';
+import { site } from '../content/site';
+import type { SignalKind } from '../core/haptics';
+import { host, onHostMessage, onHostState, openHost, wristUrl, type LinkState } from '../core/link';
+import { setScrollLocked } from '../core/scroll';
+import { signal } from '../core/signal';
+import { playSound } from '../core/sound';
+import { fill } from './fill';
+import styles from './Panels.module.css';
+
+/** A modal panel: Esc or a tap outside closes it; the page behind doesn't scroll. */
+export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const id = useId();
+  const close = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    close.current?.focus();
+    setScrollLocked(true);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('keydown', key);
+      setScrollLocked(false);
+      opener?.focus?.();
+    };
+  }, [onClose]);
+  // portalled to <body> so it sits above the story's own layers (the dock, the stickers)
+  return createPortal(
+    <div className={styles.backdrop} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby={id} data-lenis-prevent>
+        <div className={styles.head}>
+          <h2 id={id} className={styles.title}>
+            {title}
+          </h2>
+          <button ref={close} type="button" className={styles.close} aria-label={site.story.link.close.text} onClick={onClose}>
+            <Icon name="close" size={22} strokeWidth={2.4} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+// ── the phone link (computer side) ───────────────────────────────────────────
+
+let linkOpen = false;
+const linkFns = new Set<() => void>();
+export function openLinkPanel(open = true): void {
+  linkOpen = open;
+  linkFns.forEach((fn) => fn());
+}
+const subscribeLink = (fn: () => void) => {
+  linkFns.add(fn);
+  return () => linkFns.delete(fn);
+};
+
+function useHostState(): LinkState {
+  const [s, setS] = useState(host.state);
+  useEffect(() => onHostState(setS), []);
+  return s;
+}
+
+const KINDS: SignalKind[] = ['parent', 'school', 'urgent'];
+const KIND_TONE: Record<SignalKind, string> = { parent: 'var(--mint)', school: 'var(--sun)', urgent: '#FF9E95' };
+const isLocal = () => ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+
+function QrCode({ url }: { url: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let alive = true;
+    void import('qrcode').then((QR) => {
+      if (!alive || !canvas.current) return;
+      void QR.toCanvas(canvas.current, url, { margin: 1, width: 232, color: { dark: '#1D2799', light: '#FFFFFF' }, errorCorrectionLevel: 'M' });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [url]);
+  return <canvas ref={canvas} className={styles.qr} width={232} height={232} aria-label={url} role="img" />;
+}
+
+function LinkPanel({ onClose }: { onClose: () => void }) {
+  const state = useHostState();
+  useEffect(() => {
+    void openHost();
+  }, []);
+  const status =
+    state === 'connected'
+      ? fill(site.story.link.connected, '')
+      : state === 'waiting'
+        ? site.story.link.waiting.text
+        : state === 'error'
+          ? site.story.link.error.text
+          : site.story.link.preparing.text;
+  return (
+    <Dialog title={fill(site.story.link.title, '')} onClose={onClose}>
+      <div className={styles.link}>
+        <div className={styles.qrBox} data-state={state}>
+          {host.code && state !== 'error' ? <QrCode url={wristUrl(host.code)} /> : <span className={styles.qrWait} aria-hidden="true" />}
+          {state === 'connected' && (
+            <span className={styles.qrDone} aria-hidden="true">
+              <Icon name="ok" size={64} strokeWidth={3} />
+            </span>
+          )}
+        </div>
+        <div className={styles.linkText}>
+          <p className={styles.lead}>{site.story.link.scan.text}</p>
+          <p className={styles.status} data-state={state} aria-live="polite">
+            <span className={styles.dot} />
+            {status}
+          </p>
+          {state === 'error' && (
+            <button type="button" className={styles.ghost} onClick={() => void openHost()}>
+              {site.story.link.retry.text}
+            </button>
+          )}
+          {isLocal() && state !== 'connected' && <p className={styles.note}>{site.story.link.localNote.text}</p>}
+          {state === 'connected' && (
+            <>
+              <p className={styles.sendTitle}>{site.story.link.sendTitle.text}</p>
+              <div className={styles.sends}>
+                {KINDS.map((k) => (
+                  <button key={k} type="button" className={styles.send} style={{ background: KIND_TONE[k] }} onClick={() => signal(k)}>
+                    {site.story.wrist.kinds[k].text}
+                  </button>
+                ))}
+              </div>
+              <p className={styles.note}>{site.story.link.everyBuzz.text}</p>
+            </>
+          )}
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+/** Corner button (computers only) + the panel + the notice when the phone sends a message. */
+export function PhoneLink() {
+  const open = useSyncExternalStore(subscribeLink, () => linkOpen);
+  const state = useHostState();
+  const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => {
+    let timer = 0;
+    return onHostMessage((m) => {
+      if (m.t !== 'need') return;
+      const need = site.journey.needs[m.i];
+      if (!need) return;
+      playSound('A2');
+      setToast(`${fill(site.story.link.got, '')} ${need.label.text}`);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setToast(null), 4500);
+    });
+  }, []);
+  return (
+    <>
+      <button type="button" className={styles.linkButton} data-state={state} onClick={() => openLinkPanel(true)}>
+        <Icon name="phone" size={20} strokeWidth={2.2} />
+        <span>{site.story.link.open.text}</span>
+        {state === 'connected' && <span className={styles.live} aria-hidden="true" />}
+      </button>
+      {open && <LinkPanel onClose={() => openLinkPanel(false)} />}
+      <div className={styles.toast} data-on={toast ? 'true' : 'false'} role="status" aria-live="polite">
+        {toast}
+      </div>
+    </>
+  );
+}

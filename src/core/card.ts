@@ -6,9 +6,10 @@ import { DISPLAY_FONT, LED_FONT, PALETTE } from './palette';
  */
 export const CARD_W = 1080;
 export const CARD_H = 1350;
-const BODY_FONT = '"Baloo Bhaijaan 2"';
+const BODY_FONT = '"Rubik"';
 
-type CardText = { name: string; hello: string; title: string; line: string; brand: string; site: string };
+/** strap: the child's name engraved on the band · hello + screen: what the bracelet's screen shows. */
+type CardText = { strap: string; hello: string; screen: string; title: string; line: string; brand: string; site: string; badge?: string };
 
 function fit(ctx: CanvasRenderingContext2D, text: string, weight: number, family: string, start: number, maxW: number): number {
   let size = start;
@@ -27,7 +28,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 
 export async function drawCard(t: CardText): Promise<Blob | null> {
   await Promise.all(
-    [`700 80px ${DISPLAY_FONT}`, `600 40px ${BODY_FONT}`, `700 40px ${LED_FONT}`].map((f) => document.fonts?.load(f).catch(() => undefined)),
+    [`800 80px ${DISPLAY_FONT}`, `700 80px ${DISPLAY_FONT}`, `600 40px ${BODY_FONT}`, `700 40px ${LED_FONT}`].map((f) => document.fonts?.load(f).catch(() => undefined)),
   );
   const c = document.createElement('canvas');
   c.width = CARD_W;
@@ -72,14 +73,14 @@ export async function drawCard(t: CardText): Promise<Blob | null> {
     ctx.save();
     ctx.translate(cx, y);
     ctx.rotate(rot);
-    const size = fit(ctx, t.name, 700, DISPLAY_FONT, 80, 150);
+    const size = fit(ctx, t.strap, 700, DISPLAY_FONT, 80, 150);
     ctx.font = `700 ${size}px ${DISPLAY_FONT}, sans-serif`;
     ctx.fillStyle = 'rgba(8,12,60,0.7)';
-    ctx.fillText(t.name, -2, -3);
+    ctx.fillText(t.strap, -2, -3);
     ctx.fillStyle = 'rgba(255,255,255,0.2)';
-    ctx.fillText(t.name, 2, 3);
+    ctx.fillText(t.strap, 2, 3);
     ctx.fillStyle = '#E4E7FF';
-    ctx.fillText(t.name, 0, 0);
+    ctx.fillText(t.strap, 0, 0);
     ctx.restore();
   }
 
@@ -118,11 +119,11 @@ export async function drawCard(t: CardText): Promise<Blob | null> {
   roundRect(ctx, cx - scw / 2, cy - sch / 2, scw, sch, 74);
   ctx.fill();
   ctx.fillStyle = PALETTE.sun;
-  ctx.font = `700 44px ${LED_FONT}, sans-serif`;
+  ctx.font = `700 48px ${LED_FONT}, sans-serif`;
   ctx.fillText(t.hello, cx, cy - 90);
   ctx.fillStyle = '#FFFFFF';
-  fit(ctx, t.name, 700, DISPLAY_FONT, 96, scw - 60);
-  ctx.fillText(t.name, cx, cy + 4);
+  fit(ctx, t.screen, 700, DISPLAY_FONT, 96, scw - 60);
+  ctx.fillText(t.screen, cx, cy + 4);
   [PALETTE.mint, PALETTE.sun, PALETTE.coral].forEach((col, i) => {
     ctx.fillStyle = col;
     ctx.beginPath();
@@ -136,10 +137,23 @@ export async function drawCard(t: CardText): Promise<Blob | null> {
   ctx.fillText(t.title, cx, 1132);
   fit(ctx, t.line, 600, BODY_FONT, 50, 900);
   ctx.fillText(t.line, cx, 1218);
+  if (t.badge) {
+    // a sticker under the words: the sign they learned
+    const size = fit(ctx, t.badge, 700, BODY_FONT, 38, 700);
+    const w = ctx.measureText(t.badge).width + 56;
+    ctx.fillStyle = PALETTE.mint;
+    roundRect(ctx, cx - w / 2, 1252, w, size + 26, (size + 26) / 2);
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.ink;
+    ctx.fillText(t.badge, cx, 1252 + (size + 26) / 2 + 2);
+  }
   ctx.globalAlpha = 0.65;
-  fit(ctx, t.site, 600, BODY_FONT, 32, 900);
+  fit(ctx, t.site, 600, BODY_FONT, 30, 900);
   ctx.direction = 'ltr';
-  ctx.fillText(t.site, cx, 1290);
+  ctx.fillText(t.site, cx, t.badge ? 1325 : 1290);
   ctx.globalAlpha = 1;
 
   return new Promise((resolve) => c.toBlob(resolve, 'image/png'));

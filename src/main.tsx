@@ -4,6 +4,7 @@ import './styles/global.css';
 import { App } from './App';
 import { SoundToggle } from './components/SoundToggle';
 import { warnPlaceholdersInProduction } from './content/placeholders';
+import { wristCodeFromHash } from './core/link';
 import { resumeSoundOnFirstGesture } from './core/sound';
 
 warnPlaceholdersInProduction();
@@ -17,8 +18,18 @@ resumeSoundOnFirstGesture();
  */
 const DevPage = import.meta.env.DEV ? lazy(() => import('./pages/DevPage')) : null;
 const Lab = import.meta.env.DEV ? lazy(() => import('./three/Lab')) : null;
+/** The phone as the bracelet, opened from the QR on the computer (/#wrist=<code>). */
+const Wrist = lazy(() => import('./wrist/Wrist'));
+const wristCode = wristCodeFromHash();
 
 function Root() {
+  if (wristCode) {
+    return (
+      <Suspense fallback={null}>
+        <Wrist code={wristCode} />
+      </Suspense>
+    );
+  }
   const path = window.location.pathname.replace(/\/+$/, '');
   if (DevPage && path === '/dev') {
     return (
@@ -43,6 +54,6 @@ if (!el) throw new Error('#root missing');
 createRoot(el).render(
   <StrictMode>
     <Root />
-    <SoundToggle />
+    {!wristCode && <SoundToggle />}
   </StrictMode>,
 );

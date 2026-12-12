@@ -18,6 +18,8 @@ type State = {
   visitor: string;
   /** The opening screen has been passed. */
   started: boolean;
+  /** The visitor made the 🤟 sign in the last lesson (shown on their card). */
+  learned: boolean;
 };
 
 const NAME_KEY = 'smart-bracelet:name';
@@ -29,7 +31,7 @@ function storedName(): string {
   }
 }
 
-let state: State = { chapter: 'silence', need: 0, reply: 0, name: -1, calls: 0, visitor: storedName(), started: false };
+let state: State = { chapter: 'silence', need: 0, reply: 0, name: -1, calls: 0, visitor: storedName(), started: false, learned: false };
 const listeners = new Set<() => void>();
 
 export function getStory(): State {

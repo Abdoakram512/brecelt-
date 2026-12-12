@@ -19,7 +19,7 @@ export const PALETTE = {
 } as const;
 
 /** Canvas textures (bracelet screen, engraved names) use the site's display face at this weight. */
-export const DISPLAY_FONT = '"Marhey", "Baloo Bhaijaan 2"';
-export const DISPLAY_WEIGHT = 700;
+export const DISPLAY_FONT = '"Rubik"';
+export const DISPLAY_WEIGHT = 800;
 /** The bracelet's own lettering: an LED dot-matrix face. */
 export const LED_FONT = 'Handjet';

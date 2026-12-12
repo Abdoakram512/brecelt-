@@ -5,6 +5,7 @@ import { site } from '../content/site';
 import { mic, muteMic, onMicState, onShout, startMic, stopMic, type MicState } from '../core/mic';
 import { onSignal } from '../core/signal';
 import type { ChapterId } from './chapters';
+import { fill } from './fill';
 import { getStory, setStory } from './state';
 import styles from './Story.module.css';
 
@@ -107,7 +108,7 @@ export function VoiceCall({ mode, fallback }: { mode: Extract<ChapterId, 'call' 
       <div className={styles.voice}>
         <button type="button" className={styles.again} onClick={fallback}>
           <Icon name={mode === 'call' ? 'call' : 'again'} size={24} strokeWidth={2.4} />
-          <T t={mode === 'call' ? site.story.call.try : site.story.light.replay} />
+          <span>{fill(mode === 'call' ? site.story.call.try : site.story.light.replay, '')}</span>
         </button>
         {state === 'denied' && <T t={site.story.call.denied} as="p" className={styles.voiceNote} />}
       </div>
@@ -132,7 +133,7 @@ export function VoiceCall({ mode, fallback }: { mode: Extract<ChapterId, 'call' 
           <span className={styles.micIcon}>
             <Icon name="mic" size={24} strokeWidth={2.4} />
           </span>
-          <span aria-live="polite">{line.text}</span>
+          <span aria-live="polite">{fill(line, '')}</span>
         </button>
         {!listening && (
           <button type="button" className={styles.voiceAlt} onClick={fallback}>
