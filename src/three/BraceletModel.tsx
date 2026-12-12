@@ -22,6 +22,8 @@ export type BraceletProps = {
   names?: string[];
   supervisor?: string;
   highlightName?: number;
+  /** Engrave only this name on the strap (the visitor's own bracelet), instead of `names`. */
+  ownerName?: string | null;
   onNameClick?: (index: number) => void;
   onClaspClick?: () => void;
   /** Flash the LED ring on every signal() (default true). */
@@ -73,6 +75,7 @@ export function BraceletModel({
   names,
   supervisor,
   highlightName = -1,
+  ownerName = null,
   onNameClick,
   onClaspClick,
   reactToSignals = true,
@@ -106,7 +109,7 @@ export function BraceletModel({
   );
   useEffect(() => () => Object.values(geo).forEach((g) => g.dispose()), [geo]);
 
-  const engraved = useEngravedTexture(names ?? [], d, highlightName);
+  const engraved = useEngravedTexture(names ?? [], d, highlightName, ownerName);
   const claspTex = useClaspTexture(supervisor ?? '');
 
   const mats = useMemo(

@@ -68,6 +68,12 @@ function Mother() {
   return <primitive object={scene} position={MOTHER.toArray()} rotation-y={Math.atan2(BOY.x - MOTHER.x, BOY.z - MOTHER.z) - 0.35} scale={1.0} />;
 }
 
+/**
+ * When a call reaches him with the bracelet on (the mother's, or the visitor's own voice),
+ * he turns to her until this time (performance.now() ms), then goes back to playing.
+ */
+let heardUntil = 0;
+
 /** The boy on the rug, back to his mother; after the build he wears the bracelet (a mint bead on his wrist). */
 function Boy() {
   const { scene, animations } = useCharacter(MODEL.char('male-a'));
@@ -95,7 +101,8 @@ function Boy() {
     const wearing = p > 3.5;
     bead.visible = wearing;
     const l = local(p, 'light');
-    const reached = l > 0.5 && l < 1.6;
+    // the mother's call reaches him once (light 0.45–0.62); after that only a new call turns him again
+    const reached = (l > 0.45 && l < 0.62) || performance.now() < heardUntil;
     turn.current = THREE.MathUtils.damp(turn.current, reached ? 1 : 0, 4, dt);
     const mat = bead.material as THREE.MeshStandardMaterial;
     mat.emissiveIntensity = wearing ? 0.4 + (reached ? 2.6 * (0.6 + 0.4 * Math.sin(performance.now() / 160)) : 0) : 0;
@@ -175,6 +182,7 @@ function CallRings() {
     if (reachedNow && !firedReach.current && (ll > 0.3 || burst.current > 0)) {
       firedReach.current = true;
       signal('parent');
+      heardUntil = performance.now() + 3800;
     }
     if (ll < 0.2 && burst.current === 0) firedReach.current = false;
   });

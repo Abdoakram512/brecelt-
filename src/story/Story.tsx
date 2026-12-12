@@ -5,10 +5,13 @@ import { T } from '../components/Text';
 import { site } from '../content/site';
 import { team } from '../content/team';
 import type { Txt } from '../content/types';
+import { CARD_H, CARD_W, drawCard } from '../core/card';
+import { muteMic, stopMic } from '../core/mic';
 import { ensurePlaying, playSound, setMuffle, setSoundOn } from '../core/sound';
 import { chapterKeys, scrollToChapter, setScrollLocked, startScroll, trackChapters } from '../core/scroll';
 import Haptics from '../sections/Haptics';
 import { CHAPTER_VH, CHAPTERS, HASH_TO_CHAPTER, local, range, story, type ChapterId } from './chapters';
+import { SignalFlash, VoiceCall } from './Feel';
 import { MiniBoard } from './MiniBoard';
 import { getStory, partLabels, setStory, useStory } from './state';
 import styles from './Story.module.css';
@@ -70,7 +73,10 @@ function useBeats() {
       // …and visible: the words of the call blur the way the voice does
       document.documentElement.style.setProperty('--muffle', (range(lc, 0.1, 0.35) * (1 - range(ll, 0.0, 0.12))).toFixed(3));
       const crossed = (from: number, to: number, at: number) => from < at && to >= at && to - from < 0.25;
-      if (crossed(prevLc, lc, 0.4) || crossed(prevLc, lc, 0.72) || crossed(prevLl, ll, 0.32)) ensurePlaying('A10');
+      if (crossed(prevLc, lc, 0.4) || crossed(prevLc, lc, 0.72) || crossed(prevLl, ll, 0.32)) {
+        ensurePlaying('A10');
+        muteMic(5600); // the mother's recording is not the visitor's call
+      }
       prevLc = lc;
       prevLl = ll;
       raf = requestAnimationFrame(frame);
@@ -279,10 +285,69 @@ function Names() {
   );
 }
 
+/**
+ * The visitor's own bracelet card: drawn once their name is known, shown as a small preview,
+ * shared through the phone's share sheet where it can take files, otherwise saved as a PNG.
+ */
+function ShareCard() {
+  const name = useVisitor();
+  const [img, setImg] = useState<{ url: string; file: File; shareable: boolean } | null>(null);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    let url = '';
+    void drawCard({
+      name,
+      hello: site.story.light.screenHello.text,
+      title: site.story.card.title.text.replace('{name}', name),
+      line: site.story.card.line.text,
+      brand: site.project.name.text,
+      site: window.location.host,
+    }).then((blob) => {
+      if (!alive || !blob) return;
+      const file = new File([blob], 'smart-bracelet-card.png', { type: 'image/png' });
+      url = URL.createObjectURL(blob);
+      const shareable = typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
+      setImg({ url, file, shareable });
+    });
+    return () => {
+      alive = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [name]);
+  if (!img) return null;
+
+  const share = () => {
+    void navigator.share({ files: [img.file], title: site.project.name.text, text: site.story.card.text.text }).catch(() => undefined);
+  };
+  const save = () => {
+    const a = document.createElement('a');
+    a.href = img.url;
+    a.download = img.file.name;
+    a.click();
+    setSaved(true);
+  };
+  return (
+    <div className={styles.card}>
+      <img className={styles.cardPreview} src={img.url} width={CARD_W} height={CARD_H} alt={site.story.card.title.text.replace('{name}', name)} />
+      <div className={styles.cardActions}>
+        <button type="button" className={styles.again} onClick={img.shareable ? share : save}>
+          <Icon name="share" size={24} strokeWidth={2.4} />
+          <T t={img.shareable ? site.story.card.share : site.story.card.save} />
+        </button>
+        <p className={styles.voiceNote} aria-live="polite">
+          {saved ? site.story.card.saved.text : ''}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function Closing() {
   return (
     <div className={styles.closing}>
       <T t={site.support.note} as="p" className={styles.note} />
+      <ShareCard />
       {/* no address is shown until the team gives a real one */}
       {!site.contact.email.placeholder && (
         <a className="btn" href={`mailto:${site.contact.email.text}`}>
@@ -313,6 +378,11 @@ export function Story() {
   useEffect(() => {
     setScrollLocked(!started);
   }, [started]);
+  // the microphone is only ever on in «call» and «light»; anywhere else it is switched off
+  const chapter = useStory((st) => st.chapter);
+  useEffect(() => {
+    if (chapter !== 'call' && chapter !== 'light') stopMic();
+  }, [chapter]);
 
   useEffect(() => {
     const stopScroll = startScroll();
@@ -330,6 +400,7 @@ export function Story() {
   const callAgain = () => {
     setStory({ calls: getStory().calls + 1 });
     playSound('A10');
+    muteMic(5600);
   };
 
   return (
@@ -342,6 +413,7 @@ export function Story() {
         </ErrorBoundary>
       </div>
       <PartLabels />
+      <SignalFlash />
       {!started && (
         <Intro
           onStart={(name, sound) => {
@@ -386,24 +458,21 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
   ),
   call: ({ callAgain }) => (
     <>
-      <Beat ch="call" from={0.06} to={0.5} className={styles.side}>
+      <Beat ch="call" from={0.06} to={0.5} className={`${styles.side} ${styles.top}`}>
         <h2 id="ch-call">
           <Sticker tone={TONE.paper} big>
             <T t={site.story.call.first} />
           </Sticker>
         </h2>
       </Beat>
-      <Beat ch="call" from={0.45} to={0.97} className={`${styles.side} ${styles.muffled}`}>
+      <Beat ch="call" from={0.45} to={0.97} className={`${styles.side} ${styles.top} ${styles.muffled}`}>
         <Sticker tone={TONE.coral} tilt={1.5} big>
           <T t={site.story.call.second} />
         </Sticker>
         <T t={site.story.call.muffled} as="p" className={styles.small} />
       </Beat>
       <Beat ch="call" from={0.2} to={0.97} className={styles.foot}>
-        <button type="button" className={styles.again} onClick={callAgain}>
-          <Icon name="call" size={24} strokeWidth={2.4} />
-          <T t={site.story.call.try} />
-        </button>
+        <VoiceCall mode="call" fallback={callAgain} />
       </Beat>
     </>
   ),
@@ -446,10 +515,7 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
         </Sticker>
       </Beat>
       <Beat ch="light" from={0.6} to={0.98} className={styles.side}>
-        <button type="button" className={styles.again} onClick={callAgain}>
-          <Icon name="again" size={24} strokeWidth={2.4} />
-          <T t={site.story.light.replay} />
-        </button>
+        <VoiceCall mode="light" fallback={callAgain} />
         <T t={site.story.light.phone} as="p" className={styles.small} />
       </Beat>
     </>

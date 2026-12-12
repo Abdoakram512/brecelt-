@@ -86,10 +86,8 @@ function drawEngraved(
   ctx.restore();
 }
 
-/** Names that straddle u = 1 are drawn twice (at u and u − 1) so the seam is invisible. */
-function drawStrap(canvas: HTMLCanvasElement, names: string[], boxes: NameBox[], highlight: number) {
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+/** Plain band: silicone colour, faint texture lines, buckle holes. */
+function drawBand(ctx: CanvasRenderingContext2D) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = STRAP_COLOR;
   ctx.fillRect(0, 0, TW, TH);
@@ -110,6 +108,13 @@ function drawStrap(canvas: HTMLCanvasElement, names: string[], boxes: NameBox[],
     ctx.ellipse(x, y, r, r, 0, 0, Math.PI * 2);
     ctx.fill();
   }
+}
+
+/** Names that straddle u = 1 are drawn twice (at u and u − 1) so the seam is invisible. */
+function drawStrap(canvas: HTMLCanvasElement, names: string[], boxes: NameBox[], highlight: number) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  drawBand(ctx);
   ctx.direction = 'rtl';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -127,7 +132,63 @@ function drawStrap(canvas: HTMLCanvasElement, names: string[], boxes: NameBox[],
   });
 }
 
-export function useEngravedTexture(names: string[], d: Dims, highlight: number) {
+/**
+ * The owner's name, one big line on each free arc, written by a "laser" from the first letter
+ * to the last (progress 0..1). Arabic reads right to left, so the reveal moves leftwards.
+ */
+function drawOwner(canvas: HTMLCanvasElement, name: string, d: Dims, progress: number) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  drawBand(ctx);
+  const half = outerFaceHalfV(d);
+  const sizePx = 2 * half * TH * 0.44;
+  ctx.direction = 'rtl';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  // right beside the body on both sides: the stretch of strap the camera sees above and below the screen
+  for (const cu of OWNER_U) {
+    const maxW = 0.19 * TW;
+    for (const u of [cu, cu - 1]) {
+      if (u < -0.2 || u > 1.2) continue;
+      const cx = u * TW;
+      const cy = TH * 0.5;
+      ctx.save();
+      ctx.font = `${DISPLAY_WEIGHT} ${sizePx}px ${DISPLAY_FONT}, sans-serif`;
+      let size = sizePx;
+      while (ctx.measureText(name).width > maxW && size > 40) {
+        size -= 6;
+        ctx.font = `${DISPLAY_WEIGHT} ${size}px ${DISPLAY_FONT}, sans-serif`;
+      }
+      const w = ctx.measureText(name).width;
+      const right = cx + w / 2;
+      const edge = right - w * progress; // the laser's position
+      ctx.beginPath();
+      ctx.rect(edge, 0, right - edge + 8, TH);
+      ctx.clip();
+      drawEngraved(ctx, name, cx, cy, maxW, size, progress < 1);
+      ctx.restore();
+      if (progress > 0 && progress < 1) {
+        // the laser spot: a hot white core in a sun-yellow glow
+        const g = ctx.createRadialGradient(edge, cy, 0, edge, cy, size * 0.55);
+        g.addColorStop(0, 'rgba(255,255,255,0.95)');
+        g.addColorStop(0.25, 'rgba(255,210,63,0.75)');
+        g.addColorStop(1, 'rgba(255,210,63,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(edge - size, cy - size, size * 2, size * 2);
+      }
+    }
+  }
+}
+
+const ENGRAVE_MS = 1700;
+/** Where the owner's name sits along the strap (u): just past the body, on either side. */
+const OWNER_U = [0.43, 1.075];
+
+/**
+ * Strap texture. With `owner`, the strap carries only that name (engraved live the first time
+ * it appears); otherwise the team's names, one of them highlighted.
+ */
+export function useEngravedTexture(names: string[], d: Dims, highlight: number, owner: string | null = null) {
   const boxes = useMemo(() => layoutNames(names.length, d), [names.length, d]);
   const { canvas, texture } = useMemo(() => {
     const c = document.createElement('canvas');
@@ -143,6 +204,28 @@ export function useEngravedTexture(names: string[], d: Dims, highlight: number) 
 
   useEffect(() => {
     let alive = true;
+    let raf = 0;
+    if (owner !== null) {
+      // engrave: repaint ~15 times a second while the laser runs, then once more at the end
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const t0 = performance.now();
+      let last = -1;
+      const step = () => {
+        if (!alive) return;
+        const p = reduce ? 1 : Math.min(1, (performance.now() - t0) / ENGRAVE_MS);
+        if (p === 1 || performance.now() - last > 66) {
+          last = performance.now();
+          drawOwner(canvas, owner, d, p);
+          texture.needsUpdate = true;
+        }
+        if (p < 1) raf = requestAnimationFrame(step);
+      };
+      document.fonts?.load(`${DISPLAY_WEIGHT} 64px ${DISPLAY_FONT}`).then(step, step) ?? step();
+      return () => {
+        alive = false;
+        cancelAnimationFrame(raf);
+      };
+    }
     const paint = () => {
       if (!alive) return;
       drawStrap(canvas, names, boxes, highlight);
@@ -153,7 +236,7 @@ export function useEngravedTexture(names: string[], d: Dims, highlight: number) 
     return () => {
       alive = false;
     };
-  }, [canvas, texture, key, boxes, highlight]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [canvas, texture, key, boxes, highlight, owner, d]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => texture.dispose(), [texture]);
   return { texture, boxes };

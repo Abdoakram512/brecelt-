@@ -272,6 +272,136 @@
   box-shadow: 0 1px 0 var(--ink);
 }
 
+/* ── the visitor's own voice ── */
+.voice {
+  display: grid;
+  justify-items: inherit;
+  gap: var(--space-2);
+}
+
+.voiceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.foot .voiceRow {
+  justify-content: center;
+}
+
+.mic {
+  gap: 1.1rem;
+  padding-inline-start: 0.7rem;
+  background: var(--paper);
+  transition: background-color 0.3s ease;
+}
+
+.mic[data-listening='true'] {
+  background: var(--sun);
+}
+
+.mic[data-listening='true'][data-result='true'] {
+  background: var(--coral-soft, #ff9e95);
+}
+
+[data-beat='light'] .mic[data-listening='true'][data-result='true'] {
+  background: var(--mint);
+}
+
+.mic:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.micIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* a ring that swells with the visitor's voice */
+.micIcon::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.mic[data-listening='true'] .micIcon::after {
+  opacity: calc(0.25 + var(--level, 0) * 0.9);
+  scale: calc(1 + var(--level, 0) * 0.3);
+}
+
+.voiceAlt {
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.78);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.voiceNote {
+  margin: 0;
+  padding: 0.3rem 0.85rem;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.7);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.voiceNote:empty {
+  display: none;
+}
+
+/* a signal is felt: the screen's edges glow in its colour (opacity driven by Feel.tsx) */
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 115% 100% at 50% 50%, transparent 60%, color-mix(in srgb, var(--flash, var(--mint)) 70%, transparent) 100%);
+  box-shadow: inset 0 0 0 10px var(--flash, var(--mint));
+}
+
+/* ── the visitor's card ── */
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.cardPreview {
+  flex: none;
+  width: 118px;
+  height: auto;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 6px 0 var(--ink);
+  rotate: -3deg;
+}
+
+.cardActions {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
 /* ── haptics ── */
 .hapticsBeat {
   inset-inline-start: clamp(1.5rem, 5vw, 5rem);
@@ -514,6 +644,10 @@
 
 /* ── phones: the world takes the top, words sit at the bottom above the dock ── */
 @media (max-width: 760px) {
+  .cardPreview {
+    width: 72px;
+  }
+
   .side,
   .hapticsBeat {
     inset-inline: var(--space-4);
@@ -526,6 +660,17 @@
 
   .foot {
     bottom: 6.75rem;
+  }
+
+  /* when a chapter has words and controls at once, the words go up top */
+  .side.top {
+    top: 5rem;
+    bottom: auto;
+  }
+
+  .again {
+    font-size: 1.1rem;
+    padding-inline: 1.1rem;
   }
 
   .sticker {

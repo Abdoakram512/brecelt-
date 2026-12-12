@@ -29,6 +29,8 @@ const LABEL_OFFSET: Record<string, [number, number, number]> = {
 export function Hero() {
   // on waking, the screen greets its owner by name before showing the board
   const [greet, setGreet] = useState(false);
+  // the strap: plain while it is being built, the visitor's name once it is theirs, the team's at the end
+  const [strap, setStrap] = useState<'blank' | 'owner' | 'team'>('blank');
   const visitor = useStory((s) => s.visitor.trim() || site.story.you.text);
   const tex = useScreenTexture({ lit: 5, greeting: greet ? { hello: site.story.light.screenHello.text, name: visitor } : null });
   const names = useMemo(() => team.students.map((s) => s.text), []);
@@ -53,6 +55,8 @@ export function Hero() {
     live.awake = local(p, 'light') > 0.02;
     const g = local(p, 'light') > 0.0 && local(p, 'light') < 0.3;
     if (g !== greet) setGreet(g);
+    const s = local(p, 'team') > -0.05 ? 'team' : local(p, 'light') > 0 ? 'owner' : 'blank';
+    if (s !== strap) setStrap(s);
 
     const wide = size.width >= size.height;
     const wInside = range(li, -0.1, 0.12) * (1 - range(li, 0.95, 1.12));
@@ -102,7 +106,8 @@ export function Hero() {
           <BraceletModel
             live={live}
             screenTexture={tex}
-            names={names}
+            names={strap === 'team' ? names : []}
+            ownerName={strap === 'owner' ? visitor : null}
             supervisor={team.supervisor.name.text}
             highlightName={highlight}
             onNameClick={(i) => setStory({ name: i })}

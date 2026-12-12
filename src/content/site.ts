@@ -117,6 +117,13 @@ export const site = {
       second: final('…وهو مش سامع'),
       muffled: final('ده اللي هو سامعه'),
       try: final('نادي عليه إنت'),
+      /** The visitor calls with their own voice (microphone, analysed on the device only). */
+      voice: final('نادي عليه بصوتك'),
+      say: final('قول بصوت عالي: «يا حبيبي!»'),
+      missed: final('صوتك وقف في نص الطريق… وهو ما سمعش'),
+      noMic: final('من غير ميكروفون'),
+      denied: final('الميكروفون مقفول، فماما هتنادي بدالك'),
+      privacy: final('الصوت بيتحلل على جهازك بس، ومش بيتسجل'),
     },
     number: {
       crowd: final('من كل ٤ عندهم إعاقة سمعية، واحد اتولد بيها'),
@@ -131,6 +138,8 @@ export const site = {
       screenHello: final('أهلاً'),
       line: final('نفس النداء… بس المرة دي وصل'),
       replay: final('نادي تاني'),
+      voice: final('نادي عليه تاني بصوتك'),
+      heard: final('وصل! نوّرت ورعشت على إيده'),
       phone: final('على أندرويد موبايلك هيرعش نفس الرعشة'),
     },
     haptics: {
@@ -152,6 +161,15 @@ export const site = {
       title: final('اللي عملوها'),
       hint: final('أسامينا محفورة على السوار. دوس على أي اسم.'),
       last: final('معمولة عشان كل طفل يتسمع'),
+    },
+    /** The visitor's own bracelet card, drawn in the browser and shared or saved as a PNG. */
+    card: {
+      title: final('إسورة {name}'),
+      line: final('بتحوّل نداء ماما لنور ورعشة'),
+      share: final('شارك كارت إسورتك'),
+      save: final('نزّل كارت إسورتك'),
+      saved: final('الكارت نزل على جهازك'),
+      text: final('دي إسورتي من حكاية الإسورة الذكية'),
     },
     nav: final('فصول الحكاية'),
   },
