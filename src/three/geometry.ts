@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Dims } from './dims';
 
 /** Closed elliptical path of the strap (YZ plane), as a CatmullRomCurve3 sampled by arc length. */
@@ -130,9 +131,34 @@ export function ledRingGeometry(d: Dims): THREE.ShapeGeometry {
   return new THREE.ShapeGeometry(outer, 16);
 }
 
-/** Body: rounded box bent slightly along Y to follow the wrist. */
+/** Smooth (merged) vertex normals for an extruded shape, so bevels read as soft curves. */
+function smoothExtrude(shape: THREE.Shape, depth: number, bevel: number, bevelT: number, segs: number): THREE.BufferGeometry {
+  const raw = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelSize: bevel,
+    bevelThickness: bevelT,
+    bevelSegments: segs,
+    curveSegments: 28,
+  });
+  raw.deleteAttribute('uv');
+  raw.deleteAttribute('normal');
+  const g = mergeVertices(raw, 1e-4);
+  raw.dispose();
+  g.translate(0, 0, -depth / 2);
+  g.computeVertexNormals();
+  return g;
+}
+
+/**
+ * Body: a soft pebble (squircle outline, deep rounded bevel all round), bent slightly
+ * along Y to follow the wrist. Centred on the origin like the old rounded box.
+ */
 export function bodyGeometry(d: Dims): THREE.BufferGeometry {
-  const g = new RoundedBoxGeometry(d.bodyW, d.bodyH, d.bodyD, 5, 0.34);
+  const bevel = 0.32;
+  const bevelT = Math.min(0.3, d.bodyD * 0.42);
+  const shape = roundedRectShape(d.bodyW - bevel * 2, d.bodyH - bevel * 2, 0.62);
+  const g = smoothExtrude(shape, Math.max(0.02, d.bodyD - bevelT * 2), bevel, bevelT, 10);
   const p = g.attributes.position as THREE.BufferAttribute;
   const R = 14; // bend radius (larger = flatter)
   for (let i = 0; i < p.count; i++) {
@@ -143,9 +169,23 @@ export function bodyGeometry(d: Dims): THREE.BufferGeometry {
   return g;
 }
 
+/** Domed cover glass over the screen (a thin pillow, thicker in the middle). */
+export function glassGeometry(d: Dims): THREE.BufferGeometry {
+  const shape = roundedRectShape(d.screenW + 0.02, d.screenH + 0.02, d.screenR + 0.01);
+  return smoothExtrude(shape, 0.01, 0.06, 0.06, 6);
+}
+
+/** Buckle plate: long along the strap (Y at the back of the wrist), narrow across it. */
 export function claspGeometry(): THREE.BufferGeometry {
-  // long along the strap (Y at the back of the wrist), narrow across it
-  return new RoundedBoxGeometry(0.85, 2.1, 0.32, 4, 0.14);
+  return new RoundedBoxGeometry(0.9, 1.5, 0.24, 4, 0.11);
+}
+
+/** Buckle frame around the plate (a rounded-rect loop). */
+export function buckleGeometry(): THREE.BufferGeometry {
+  const outer = roundedRectShape(1.34, 1.86, 0.3);
+  const inner = roundedRectShape(1.06, 1.58, 0.18);
+  outer.holes.push(new THREE.Path(inner.getPoints(20).reverse()));
+  return smoothExtrude(outer, 0.06, 0.04, 0.04, 4);
 }
 
 /** Half-height, in v, of the strap's flat outer face (text must stay inside 0.5 ± this). */

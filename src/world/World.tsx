@@ -38,7 +38,7 @@ function Rig({ fx }: { fx: React.RefObject<HueSaturationEffect | null> }) {
     // phones: back off so the island still fits the narrow screen
     const aspect = size.width / size.height;
     if (aspect < 1) {
-      dir.subVectors(pos, look).multiplyScalar(Math.min(1.9, 0.62 / aspect));
+      dir.subVectors(pos, look).multiplyScalar(Math.min(2.0, 0.74 / aspect));
       pos.copy(look).add(dir);
     }
     // a little parallax from the pointer (desktop)
@@ -51,7 +51,7 @@ function Rig({ fx }: { fx: React.RefObject<HueSaturationEffect | null> }) {
     // frame the subject beside the words: left of centre on desktop, above them on phones
     const cam = camera as THREE.PerspectiveCamera;
     const ox = aspect >= 1 ? size.width * 0.13 : 0;
-    const oy = aspect >= 1 ? 0 : size.height * 0.12;
+    const oy = aspect >= 1 ? 0 : size.height * 0.18;
     if (!cam.view || cam.view.offsetX !== ox || cam.view.offsetY !== oy || cam.view.fullWidth !== size.width || cam.view.fullHeight !== size.height) {
       cam.setViewOffset(size.width, size.height, ox, oy, size.width, size.height);
     }

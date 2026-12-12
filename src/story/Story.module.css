@@ -47,13 +47,13 @@
 
 /* desktop: words on the right (RTL start), the world shows on the left */
 .side {
-  inset-inline-start: clamp(1.25rem, 6vw, 6rem);
+  inset-inline-start: clamp(1.5rem, 6vw, 6rem);
   top: 50%;
   translate: 0 -50%;
-  width: min(32rem, 40vw);
+  width: min(34rem, 40vw);
   display: grid;
   justify-items: start;
-  gap: 1.1rem;
+  gap: var(--space-5);
 }
 
 .center {
@@ -65,11 +65,12 @@
 
 .foot {
   inset-inline: 0;
-  bottom: 7.5rem;
+  bottom: 8rem;
   display: grid;
   justify-items: center;
-  gap: 0.75rem;
+  gap: var(--space-4);
   text-align: center;
+  padding-inline: var(--space-4);
 }
 
 .hero {
@@ -84,7 +85,8 @@
 /* ── stickers: thick ink outline, a solid offset like a printed toy label ── */
 .sticker {
   display: inline-block;
-  padding: 0.35em 0.7em 0.45em;
+  max-width: 100%;
+  padding: 0.45em 0.9em 0.55em;
   border: 3px solid var(--ink);
   border-radius: var(--radius-tile);
   background: var(--tone, var(--paper));
@@ -92,35 +94,39 @@
   box-shadow: 0 6px 0 var(--ink);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(1.35rem, 2.6vw, 2.1rem);
-  line-height: 1.25;
+  font-size: var(--text-xl);
+  line-height: 1.45;
   rotate: var(--tilt, -2deg);
+  text-wrap: balance;
+  margin-block-end: var(--space-2); /* room for the offset under it */
 }
 
 .big {
-  font-size: clamp(1.9rem, 4.6vw, 3.9rem);
-  line-height: 1.15;
+  font-size: var(--text-2xl);
+  line-height: 1.4;
 }
 
 .title {
-  font-size: clamp(3rem, 10vw, 8.5rem);
-  line-height: 0.95;
+  font-size: var(--text-3xl);
+  line-height: 1.2;
   color: var(--ink);
   letter-spacing: -0.01em;
 }
 
 .slogan {
-  margin: 0.75rem 0 0;
-  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xl);
   font-weight: 600;
+  line-height: 1.5;
   color: var(--ink-soft);
 }
 
 .cue {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-3);
   font-weight: 600;
+  font-size: var(--text-md);
 }
 
 /* a mouse wheel that rolls down */
@@ -161,16 +167,18 @@
 }
 
 .soundHint {
+  min-height: 48px;
   border: 2px solid var(--ink);
   border-radius: var(--radius-pill);
   background: var(--paper);
-  padding: 0.45rem 1rem;
+  padding: 0.5rem 1.25rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .ear {
-  padding: 0.3rem 0.9rem;
+  padding: 0.45rem 1.1rem;
+  font-size: var(--text-md);
   border-radius: var(--radius-pill);
   background: rgb(255 255 255 / 0.7);
   font-weight: 600;
@@ -178,12 +186,12 @@
 
 .small {
   margin: 0;
-  max-width: 30ch;
-  font-size: 1.05rem;
-  font-weight: 600;
-  line-height: 1.5;
-  padding: 0.35rem 0.8rem;
-  border-radius: 14px;
+  max-width: 38ch;
+  font-size: var(--text-md);
+  font-weight: 500;
+  line-height: 1.65;
+  padding: 0.55rem 1rem;
+  border-radius: 16px;
   background: rgb(255 255 255 / 0.78);
 }
 
@@ -193,29 +201,31 @@
   display: grid;
   justify-items: center;
   text-align: center;
-  gap: 0.25rem;
-  max-width: 40rem;
+  gap: var(--space-4);
+  max-width: 42rem;
 }
 
 .statNum {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(5rem, 18vw, 13rem);
-  line-height: 1;
+  font-size: clamp(5rem, 17vw, 12rem);
+  line-height: 1.1;
   color: var(--ink);
 }
 
 .statLine {
   margin: 0;
-  font-size: clamp(1.2rem, 2.4vw, 1.75rem);
+  font-size: var(--text-xl);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.55;
+  text-wrap: balance;
 }
 
 .source {
   display: inline-block;
-  margin-top: 0.75rem;
-  font-size: 0.9rem;
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  line-height: 1.6;
   color: var(--ink-soft);
 }
 
@@ -223,14 +233,15 @@
 .parts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.5rem 0 0;
+  gap: var(--space-3) var(--space-2);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .parts li {
-  padding: 0.3rem 0.85rem;
+  padding: 0.4rem 1.05rem;
+  line-height: 1.4;
   border: 2px solid var(--ink);
   border-radius: var(--radius-pill);
   background: var(--paper);
@@ -241,9 +252,9 @@
 .again {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  min-height: 56px;
-  padding: 0.5rem 1.4rem;
+  gap: var(--space-3);
+  min-height: 58px;
+  padding: 0.5rem 1.6rem;
   border: 3px solid var(--ink);
   border-radius: var(--radius-pill);
   background: var(--mint);
@@ -263,13 +274,13 @@
 
 /* ── haptics ── */
 .hapticsBeat {
-  inset-inline-start: clamp(1.25rem, 5vw, 5rem);
+  inset-inline-start: clamp(1.5rem, 5vw, 5rem);
   top: 50%;
   translate: 0 -50%;
-  width: min(25rem, 38vw);
+  width: min(26rem, 38vw);
   display: grid;
   justify-items: start;
-  gap: 0.9rem;
+  gap: var(--space-4);
 }
 
 .haptics {
@@ -278,7 +289,7 @@
 
 .haptics :global(section) {
   grid-template-columns: 1fr;
-  gap: 0.6rem;
+  gap: var(--space-4);
 }
 
 .haptics :global(.card) {
@@ -286,9 +297,9 @@
   grid-template-rows: auto auto;
   justify-items: start;
   align-items: center;
-  column-gap: 0.9rem;
-  row-gap: 0.1rem;
-  padding: 0.7rem 1rem;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+  padding: 0.85rem 1.2rem;
   background: var(--paper);
   border: 2.5px solid var(--ink);
   box-shadow: 0 4px 0 var(--ink);
@@ -301,22 +312,28 @@
 }
 
 .haptics :global(.card) svg {
-  height: 26px;
+  height: 24px;
+}
+
+.haptics :global(.card) > span {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 /* ── journey ── */
 .choices {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: var(--space-3);
 }
 
 .choice {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 52px;
-  padding: 0.45rem 1.1rem;
+  gap: var(--space-2);
+  min-height: 54px;
+  padding: 0.45rem 1.25rem;
   border: 3px solid var(--ink);
   border-radius: var(--radius-tile);
   background: var(--paper);
@@ -343,8 +360,8 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 1rem;
+  gap: var(--space-2);
+  padding: 0.5rem 1.15rem;
   border-radius: var(--radius-pill);
   background: var(--mint);
   border: 2.5px solid var(--ink);
@@ -358,22 +375,23 @@
 
 /* the mother's phone: a notification card in the screen colours */
 .phone {
-  width: min(20rem, 100%);
-  padding: 0.9rem;
+  width: min(21rem, 100%);
+  padding: var(--space-4);
   border: 3px solid var(--ink);
   border-radius: 28px;
   background: var(--screen);
   color: var(--paper);
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-4);
   box-shadow: 0 6px 0 var(--ink);
 }
 
 .notice {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.6rem 0.75rem;
+  gap: var(--space-3);
+  padding: 0.75rem 0.9rem;
+  line-height: 1.45;
   border-radius: 18px;
   background: var(--paper);
   color: var(--ink);
@@ -401,9 +419,9 @@
 
 .features {
   display: grid;
-  gap: 0.35rem;
+  gap: var(--space-2);
   margin: 0;
-  padding: 0 0.25rem;
+  padding: 0 var(--space-2);
   list-style: none;
   font-size: 0.9rem;
 }
@@ -428,7 +446,8 @@
   left: 0;
   top: 0;
   opacity: 0;
-  padding: 0.2rem 0.75rem;
+  padding: 0.3rem 0.9rem;
+  line-height: 1.4;
   border: 2.5px solid var(--ink);
   border-radius: var(--radius-pill);
   background: var(--paper);
@@ -440,20 +459,21 @@
 /* ── team ── */
 .team {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-4);
 }
 
 .names {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: var(--space-3) var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .name {
-  padding: 0.3rem 0.9rem;
+  min-height: 44px;
+  padding: 0.35rem 1.05rem;
   border: 2px solid var(--ink);
   border-radius: var(--radius-pill);
   background: var(--paper);
@@ -467,13 +487,17 @@
 
 .supervisor {
   margin: 0;
-  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-weight: 500;
 }
 
 .closing {
   display: grid;
   justify-items: center;
-  gap: 0.75rem;
+  gap: var(--space-4);
 }
 
 .closing :global(.btn) {
@@ -482,7 +506,7 @@
 
 .note {
   margin: 0;
-  padding: 0.3rem 0.9rem;
+  padding: 0.5rem 1.1rem;
   border-radius: 14px;
   background: rgb(255 255 255 / 0.78);
   font-weight: 600;
@@ -492,17 +516,24 @@
 @media (max-width: 760px) {
   .side,
   .hapticsBeat {
-    inset-inline: 1rem;
+    inset-inline: var(--space-4);
     top: auto;
-    bottom: 6.5rem;
+    bottom: 6.75rem;
     translate: none;
     width: auto;
-    gap: 0.75rem;
+    gap: var(--space-4);
   }
 
   .foot {
-    bottom: 6.25rem;
-    padding-inline: 1rem;
+    bottom: 6.75rem;
+  }
+
+  .sticker {
+    font-size: 1.35rem;
+  }
+
+  .big {
+    font-size: clamp(1.6rem, 7.5vw, 2.2rem);
   }
 
   .hero {

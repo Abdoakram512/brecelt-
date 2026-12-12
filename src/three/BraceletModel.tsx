@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { PALETTE } from '../core/palette';
 import { onSignal, type SignalEvent } from '../core/signal';
 import { DEFAULT_DIMS, EXPLODE, partHome, screenZ, type Dims, bodyCenterZ } from './dims';
 import { useClaspTexture, useEngravedTexture, hitName } from './EngravedStrap';
-import { accentGeometry, bodyGeometry, claspGeometry, ledRingGeometry, screenGeometry, strapGeometry } from './geometry';
+import { accentGeometry, bodyGeometry, buckleGeometry, claspGeometry, glassGeometry, ledRingGeometry, screenGeometry, strapGeometry } from './geometry';
 
 export type BraceletProps = {
   dims?: Dims;
@@ -88,9 +89,18 @@ export function BraceletModel({
       screen: screenGeometry(d),
       ring: ledRingGeometry(d),
       clasp: claspGeometry(),
-      motor: new THREE.CylinderGeometry(0.33, 0.33, 0.2, 32).rotateX(Math.PI / 2),
-      battery: new THREE.BoxGeometry(1.5, 0.85, 0.2),
-      chip: new THREE.BoxGeometry(0.62, 0.62, 0.08),
+      motor: new THREE.CylinderGeometry(0.33, 0.33, 0.2, 40).rotateX(Math.PI / 2),
+      battery: new RoundedBoxGeometry(1.5, 0.85, 0.2, 3, 0.07),
+      chip: new RoundedBoxGeometry(0.72, 0.62, 0.06, 2, 0.02),
+      glass: glassGeometry(d),
+      buckle: buckleGeometry(),
+      button: new THREE.CapsuleGeometry(0.075, 0.38, 6, 16),
+      pin: new THREE.CylinderGeometry(0.07, 0.07, 0.05, 20).rotateX(Math.PI / 2),
+      sensor: new THREE.CylinderGeometry(0.34, 0.34, 0.04, 40).rotateX(Math.PI / 2),
+      weight: new THREE.CylinderGeometry(0.2, 0.2, 0.08, 24, 1, false, 0, Math.PI).rotateX(Math.PI / 2),
+      label: new THREE.PlaneGeometry(1.0, 0.5),
+      ic: new RoundedBoxGeometry(0.3, 0.3, 0.06, 2, 0.015),
+      pad: new THREE.BoxGeometry(0.07, 0.12, 0.012),
     }),
     [d],
   );
@@ -98,7 +108,6 @@ export function BraceletModel({
 
   const engraved = useEngravedTexture(names ?? [], d, highlightName);
   const claspTex = useClaspTexture(supervisor ?? '');
-  const hasNames = (names?.length ?? 0) > 0;
 
   const mats = useMemo(
     () => ({
@@ -119,6 +128,25 @@ export function BraceletModel({
       ring: new THREE.MeshStandardMaterial({ color: '#10153a', emissive: new THREE.Color(ledColor), emissiveIntensity: 0.1, roughness: 0.4, toneMapped: false }),
       metal: new THREE.MeshStandardMaterial({ color: METAL, metalness: 0.75, roughness: 0.32 }),
       clasp: new THREE.MeshStandardMaterial({ color: TRIM, metalness: 0.1, roughness: 0.45 }),
+      glass: new THREE.MeshPhysicalMaterial({
+        color: '#ffffff',
+        roughness: 0.04,
+        metalness: 0,
+        clearcoat: 1,
+        clearcoatRoughness: 0.03,
+        transparent: true,
+        opacity: 0.05,
+        envMapIntensity: 1.2,
+        depthWrite: false,
+      }),
+      buckle: new THREE.MeshStandardMaterial({ color: '#E9EDF5', metalness: 0.85, roughness: 0.22 }),
+      button: new THREE.MeshStandardMaterial({ color: TRIM, roughness: 0.45 }),
+      gold: new THREE.MeshStandardMaterial({ color: '#E8B64A', metalness: 0.9, roughness: 0.25 }),
+      sensor: new THREE.MeshPhysicalMaterial({ color: '#1a1f3d', roughness: 0.15, clearcoat: 1 }),
+      pcb: new THREE.MeshStandardMaterial({ color: '#126b5e', roughness: 0.55 }),
+      ic: new THREE.MeshStandardMaterial({ color: '#15161c', roughness: 0.4 }),
+      battery: new THREE.MeshStandardMaterial({ color: '#DADFE8', metalness: 0.55, roughness: 0.35 }),
+      label: new THREE.MeshStandardMaterial({ color: PALETTE.mint, roughness: 0.6 }),
     }),
     [], // eslint-disable-line react-hooks/exhaustive-deps
   );
@@ -126,10 +154,11 @@ export function BraceletModel({
 
   // textures → materials
   useEffect(() => {
-    mats.strap.map = hasNames ? engraved.texture : null;
-    mats.strap.color.set(hasNames ? '#ffffff' : STRAP);
+    // the strap texture carries the buckle holes too, so it is always on (names or not)
+    mats.strap.map = engraved.texture;
+    mats.strap.color.set('#ffffff');
     mats.strap.needsUpdate = true;
-  }, [mats, hasNames, engraved.texture]);
+  }, [mats, engraved.texture]);
   useEffect(() => {
     mats.clasp.map = supervisor ? claspTex : null;
     mats.clasp.color.set(supervisor ? '#ffffff' : TRIM);
@@ -221,12 +250,30 @@ export function BraceletModel({
     <group name="bracelet">
       <mesh ref={refs.strap} name="strap" geometry={geo.strap} material={mats.strap} castShadow onClick={strapClick} />
       <mesh ref={refs.accent} name="accent" geometry={geo.accent} material={mats.accent} />
-      <mesh ref={refs.body} name="body" geometry={geo.body} material={mats.body} castShadow />
-      <mesh ref={refs.screen} name="screen" geometry={geo.screen} material={mats.screen} />
+      <mesh ref={refs.body} name="body" geometry={geo.body} material={mats.body} castShadow>
+        {/* side button, and the charging pins + heart-rate window on the back */}
+        <mesh geometry={geo.button} material={mats.button} position={[d.bodyW / 2 - 0.02, 0.35, 0.02]} />
+        <mesh geometry={geo.sensor} material={mats.sensor} position={[0, 0.1, -d.bodyD / 2 - 0.005]} />
+        <mesh geometry={geo.pin} material={mats.gold} position={[-0.22, -0.75, -d.bodyD / 2 - 0.01]} />
+        <mesh geometry={geo.pin} material={mats.gold} position={[0.22, -0.75, -d.bodyD / 2 - 0.01]} />
+      </mesh>
+      <mesh ref={refs.screen} name="screen" geometry={geo.screen} material={mats.screen}>
+        <mesh geometry={geo.glass} material={mats.glass} position={[0, 0, 0.04]} renderOrder={2} />
+      </mesh>
       <mesh ref={refs.ring} name="led_ring" geometry={geo.ring} material={mats.ring} />
-      <mesh ref={refs.motor} name="motor" geometry={geo.motor} material={mats.metal} visible={false} />
-      <mesh ref={refs.battery} name="battery" geometry={geo.battery} material={mats.metal} visible={false} />
-      <mesh ref={refs.chip} name="chip" geometry={geo.chip} material={mats.metal} visible={false} />
+      <mesh ref={refs.motor} name="motor" geometry={geo.motor} material={mats.metal} visible={false}>
+        {/* the off-centre weight that makes it buzz */}
+        <mesh geometry={geo.weight} material={mats.gold} position={[0, 0, 0.14]} />
+      </mesh>
+      <mesh ref={refs.battery} name="battery" geometry={geo.battery} material={mats.battery} visible={false}>
+        <mesh geometry={geo.label} material={mats.label} position={[0, 0, 0.101]} />
+      </mesh>
+      <mesh ref={refs.chip} name="chip" geometry={geo.chip} material={mats.pcb} visible={false}>
+        <mesh geometry={geo.ic} material={mats.ic} position={[0.08, 0.04, 0.05]} />
+        {[-0.24, -0.12, 0, 0.12, 0.24].map((x) => (
+          <mesh key={x} geometry={geo.pad} material={mats.gold} position={[x, -0.24, 0.035]} />
+        ))}
+      </mesh>
       <mesh
         ref={refs.clasp}
         name="clasp"
@@ -238,7 +285,9 @@ export function BraceletModel({
           ev.stopPropagation();
           onClaspClick();
         }}
-      />
+      >
+        <mesh geometry={geo.buckle} material={mats.buckle} position={[0, 0, -0.02]} />
+      </mesh>
       {children}
     </group>
   );

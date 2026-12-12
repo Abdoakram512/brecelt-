@@ -18,9 +18,12 @@ export type NameBox = { index: number; u0: number; u1: number; v0: number; v1: n
 
 /** Free arcs of the strap (between body and clasp), in u. */
 const ARCS: Array<[number, number]> = [
-  [0.335, 0.665],
-  [0.835, 1.165],
+  [0.335, 0.66],
+  [0.865, 1.165],
 ];
+
+/** Buckle holes, just past the clasp (u), on the band's centre line. */
+const HOLES = [0.818, 0.834, 0.85];
 
 export function layoutNames(count: number, d: Dims): NameBox[] {
   const half = outerFaceHalfV(d);
@@ -93,6 +96,20 @@ function drawStrap(canvas: HTMLCanvasElement, names: string[], boxes: NameBox[],
   // faint silicone texture lines along the band edges
   ctx.fillStyle = 'rgba(255,255,255,0.035)';
   for (let y = 0; y < TH; y += 16) ctx.fillRect(0, y, TW, 1);
+  // buckle holes: a dark well with a soft lit lower lip
+  const r = TH * 0.03;
+  for (const u of HOLES) {
+    const x = u * TW;
+    const y = TH * 0.5;
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + 3, r * 1.25, r * 1.25, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#070b35';
+    ctx.beginPath();
+    ctx.ellipse(x, y, r, r, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.direction = 'rtl';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

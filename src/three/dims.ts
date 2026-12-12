@@ -21,8 +21,8 @@ export type Dims = {
 export const DEFAULT_DIMS: Dims = {
   A: 2.45,
   B: 1.75,
-  strapW: 2.0,
-  strapT: 0.5,
+  strapW: 1.7,
+  strapT: 0.34,
   bodyW: 2.5,
   bodyH: 2.9,
   bodyD: 0.72,

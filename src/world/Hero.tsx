@@ -3,7 +3,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { site } from '../content/site';
 import { team } from '../content/team';
-import { PALETTE } from '../core/palette';
 import { local, range, smooth, story } from '../story/chapters';
 import { partLabels, setStory, useStory } from '../story/state';
 import { BraceletModel, partAnchor } from '../three/BraceletModel';
@@ -89,9 +88,9 @@ export function Hero() {
 
   return (
     <group position={HERO.toArray()}>
-      <mesh ref={stage} position={[0, -1.85, 0]} receiveShadow>
-        <cylinderGeometry args={[1.25, 1.35, 0.22, 64]} />
-        <meshStandardMaterial color={PALETTE.ink} roughness={0.6} />
+      <mesh ref={stage} position={[0, -1.9, 0]} receiveShadow>
+        <cylinderGeometry args={[1.05, 1.12, 0.14, 64]} />
+        <meshStandardMaterial color="#cfd5e6" roughness={0.85} />
       </mesh>
       <group ref={spin} scale={HERO_SCALE}>
         <group ref={lay}>

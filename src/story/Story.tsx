@@ -207,7 +207,6 @@ function Names() {
       </ul>
       <p className={styles.supervisor}>
         <T t={team.supervisor.role} />
-        {' '}
         <T t={team.supervisor.name} as="strong" />
       </p>
     </div>
