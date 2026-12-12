@@ -12,11 +12,24 @@ type State = {
   reply: number;
   /** Team name highlighted on the strap (-1 = none). */
   name: number;
-  /** Bumped by «نادي تاني»: the mother calls again. */
+  /** Bumped by «نادي عليه» / «نادي تاني»: the mother calls again. */
   calls: number;
+  /** The visitor's name from the opening screen ('' = skipped). */
+  visitor: string;
+  /** The opening screen has been passed. */
+  started: boolean;
 };
 
-let state: State = { chapter: 'silence', need: 0, reply: 0, name: -1, calls: 0 };
+const NAME_KEY = 'smart-bracelet:name';
+function storedName(): string {
+  try {
+    return window.localStorage.getItem(NAME_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+let state: State = { chapter: 'silence', need: 0, reply: 0, name: -1, calls: 0, visitor: storedName(), started: false };
 const listeners = new Set<() => void>();
 
 export function getStory(): State {
@@ -25,6 +38,13 @@ export function getStory(): State {
 
 export function setStory(patch: Partial<State>): void {
   state = { ...state, ...patch };
+  if (patch.visitor !== undefined) {
+    try {
+      window.localStorage.setItem(NAME_KEY, patch.visitor);
+    } catch {
+      /* private mode: keep it in memory */
+    }
+  }
   listeners.forEach((fn) => fn());
 }
 

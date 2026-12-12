@@ -2,10 +2,8 @@
  * All Arabic copy in one place. Changing the site's words = editing this file only.
  *   final()    → written in PLAN.md
  *   temp()     → placeholder value from PLAN.md «البيانات المؤقتة» (replace before hand-over)
- *   todo()     → missing; shows an English [[TODO]] marker (never invented)
- *   proposed() → Claude's suggested functional label, awaiting the owner's approval
  */
-import { final, proposed, temp, todo, type Txt } from './types';
+import { final, temp, type Txt } from './types';
 
 export type PartStage = 'v1' | 'later';
 
@@ -22,7 +20,6 @@ export const site = {
   project: {
     name: temp('الإسورة الذكية'),
     slogan: temp('تواصل أقرب. طمأنينة أكبر.'),
-    college: temp('اسم الكلية'),
   },
 
   contact: {
@@ -31,7 +28,6 @@ export const site = {
 
   wake: {
     line: final('ماما بتنادي… وهو مش سامع'),
-    mobileLine: final('موبايلك دلوقتي هو الإسورة'),
   },
 
   board: {
@@ -42,18 +38,9 @@ export const site = {
       team: final('الفريق'),
     },
     bar: final('عايز أتواصل'),
-    back: final('رجوع'),
   },
 
   problem: {
-    without: final('بدون الإسورة'),
-    with: final('بالإسورة'),
-    /** The three problems from the presentation — three short lines. */
-    lines: [
-      todo('problem line 1 (from the presentation)'),
-      todo('problem line 2 (from the presentation)'),
-      todo('problem line 3 (from the presentation)'),
-    ],
     /**
      * One sourced statistic — CAPMAS, National Survey of Persons with Disabilities (Jan–Apr 2022),
      * final results report, section 2-5 (hearing disability): «أشار ٢٣٫٦٪ من ذوي الإعاقة السمعية
@@ -61,8 +48,8 @@ export const site = {
      * a hearing disability (all degrees). Wording below is Claude's — the owner confirms it.
      */
     statistic: {
-      value: proposed('حوالي ربع ذوي الإعاقة السمعية في مصر (٢٣٫٦٪) حدثت لهم الإعاقة منذ الولادة'),
-      sourceName: proposed('الجهاز المركزي للتعبئة العامة والإحصاء — المسح القومي للأشخاص ذوي الإعاقة ٢٠٢٢'),
+      value: final('حوالي ربع ذوي الإعاقة السمعية في مصر (٢٣٫٦٪) حدثت لهم الإعاقة منذ الولادة'),
+      sourceName: final('الجهاز المركزي للتعبئة العامة والإحصاء — المسح القومي للأشخاص ذوي الإعاقة ٢٠٢٢'),
       sourceUrl: {
         text: 'https://censusinfo.capmas.gov.eg/Metadata-ar-v4.2/index.php/catalog/1922/download/6946',
         placeholder: false,
@@ -71,28 +58,20 @@ export const site = {
   },
 
   journey: {
-    exampleNeed: final('أريد ماء'),
-    /** Need tiles the visitor can send. The plan names two; the rest come from the presentation. */
+    /** Need tiles the visitor can send (the two the plan names). */
     needs: [
       { icon: 'water', label: final('أريد ماء') },
       { icon: 'contact', label: final('أريد التواصل مع والدي') },
-      { icon: 'message', label: todo('need 3 (from the presentation needs screen)') },
-      { icon: 'message', label: todo('need 4 (from the presentation needs screen)') },
     ] as const,
     /** The mother's quick replies — shown as symbols; these are their screen-reader labels. */
     replies: [
-      { icon: 'ok', label: proposed('تمام') },
-      { icon: 'heart', label: proposed('جاية حالًا') },
+      { icon: 'ok', label: final('تمام') },
+      { icon: 'heart', label: final('جاية حالًا') },
     ] as const,
-    again: proposed('ابعت رسالة تانية'),
-    childName: temp('ليلى'),
     features: {
       dashboard: final('لوحة المتابعة'),
       location: final('آخر موقع ووقت آخر تحديث'),
-      customise: final('تخصيص الرموز'),
     },
-    lastKnown: final('آخر موقع معروف'),
-    locationAccuracyNote: todo('note: location accuracy depends on the device and the network'),
   },
 
   haptics: {
@@ -102,10 +81,6 @@ export const site = {
   },
 
   inside: {
-    chips: {
-      v1: final('النسخة الأولى'),
-      later: final('تطوير لاحق'),
-    },
     parts: [
       { mesh: 'screen', name: final('الشاشة'), stage: unknownStage },
       { mesh: 'motor', name: final('موتور الاهتزاز'), stage: unknownStage },
@@ -114,65 +89,76 @@ export const site = {
       { mesh: 'chip', name: final('شريحة الاتصال'), stage: unknownStage },
       { mesh: 'strap', name: final('السوار'), stage: unknownStage },
     ] satisfies Part[],
-    v1List: [todo('v1 scope list')],
-    laterList: [todo('later-development list')],
   },
 
   support: {
-    /** Plan: one sentence on the need — approving the specs and a trial with children and parents. */
-    need: todo('one sentence: next need = approving the specs + a trial with children and parents'),
-    contactLabel: todo('contact button label'),
     note: final('المشروع تصور مقترح، لم يُصنع أو يُختبر بعد'),
   },
 
-  /** The scroll story (PLAN.md v2 scenario). Lines are Claude's proposal until the owner approves them. */
+  /**
+   * The scroll story (PLAN.md v2). `{name}` is the visitor's name from the opening screen
+   * (or `story.you` when they skip it): the bracelet in the story is theirs.
+   */
   story: {
+    intro: {
+      ask: final('قبل ما نبدأ… اسمك إيه؟'),
+      field: final('اسمك'),
+      withSound: final('ابدأ بالصوت'),
+      headphones: final('البس السماعة، الحكاية بتتسمع'),
+      silent: final('ابدأ من غير صوت'),
+    },
+    you: final('حبيبي'),
     silence: {
-      hint: proposed('اسكرول عشان تبدأ الحكاية'),
-      soundHint: proposed('شغّل الصوت عشان تسمع اللي هو سامعه'),
+      hello: final('أهلاً يا {name}'),
+      hint: final('اسكرول عشان تبدأ الحكاية'),
     },
     call: {
       first: final('ماما بتنادي…'),
       second: final('…وهو مش سامع'),
-      muffled: proposed('ده اللي هو سامعه'),
+      muffled: final('ده اللي هو سامعه'),
+      try: final('نادي عليه إنت'),
+    },
+    number: {
+      crowd: final('من كل ٤ عندهم إعاقة سمعية، واحد اتولد بيها'),
     },
     build: {
-      line: proposed('إسورة بتحوّل نداء ماما لنور ورعشة على إيده'),
-      parts: proposed('شاشة، موتور اهتزاز، حلقة ليد، بطارية، شريحة اتصال'),
+      line: final('إسورة بتحوّل نداء ماما لنور ورعشة على إيده'),
+      parts: final('شاشة، موتور اهتزاز، حلقة ليد، بطارية، شريحة اتصال'),
     },
     light: {
-      line: proposed('نفس النداء… بس المرة دي وصل'),
-      replay: proposed('نادي تاني'),
-      phone: proposed('على أندرويد موبايلك هيرعش نفس الرعشة'),
+      woke: final('الإسورة دي بتاعتك يا {name}'),
+      /** Small LED line on the bracelet's screen when it wakes, over the owner's name. */
+      screenHello: final('أهلاً'),
+      line: final('نفس النداء… بس المرة دي وصل'),
+      replay: final('نادي تاني'),
+      phone: final('على أندرويد موبايلك هيرعش نفس الرعشة'),
     },
     haptics: {
-      title: proposed('كل رعشة ليها معنى'),
-      hint: proposed('دوس على أي واحدة وحسّها'),
+      title: final('كل رعشة ليها معنى'),
+      hint: final('دوس على أي واحدة وحسّها'),
     },
     journey: {
-      pick: proposed('اختار هو عايز إيه'),
-      sent: proposed('الرسالة طالعة من حوش المدرسة'),
-      arrived: proposed('وصلت لماما'),
-      reply: proposed('رد مكان ماما'),
-      back: proposed('الرد رجع على إيده'),
+      pick: final('إنت في المدرسة يا {name}. عايز إيه؟'),
+      sent: final('رسالتك طالعة من حوش المدرسة'),
+      arrived: final('وصلت لماما'),
+      reply: final('رد مكان ماما'),
+      back: final('الرد رجع على إيدك'),
     },
     inside: {
-      title: proposed('من جوه'),
-      hint: proposed('اسكرول والإسورة تتفك'),
+      title: final('من جوه'),
+      hint: final('اسكرول والإسورة تتفك'),
     },
     team: {
-      title: proposed('اللي عملوها'),
-      hint: proposed('أسامينا محفورة على السوار. دوس على أي اسم.'),
+      title: final('اللي عملوها'),
+      hint: final('أسامينا محفورة على السوار. دوس على أي اسم.'),
+      last: final('معمولة عشان كل طفل يتسمع'),
     },
-    nav: proposed('فصول الحكاية'),
+    nav: final('فصول الحكاية'),
   },
 
   ui: {
-    soundOff: proposed('تشغيل الصوت'),
-    soundOn: proposed('إيقاف الصوت'),
-    /** Screen-reader label of the sleeping bracelet (the visitor taps it to wake it). */
-    wake: proposed('صحّي الإسورة'),
-    close: proposed('إغلاق'),
+    soundOff: final('تشغيل الصوت'),
+    soundOn: final('إيقاف الصوت'),
   },
 } as const;
 

@@ -6,6 +6,7 @@ import type { HueSaturationEffect } from 'postprocessing';
 import * as THREE from 'three';
 import { PALETTE } from '../core/palette';
 import { local, range, story } from '../story/chapters';
+import { Crowd } from './Crowd';
 import { Hero } from './Hero';
 import { Kitchen } from './Kitchen';
 import { cameraAt } from './layout';
@@ -118,6 +119,7 @@ export default function World({ onReady }: { onReady?: () => void }) {
       <Rig fx={fx} />
       <Suspense fallback={null}>
         <Kitchen />
+        <Crowd />
         <Hero />
         <Town />
       </Suspense>

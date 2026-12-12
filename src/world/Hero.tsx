@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { site } from '../content/site';
@@ -27,7 +27,10 @@ const LABEL_OFFSET: Record<string, [number, number, number]> = {
  * takes it apart (inside) and turns it like a ring on a stand to show the engraved names (team).
  */
 export function Hero() {
-  const tex = useScreenTexture({ lit: 5 });
+  // on waking, the screen greets its owner by name before showing the board
+  const [greet, setGreet] = useState(false);
+  const visitor = useStory((s) => s.visitor.trim() || site.story.you.text);
+  const tex = useScreenTexture({ lit: 5, greeting: greet ? { hello: site.story.light.screenHello.text, name: visitor } : null });
   const names = useMemo(() => team.students.map((s) => s.text), []);
   const highlight = useStory((s) => s.name);
   const live = useRef({ awake: false, exploded: 1 }).current;
@@ -48,6 +51,8 @@ export function Hero() {
     if (li > -0.15) ex = smooth(range(li, 0.02, 0.6)) * (1 - smooth(range(li, 1.0, 1.15)));
     live.exploded = ex;
     live.awake = local(p, 'light') > 0.02;
+    const g = local(p, 'light') > 0.0 && local(p, 'light') < 0.3;
+    if (g !== greet) setGreet(g);
 
     const wide = size.width >= size.height;
     const wInside = range(li, -0.1, 0.12) * (1 - range(li, 0.95, 1.12));

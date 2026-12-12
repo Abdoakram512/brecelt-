@@ -27,7 +27,7 @@
 
   /* Baloo Bhaijaan 2: round, warm, made for children — headlines (800) and text (400–600).
      Handjet: LED dot-matrix — only for what the bracelet or a phone screen shows. */
-  --font-display: 'Baloo Bhaijaan 2', system-ui, sans-serif;
+  --font-display: 'Marhey', 'Baloo Bhaijaan 2', system-ui, sans-serif;
   --font-body: 'Baloo Bhaijaan 2', system-ui, sans-serif;
   --font-led: 'Handjet', 'Baloo Bhaijaan 2', monospace;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -78,7 +78,7 @@ h2,
 h3,
 .heading {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3;
   margin: 0;
 }
@@ -137,12 +137,6 @@ button {
     background: var(--ink);
     color: var(--paper);
   }
-}
-
-/* ── Placeholders: dashed outline in dev only (see content/placeholder.ts) ── */
-.dev-placeholders [data-placeholder='true'] {
-  outline: 2px dashed var(--coral);
-  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

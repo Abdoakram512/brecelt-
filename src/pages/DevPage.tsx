@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { AssetImage, AssetStill, AssetVideo } from '../components/Placeholder';
+import { AssetStill } from '../components/Placeholder';
 import { Pulse } from '../components/Pulse';
 import { SignatureDots } from '../components/SignatureDots';
 import { T } from '../components/Text';
-import { AUDIO, IMAGES, STILLS, VIDEOS, type AudioCode, type ImageCode, type StillCode, type VideoCode } from '../content/assets';
+import { AUDIO, STILLS, type AudioCode, type StillCode } from '../content/assets';
 import { collectPlaceholders } from '../content/placeholders';
 import { site } from '../content/site';
 import { canVibrate, HAPTIC_PATTERNS } from '../core/haptics';
@@ -74,20 +74,8 @@ export default function DevPage() {
       </section>
 
       <section className={`card ${styles.block}`}>
-        <h2>Assets ({Object.keys(IMAGES).length + Object.keys(VIDEOS).length + Object.keys(STILLS).length} visual · {Object.keys(AUDIO).length} audio)</h2>
+        <h2>Assets ({Object.keys(STILLS).length} stills · {Object.keys(AUDIO).length} audio)</h2>
         <div className={styles.grid}>
-          {(Object.keys(IMAGES) as ImageCode[]).map((c) => (
-            <figure key={c} className={styles.fig}>
-              <AssetImage code={c} />
-              <figcaption className="mono">{c} · {IMAGES[c].note}</figcaption>
-            </figure>
-          ))}
-          {(Object.keys(VIDEOS) as VideoCode[]).map((c) => (
-            <figure key={c} className={styles.fig}>
-              <AssetVideo code={c} />
-              <figcaption className="mono">{c} · {VIDEOS[c].note}</figcaption>
-            </figure>
-          ))}
           {(Object.keys(STILLS) as StillCode[]).map((c) => (
             <figure key={c} className={styles.fig}>
               <AssetStill code={c} />

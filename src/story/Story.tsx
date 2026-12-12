@@ -1,12 +1,12 @@
-import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { Icon } from '../components/Icon';
 import { T } from '../components/Text';
 import { site } from '../content/site';
 import { team } from '../content/team';
 import type { Txt } from '../content/types';
-import { onSoundChange, isSoundOn, playSound, setMuffle, setSoundOn } from '../core/sound';
-import { chapterKeys, scrollToChapter, startScroll, trackChapters } from '../core/scroll';
+import { ensurePlaying, playSound, setMuffle, setSoundOn } from '../core/sound';
+import { chapterKeys, scrollToChapter, setScrollLocked, startScroll, trackChapters } from '../core/scroll';
 import Haptics from '../sections/Haptics';
 import { CHAPTER_VH, CHAPTERS, HASH_TO_CHAPTER, local, range, story, type ChapterId } from './chapters';
 import { MiniBoard } from './MiniBoard';
@@ -15,7 +15,17 @@ import styles from './Story.module.css';
 
 const World = lazy(() => import('../world/World'));
 
-const isTodo = (t: Txt) => t.text.startsWith('[[TODO');
+/** The visitor's name, or the warm default when they skipped it. */
+function useVisitor(): string {
+  const v = useStory((s) => s.visitor);
+  return v.trim() || site.story.you.text;
+}
+
+/** A copy line with {name} filled in. */
+function Fill({ t, as: Tag = 'span', className }: { t: Txt; as?: 'span' | 'p' | 'strong'; className?: string }) {
+  const name = useVisitor();
+  return <Tag className={className}>{t.text.replace('{name}', name)}</Tag>;
+}
 
 /** A line of the story, shown while its chapter's progress is inside [from, to]. */
 function Beat({ ch, from, to, className, children }: { ch: ChapterId; from: number; to: number; className?: string; children: ReactNode }) {
@@ -57,8 +67,10 @@ function useBeats() {
       const ll = local(s, 'light');
       const muffle = 0.8 * range(lc, 0.1, 0.35) * (1 - range(ll, 0.0, 0.12));
       setMuffle(muffle);
+      // …and visible: the words of the call blur the way the voice does
+      document.documentElement.style.setProperty('--muffle', (range(lc, 0.1, 0.35) * (1 - range(ll, 0.0, 0.12))).toFixed(3));
       const crossed = (from: number, to: number, at: number) => from < at && to >= at && to - from < 0.25;
-      if (crossed(prevLc, lc, 0.4) || crossed(prevLc, lc, 0.72) || crossed(prevLl, ll, 0.32)) playSound('A10');
+      if (crossed(prevLc, lc, 0.4) || crossed(prevLc, lc, 0.72) || crossed(prevLl, ll, 0.32)) ensurePlaying('A10');
       prevLc = lc;
       prevLl = ll;
       raf = requestAnimationFrame(frame);
@@ -76,14 +88,60 @@ function Sticker({ children, tone, tilt = -2, big = false }: { children: ReactNo
   );
 }
 
-function SoundHint() {
-  const [on, setOn] = useState(isSoundOn);
-  useEffect(() => onSoundChange(setOn), []);
-  if (on) return null;
+/**
+ * The opening screen: the visitor gives their name (the bracelet in the story becomes theirs)
+ * and chooses sound — that tap is also the gesture browsers need before audio can play.
+ */
+function Intro({ onStart }: { onStart: (name: string, sound: boolean) => void }) {
+  const [name, setName] = useState(() => getStory().visitor);
+  const [leaving, setLeaving] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    input.current?.focus({ preventScroll: true });
+  }, []);
+  const go = (sound: boolean) => {
+    if (leaving) return;
+    setLeaving(true);
+    window.setTimeout(() => onStart(name.trim().slice(0, 24), sound), 650);
+  };
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    go(true);
+  };
   return (
-    <button type="button" className={styles.soundHint} onClick={() => setSoundOn(true)}>
-      <T t={site.story.silence.soundHint} />
-    </button>
+    <div className={styles.intro} data-leaving={leaving} role="dialog" aria-modal="true" aria-labelledby="intro-ask">
+      <form className={styles.introForm} onSubmit={submit}>
+        <h1 id="intro-ask" className={styles.introAsk}>
+          <T t={site.story.intro.ask} />
+        </h1>
+        <label className={styles.field}>
+          <span className="visually-hidden">{site.story.intro.field.text}</span>
+          <input
+            ref={input}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={site.story.intro.field.text}
+            maxLength={24}
+            autoComplete="given-name"
+            enterKeyHint="go"
+          />
+        </label>
+        <div className={styles.introActions}>
+          <button type="submit" className={styles.start}>
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+              <path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+              <rect x="3" y="13" width="4.5" height="7" rx="2" fill="currentColor" />
+              <rect x="16.5" y="13" width="4.5" height="7" rx="2" fill="currentColor" />
+            </svg>
+            <T t={site.story.intro.withSound} />
+          </button>
+          <button type="button" className={styles.silent} onClick={() => go(false)}>
+            <T t={site.story.intro.silent} />
+          </button>
+        </div>
+        <T t={site.story.intro.headphones} as="p" className={styles.introNote} />
+      </form>
+    </div>
   );
 }
 
@@ -104,7 +162,7 @@ function Statistic() {
   );
 }
 
-const NEEDS = site.journey.needs.filter((n) => !isTodo(n.label));
+const NEEDS = site.journey.needs;
 
 function NeedPicker() {
   const need = useStory((s) => s.need);
@@ -134,6 +192,7 @@ function ReplyPicker() {
 }
 
 function PhoneCard() {
+  const visitor = useVisitor();
   const need = useStory((s) => NEEDS[s.need] ?? NEEDS[0]);
   if (!need) return null;
   return (
@@ -143,7 +202,7 @@ function PhoneCard() {
           <Icon name={need.icon} size={24} strokeWidth={2.2} />
         </span>
         <span>
-          <T t={site.journey.childName} as="strong" />
+          <strong>{visitor}</strong>
           <T t={need.label} as="span" className={styles.noticeText} />
         </span>
       </div>
@@ -224,10 +283,13 @@ function Closing() {
   return (
     <div className={styles.closing}>
       <T t={site.support.note} as="p" className={styles.note} />
-      <a className="btn" href={`mailto:${site.contact.email.text}`} data-placeholder={import.meta.env.DEV && site.contact.email.placeholder ? 'true' : undefined}>
-        <Icon name="contact" size={20} strokeWidth={2.2} />
-        {site.contact.email.text}
-      </a>
+      {/* no address is shown until the team gives a real one */}
+      {!site.contact.email.placeholder && (
+        <a className="btn" href={`mailto:${site.contact.email.text}`}>
+          <Icon name="contact" size={20} strokeWidth={2.2} />
+          {site.contact.email.text}
+        </a>
+      )}
     </div>
   );
 }
@@ -241,7 +303,16 @@ const TONE = { coral: '#FF9E95', mint: 'var(--mint)', sky: '#A9BCFF', sun: 'var(
 export function Story() {
   const [worldReady, setWorldReady] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const started = useStory((st) => st.started);
   useBeats();
+
+  // deep links (#journey …) skip the opening screen; otherwise the page waits for it
+  useEffect(() => {
+    if (HASH_TO_CHAPTER[decodeURIComponent(window.location.hash.slice(1))]) setStory({ started: true });
+  }, []);
+  useEffect(() => {
+    setScrollLocked(!started);
+  }, [started]);
 
   useEffect(() => {
     const stopScroll = startScroll();
@@ -262,7 +333,7 @@ export function Story() {
   };
 
   return (
-    <div ref={root} className={styles.root} data-world={worldReady ? 'ready' : 'loading'}>
+    <div ref={root} className={styles.root} data-world={worldReady ? 'ready' : 'loading'} data-started={started}>
       <div className={styles.world} aria-hidden="true">
         <ErrorBoundary fallback={null}>
           <Suspense fallback={null}>
@@ -271,6 +342,14 @@ export function Story() {
         </ErrorBoundary>
       </div>
       <PartLabels />
+      {!started && (
+        <Intro
+          onStart={(name, sound) => {
+            setStory({ visitor: name, started: true });
+            setSoundOn(sound);
+          }}
+        />
+      )}
 
       <main className={styles.chapters}>
         {CHAPTERS.map((id) => (
@@ -291,57 +370,61 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
   silence: () => (
     <>
       <Beat ch="silence" from={-1} to={0.7} className={styles.hero}>
+        <Fill t={site.story.silence.hello} as="p" className={styles.hello} />
         <h1 id="ch-silence" className={styles.title}>
           <T t={site.project.name} />
         </h1>
         <T t={site.project.slogan} as="p" className={styles.slogan} />
       </Beat>
-      <Beat ch="silence" from={-1} to={0.45} className={styles.foot}>
+      <Beat ch="silence" from={-1} to={0.5} className={styles.foot}>
         <span className={styles.cue}>
           <T t={site.story.silence.hint} />
           <span className={styles.wheel} aria-hidden="true" />
         </span>
-        <SoundHint />
       </Beat>
     </>
   ),
-  call: () => (
+  call: ({ callAgain }) => (
     <>
-      <Beat ch="call" from={0.08} to={0.5} className={styles.side}>
+      <Beat ch="call" from={0.06} to={0.5} className={styles.side}>
         <h2 id="ch-call">
           <Sticker tone={TONE.paper} big>
             <T t={site.story.call.first} />
           </Sticker>
         </h2>
       </Beat>
-      <Beat ch="call" from={0.45} to={0.97} className={styles.side}>
+      <Beat ch="call" from={0.45} to={0.97} className={`${styles.side} ${styles.muffled}`}>
         <Sticker tone={TONE.coral} tilt={1.5} big>
           <T t={site.story.call.second} />
         </Sticker>
+        <T t={site.story.call.muffled} as="p" className={styles.small} />
       </Beat>
-      <Beat ch="call" from={0.55} to={0.97} className={styles.foot}>
-        <span className={styles.ear}>
-          <T t={site.story.call.muffled} />
-        </span>
+      <Beat ch="call" from={0.2} to={0.97} className={styles.foot}>
+        <button type="button" className={styles.again} onClick={callAgain}>
+          <Icon name="call" size={24} strokeWidth={2.4} />
+          <T t={site.story.call.try} />
+        </button>
       </Beat>
     </>
   ),
   number: () => (
-    <Beat ch="number" from={0.12} to={0.92} className={styles.center}>
-      <h2 id="ch-number" className="visually-hidden">
-        <T t={site.board.tiles.why} />
+    <Beat ch="number" from={0.08} to={0.94} className={styles.side}>
+      <h2 id="ch-number">
+        <Sticker tone={TONE.paper}>
+          <T t={site.story.number.crowd} />
+        </Sticker>
       </h2>
       <Statistic />
     </Beat>
   ),
   build: () => (
-    <Beat ch="build" from={0.1} to={0.95} className={styles.side}>
+    <Beat ch="build" from={0.06} to={0.96} className={`${styles.side} ${styles.narrow}`}>
       <h2 id="ch-build">
         <Sticker tone={TONE.sun} big>
           <T t={site.story.build.line} />
         </Sticker>
       </h2>
-      <ul className={styles.parts} data-placeholder={import.meta.env.DEV && site.story.build.parts.placeholder ? 'true' : undefined}>
+      <ul className={styles.parts}>
         {site.story.build.parts.text.split('، ').map((p) => (
           <li key={p}>{p}</li>
         ))}
@@ -350,12 +433,17 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
   ),
   light: ({ callAgain }) => (
     <>
-      <Beat ch="light" from={0.24} to={0.6} className={styles.side}>
+      <Beat ch="light" from={0.0} to={0.26} className={styles.side}>
         <h2 id="ch-light">
-          <Sticker tone={TONE.mint} big>
-            <T t={site.story.light.line} />
+          <Sticker tone={TONE.sun} big>
+            <Fill t={site.story.light.woke} />
           </Sticker>
         </h2>
+      </Beat>
+      <Beat ch="light" from={0.26} to={0.6} className={styles.side}>
+        <Sticker tone={TONE.mint} big>
+          <T t={site.story.light.line} />
+        </Sticker>
       </Beat>
       <Beat ch="light" from={0.6} to={0.98} className={styles.side}>
         <button type="button" className={styles.again} onClick={callAgain}>
@@ -367,7 +455,7 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
     </>
   ),
   haptics: () => (
-    <Beat ch="haptics" from={0.06} to={0.96} className={styles.hapticsBeat}>
+    <Beat ch="haptics" from={0.04} to={0.97} className={styles.hapticsBeat}>
       <h2 id="ch-haptics">
         <Sticker tone={TONE.paper}>
           <T t={site.story.haptics.title} />
@@ -381,42 +469,46 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
   ),
   journey: () => (
     <>
-      <Beat ch="journey" from={0.0} to={0.18} className={styles.side}>
+      <Beat ch="journey" from={0.0} to={0.19} className={styles.side}>
         <h2 id="ch-journey">
           <Sticker tone={TONE.mint}>
-            <T t={site.story.journey.pick} />
+            <Fill t={site.story.journey.pick} />
           </Sticker>
         </h2>
         <NeedPicker />
       </Beat>
-      <Beat ch="journey" from={0.19} to={0.48} className={styles.side}>
+      <Beat ch="journey" from={0.19} to={0.5} className={styles.side}>
         <Sticker tone={TONE.paper} tilt={1.5}>
           <T t={site.story.journey.sent} />
         </Sticker>
         <SentChip />
       </Beat>
-      <Beat ch="journey" from={0.5} to={0.74} className={styles.side}>
+      <Beat ch="journey" from={0.5} to={0.76} className={styles.side}>
         <Sticker tone={TONE.sun}>
           <T t={site.story.journey.arrived} />
         </Sticker>
         <PhoneCard />
       </Beat>
-      <Beat ch="journey" from={0.62} to={0.76} className={styles.foot}>
+      <Beat ch="journey" from={0.6} to={0.76} className={styles.foot}>
         <T t={site.story.journey.reply} as="p" className={styles.small} />
         <ReplyPicker />
       </Beat>
-      <Beat ch="journey" from={0.77} to={0.93} className={styles.side}>
+      <Beat ch="journey" from={0.76} to={0.94} className={styles.side}>
+        <Sticker tone={TONE.sun} tilt={1.5}>
+          <T t={site.story.journey.reply} />
+        </Sticker>
         <ReplyChip />
       </Beat>
       <Beat ch="journey" from={0.93} to={1.06} className={styles.side}>
         <Sticker tone={TONE.mint} tilt={1.5}>
           <T t={site.story.journey.back} />
         </Sticker>
+        <ReplyChip />
       </Beat>
     </>
   ),
   inside: () => (
-    <Beat ch="inside" from={0.0} to={0.35} className={styles.side}>
+    <Beat ch="inside" from={-0.02} to={0.4} className={styles.side}>
       <h2 id="ch-inside">
         <Sticker tone={TONE.sky} big>
           <T t={site.story.inside.title} />
@@ -427,7 +519,7 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
   ),
   team: () => (
     <>
-      <Beat ch="team" from={0.08} to={0.72} className={styles.side}>
+      <Beat ch="team" from={0.05} to={0.7} className={styles.side}>
         <h2 id="ch-team">
           <Sticker tone={TONE.paper} big>
             <T t={site.story.team.title} />
@@ -436,7 +528,10 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
         <T t={site.story.team.hint} as="p" className={styles.small} />
         <Names />
       </Beat>
-      <Beat ch="team" from={0.7} to={1.2} className={styles.foot}>
+      <Beat ch="team" from={0.68} to={1.2} className={styles.side}>
+        <Sticker tone={TONE.sun} big>
+          <T t={site.story.team.last} />
+        </Sticker>
         <Closing />
       </Beat>
     </>

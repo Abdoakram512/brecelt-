@@ -6,10 +6,6 @@ import { SoundToggle } from './components/SoundToggle';
 import { warnPlaceholdersInProduction } from './content/placeholders';
 import { resumeSoundOnFirstGesture } from './core/sound';
 
-// dev: dashed outlines on unapproved copy, only when asked for (?placeholders) so the page reads clean
-if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('placeholders')) {
-  document.documentElement.classList.add('dev-placeholders');
-}
 warnPlaceholdersInProduction();
 resumeSoundOnFirstGesture();
 

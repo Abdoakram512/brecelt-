@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { DISPLAY_FONT, DISPLAY_WEIGHT, PALETTE } from '../core/palette';
+import { DISPLAY_FONT, DISPLAY_WEIGHT, LED_FONT, PALETTE } from '../core/palette';
 import { ICONS } from '../components/icons';
 import { BOARD, SCREEN_BG, TILE_RADIUS, type SectionId } from '../sections/boardLayout';
 
@@ -33,7 +33,30 @@ export type BoardDrawState = {
   /** How many board items are lit (0 = asleep/blank, 5 = all). */
   lit: number;
   pressed?: SectionId | null;
+  /** Shown instead of the board: the bracelet greeting its owner by name. */
+  greeting?: { hello: string; name: string } | null;
 };
+
+/** The wake-up screen: a small LED «hello», the owner's name big, three signature dots. */
+function drawGreeting(ctx: CanvasRenderingContext2D, g: { hello: string; name: string }) {
+  ctx.fillStyle = PALETTE.sun;
+  ctx.font = `700 ${Math.round(W * 0.1)}px ${LED_FONT}, monospace`;
+  ctx.fillText(g.hello, W / 2, H * 0.3);
+  let size = Math.round(W * 0.2);
+  ctx.font = `${DISPLAY_WEIGHT} ${size}px ${DISPLAY_FONT}, sans-serif`;
+  while (ctx.measureText(g.name).width > W * 0.84 && size > 60) {
+    size -= 8;
+    ctx.font = `${DISPLAY_WEIGHT} ${size}px ${DISPLAY_FONT}, sans-serif`;
+  }
+  ctx.fillStyle = PALETTE.paper;
+  ctx.fillText(g.name, W / 2, H * 0.52);
+  [PALETTE.mint, PALETTE.sun, PALETTE.coral].forEach((c, i) => {
+    ctx.beginPath();
+    ctx.arc(W / 2 + (i - 1) * W * 0.09, H * 0.74, W * 0.028, 0, Math.PI * 2);
+    ctx.fillStyle = c;
+    ctx.fill();
+  });
+}
 
 /** Draws the needs-board exactly like the DOM board (same boxes, same symbols). */
 export function drawBoard(canvas: HTMLCanvasElement, state: BoardDrawState) {
@@ -45,6 +68,10 @@ export function drawBoard(canvas: HTMLCanvasElement, state: BoardDrawState) {
   ctx.direction = 'rtl';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  if (state.greeting) {
+    drawGreeting(ctx, state.greeting);
+    return;
+  }
 
   BOARD.forEach((item, i) => {
     if (i >= state.lit) return;
@@ -94,11 +121,11 @@ export function useScreenTexture(state: BoardDrawState): THREE.CanvasTexture {
       texture.needsUpdate = true;
     };
     paint();
-    document.fonts?.load(`${DISPLAY_WEIGHT} 64px ${DISPLAY_FONT}`).then(paint, () => undefined);
+    Promise.all([document.fonts?.load(`${DISPLAY_WEIGHT} 64px ${DISPLAY_FONT}`), document.fonts?.load(`700 64px ${LED_FONT}`)]).then(paint, () => undefined);
     return () => {
       alive = false;
     };
-  }, [canvas, texture, state.lit, state.pressed]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [canvas, texture, state.lit, state.pressed, state.greeting?.hello, state.greeting?.name]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => () => texture.dispose(), [texture]);
   return texture;

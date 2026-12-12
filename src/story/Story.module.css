@@ -93,7 +93,7 @@
   color: var(--ink);
   box-shadow: 0 6px 0 var(--ink);
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--text-xl);
   line-height: 1.45;
   rotate: var(--tilt, -2deg);
@@ -207,7 +207,7 @@
 
 .statNum {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(5rem, 17vw, 12rem);
   line-height: 1.1;
   color: var(--ink);
@@ -260,7 +260,7 @@
   background: var(--mint);
   color: var(--ink);
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.3rem;
   box-shadow: 0 5px 0 var(--ink);
   cursor: pointer;
@@ -399,7 +399,7 @@
 
 .notice strong {
   display: block;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
 }
 
@@ -579,5 +579,188 @@
 @media (prefers-reduced-motion: reduce) {
   .wheel::after {
     animation: none;
+  }
+}
+
+/* ── the opening screen: name + sound, over the grey, blurred kitchen ── */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: rgb(217 218 223 / 0.55);
+  backdrop-filter: blur(14px) saturate(0.6);
+  -webkit-backdrop-filter: blur(14px) saturate(0.6);
+  transition: opacity 650ms ease, backdrop-filter 650ms ease;
+}
+
+.intro[data-leaving='true'] {
+  opacity: 0;
+  backdrop-filter: blur(0) saturate(1);
+  pointer-events: none;
+}
+
+.introForm {
+  width: min(36rem, 100%);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  text-align: center;
+  animation: rise 900ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+.intro[data-leaving='true'] .introForm {
+  transform: scale(1.04);
+  transition: transform 650ms ease;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px) rotate(-1.5deg);
+  }
+}
+
+.introAsk {
+  font-size: clamp(2.2rem, 6vw, 4.2rem);
+  line-height: 1.35;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.field {
+  width: 100%;
+}
+
+.field input {
+  width: 100%;
+  min-height: 72px;
+  padding: 0.4rem 1.4rem;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-tile);
+  background: var(--paper);
+  box-shadow: 0 6px 0 var(--ink);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  text-align: center;
+  outline: none;
+}
+
+.field input::placeholder {
+  color: rgb(29 39 153 / 0.35);
+}
+
+.field input:focus-visible {
+  border-color: var(--ink);
+  box-shadow: 0 6px 0 var(--ink), 0 0 0 6px var(--sun);
+}
+
+.introActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.start {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 62px;
+  padding: 0.5rem 1.8rem;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--sun);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.45rem;
+  box-shadow: 0 6px 0 var(--ink);
+  cursor: pointer;
+  transition: translate var(--dur-press), box-shadow var(--dur-press);
+}
+
+.start:active {
+  translate: 0 5px;
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.silent {
+  min-height: 48px;
+  padding: 0.4rem 1rem;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: var(--text-md);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.introNote {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+/* the greeting over the title */
+.hello {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-xl);
+  color: var(--ink);
+  rotate: -2deg;
+}
+
+/* the call: words go soft and out of focus exactly as the voice is muffled */
+.muffled {
+  filter: blur(calc(var(--muffle, 0) * 2.6px));
+  letter-spacing: calc(var(--muffle, 0) * 0.04em);
+}
+
+/* the statistic sits beside the crowd, not centred */
+/* build: the exploded bracelet is wide, so its words take a slimmer column */
+@media (min-width: 761px) {
+  .side.narrow {
+    width: min(27rem, 32vw);
+  }
+
+  .side.narrow .sticker {
+    font-size: clamp(1.8rem, 2.9vw, 2.7rem);
+  }
+}
+
+.side .stat {
+  justify-items: start;
+  text-align: start;
+  padding: var(--space-4) var(--space-5);
+  border-radius: 1.75rem;
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.side .statNum {
+  font-size: clamp(4rem, 10vw, 8rem);
+}
+
+.side .closing {
+  justify-items: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .introForm {
+    animation: none;
+  }
+
+  .muffled {
+    filter: none;
   }
 }

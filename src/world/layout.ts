@@ -9,6 +9,8 @@ import { range, smooth } from '../story/chapters';
 export const HERO = new THREE.Vector3(0, 12, 0);
 export const HERO_SCALE = 0.5;
 export const TOWN = new THREE.Vector3(34, 0, 0);
+/** The crowd of the «number» chapter, on the way up from the kitchen to the bracelet. */
+export const CROWD = new THREE.Vector3(0, 6, 0);
 
 /** Kitchen (local = world, the island sits at the origin). */
 export const MOTHER = new THREE.Vector3(-0.95, 0, -0.55);
@@ -36,10 +38,11 @@ export const KEYS: Key[] = [
   { p: 0.85, pos: [4.2, 3.2, 5.0], look: [0, 0.4, 0] },
   { p: 1.25, pos: [2.9, 2.0, 3.6], look: [-0.1, 0.5, -0.1] },
   { p: 1.85, pos: [2.3, 1.15, 2.35], look: [0.2, 0.45, 0.1] },
-  { p: 2.05, pos: [1.6, 3.5, 5.6], look: [0, 1.6, 0] },
-  { p: 2.85, pos: h(0, -0.4, 10.5), look: h(0, -0.2, 0) },
-  { p: 3.1, pos: h(1.8, 0.6, 9.6), look: h(0, 0, 0) },
-  { p: 3.9, pos: h(0, 0.3, 8.0), look: h(0, 0, 0) },
+  { p: 2.1, pos: [4.05, 8.6, 4.93], look: [1.45, 6.0, -0.67] }, // slid right so the crowd sits left of the statistic
+  { p: 2.8, pos: [3.38, 7.6, 3.99], look: [1.48, 6.1, -0.61] },
+  { p: 2.97, pos: h(0, -0.4, 10.5), look: h(0, -0.2, 0) },
+  { p: 3.1, pos: h(2.0, 0.6, 11.0), look: h(0, 0, 0) },
+  { p: 3.9, pos: h(0, 0.3, 9.2), look: h(0, 0, 0) },
   { p: 4.18, pos: h(0, 0.2, 7.6), look: h(0, 0, 0) },
   { p: 4.42, pos: [3.6, 2.6, 4.4], look: [0, 0.4, 0] },
   { p: 4.7, pos: [2.5, 1.35, 2.7], look: [0.3, 0.45, 0.2] },

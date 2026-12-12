@@ -28,6 +28,15 @@ export function startScroll(): () => void {
   return () => undefined;
 }
 
+/** Hold the page still (the opening screen) or let it scroll again. */
+export function setScrollLocked(locked: boolean): void {
+  if (lenis) {
+    if (locked) lenis.stop();
+    else lenis.start();
+  }
+  document.documentElement.style.overflow = locked ? 'hidden' : '';
+}
+
 function sectionOf(id: ChapterId): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-chapter="${id}"]`);
 }
