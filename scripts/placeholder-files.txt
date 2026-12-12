@@ -1,5 +1,3 @@
-public/audio/A10.mp3
-public/audio/A10.webm
 public/media/P1-m.webp
 public/media/P1.webp
 public/media/P2-m.webp

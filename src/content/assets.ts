@@ -118,7 +118,7 @@ export const AUDIO = {
   A7: snd('A7', 'Vibration pattern 3 — important reminder', 1.1, false, false),
   A8: snd('A8', 'Zoom movement', 2, false, false),
   A9: snd('A9', 'Bracelet coming apart (Inside)', 1, false, false),
-  A10: snd('A10', 'Mother’s call, muffled (Problem, without bracelet)', 3),
+  A10: snd('A10', 'Mother’s call «يا حبيبي… تعالى» — muffled live by the call chapter, clear in light', 3.6, false, false),
   A11: snd('A11', 'Signature — three dots', 0.6, false, false),
   A12: snd('A12', 'Background music loop', 60, true, false),
 } as const;

@@ -5,8 +5,7 @@ import { T } from '../components/Text';
 import { site } from '../content/site';
 import { team } from '../content/team';
 import type { Txt } from '../content/types';
-import { onSoundChange, isSoundOn, setMuffle, setSoundOn } from '../core/sound';
-import { signal } from '../core/signal';
+import { onSoundChange, isSoundOn, playSound, setMuffle, setSoundOn } from '../core/sound';
 import { chapterKeys, scrollToChapter, startScroll, trackChapters } from '../core/scroll';
 import Haptics from '../sections/Haptics';
 import { CHAPTER_VH, CHAPTERS, HASH_TO_CHAPTER, local, range, story, type ChapterId } from './chapters';
@@ -32,6 +31,8 @@ function useBeats() {
   useEffect(() => {
     let raf = 0;
     let s = story.p;
+    let prevLc = local(s, 'call');
+    let prevLl = local(s, 'light');
     const beats = Array.from(document.querySelectorAll<HTMLElement>('[data-beat]')).map((el) => ({
       el,
       ch: el.dataset.beat as ChapterId,
@@ -51,9 +52,15 @@ function useBeats() {
         b.el.dataset.on = o > 0.5 ? 'true' : 'false';
       }
       // hearing loss, made audible: the «call» chapter muffles every sound; the bracelet clears it
+      // the mother's voice (A10): muffled twice in «call», then clear in «light» once he wears the bracelet
       const lc = local(s, 'call');
-      const muffle = range(lc, 0.35, 0.7) * (1 - range(local(s, 'light'), 0.0, 0.12));
+      const ll = local(s, 'light');
+      const muffle = 0.8 * range(lc, 0.1, 0.35) * (1 - range(ll, 0.0, 0.12));
       setMuffle(muffle);
+      const crossed = (from: number, to: number, at: number) => from < at && to >= at && to - from < 0.25;
+      if (crossed(prevLc, lc, 0.4) || crossed(prevLc, lc, 0.72) || crossed(prevLl, ll, 0.32)) playSound('A10');
+      prevLc = lc;
+      prevLl = ll;
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -251,7 +258,7 @@ export function Story() {
 
   const callAgain = () => {
     setStory({ calls: getStory().calls + 1 });
-    signal('parent', { sound: null, haptic: false });
+    playSound('A10');
   };
 
   return (

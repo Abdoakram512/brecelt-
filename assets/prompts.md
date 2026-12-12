@@ -47,7 +47,7 @@ Sound Effects v3, duration Auto (the length is in the prompt), prompt influence 
 | A7 | three soft buzzes getting slightly stronger each time | — |
 | A8 | soft continuous air movement, smooth and quiet, 2 seconds | — |
 | A9 | soft precise mechanical separation, small parts gliding apart | 3.0s |
-| A10 | a woman's voice calling a name from another room, heavily muffled as if through water, fading out | — |
+| A10 | ElevenLabs v4 speech, voice «Hoda – Expressive and Distinctive» (Egyptian, middle-aged), take 1 of 2: `[calling out loudly from the kitchen, warm] يا حبيبي! [pause] [louder, a bit worried] يا حبيبي… تعالى!` — recorded clear; the site muffles it live with a low-pass filter in the call chapter | 3.6s |
 | A11 | three tiny soft bell-like ticks in a gentle rhythm, 0.6 seconds | 0.6s |
 
 A12 — ElevenLabs Music v2.5, 1:00, instrumental, 1 variant (900 credits), result titled "Quiet Ascent":
