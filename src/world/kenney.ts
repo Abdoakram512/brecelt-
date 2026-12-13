@@ -1,14 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 /**
  * Kenney CC0 kits (public/models, see LICENSE-kenney.txt). Every model is loaded once and
  * cloned per use. Materials are cloned too, so one tint never leaks into another copy.
  */
 export const MODEL = {
-  char: (n: 'female-a' | 'female-f' | 'male-a' | 'male-e') => `/models/chars/character-${n}.glb`,
   home: (n: string) => `/models/home/${n}.glb`,
   town: (n: string) => `/models/town/${n}.glb`,
   road: (n: string) => `/models/roads/${n}.glb`,
@@ -53,20 +51,4 @@ export function useProp(url: string, tint?: Tint, shadows = true): THREE.Object3
     [obj],
   );
   return obj;
-}
-
-/** A skinned character: its own skeleton clone + the kit's 32 animation clips. */
-export function useCharacter(url: string, tint?: Tint) {
-  const gltf = useGLTF(url);
-  const key = typeof tint === 'string' ? tint : JSON.stringify(tint ?? null);
-  const scene = useMemo(() => {
-    const c = cloneSkinned(gltf.scene);
-    prepare(c, tint, true);
-    return c;
-  }, [gltf.scene, key]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { scene, animations: gltf.animations };
-}
-
-export function preloadWorld(): void {
-  for (const u of [MODEL.char('female-f'), MODEL.char('male-a')]) useGLTF.preload(u);
 }

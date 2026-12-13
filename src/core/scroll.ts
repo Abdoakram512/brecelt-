@@ -28,6 +28,16 @@ export function startScroll(): () => void {
   return () => undefined;
 }
 
+/** Move the page by `px` right now (autoplay), through Lenis when it drives the scroll. */
+export function scrollByNow(px: number): number {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const from = lenis ? lenis.targetScroll : window.scrollY;
+  const to = Math.min(max, Math.max(0, from + px));
+  if (lenis) lenis.scrollTo(to, { immediate: true, force: true });
+  else window.scrollTo(0, to);
+  return max - to;
+}
+
 /** Hold the page still (the opening screen) or let it scroll again. */
 export function setScrollLocked(locked: boolean): void {
   if (lenis) {

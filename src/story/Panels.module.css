@@ -82,9 +82,6 @@
   transition: opacity 0.3s ease;
 }
 
-.qrBox[data-state='connected'] .qr {
-  opacity: 0.12;
-}
 
 .qrDone {
   position: absolute;
@@ -217,6 +214,156 @@
   border-radius: 50%;
   background: var(--mint);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 35%, transparent);
+}
+
+/* the room stays open: a small QR in the corner so anyone can still join */
+.corner {
+  position: fixed;
+  z-index: 30;
+  inset-inline-end: 16px;
+  bottom: 18px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 128px;
+  padding: 10px 10px 12px;
+  border: 2.5px solid var(--ink);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  cursor: pointer;
+}
+
+.corner .guests {
+  justify-content: center;
+}
+
+.corner .guests li {
+  font-size: 0.7rem;
+  padding: 0 0.45rem;
+}
+
+.guests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guests li {
+  padding: 0.15rem 0.7rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--tone, var(--paper));
+  font-weight: 700;
+  font-size: 0.9rem;
+  animation: chip 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.4) both;
+}
+
+.guests .more {
+  background: var(--paper);
+}
+
+.go {
+  background: var(--ink) !important;
+  color: var(--paper);
+  margin-top: var(--space-2);
+}
+
+/* a newcomer's own bracelet card, in the middle of the screen */
+.join {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* while the QR is up for others to scan, the newcomer's card keeps to the corner */
+.join[data-aside='true'] {
+  place-items: end end;
+  padding: 24px;
+}
+
+.join[data-aside='true'] .joinCard {
+  width: 190px;
+}
+
+.join[data-aside='true'] .joinCard strong {
+  font-size: var(--text-md);
+}
+
+.joinCard {
+  width: min(300px, 70vw);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  animation: joinIn 3.6s cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+
+.joinCard img {
+  width: 100%;
+  height: auto;
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 10px 0 var(--ink), 0 0 0 10px var(--tone);
+  rotate: -3deg;
+}
+
+.joinWait {
+  width: 100%;
+  aspect-ratio: 1080 / 1350;
+  border-radius: 24px;
+  background: var(--tone);
+}
+
+.joinCard strong {
+  padding: 0.3rem 1.2rem;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--tone);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+@keyframes joinIn {
+  0% {
+    opacity: 0;
+    scale: 0.6;
+    translate: 0 0;
+  }
+  12% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+  85% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.3;
+    translate: -38vw 34vh; /* off to the corner QR, where the names gather */
+  }
+}
+
+@keyframes chip {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
 }
 
 .arrival {
@@ -471,7 +618,8 @@
 }
 
 @media (max-width: 760px) {
-  .linkButton {
+  .linkButton,
+  .corner {
     display: none;
   }
 
@@ -502,7 +650,8 @@
 }
 
 @media (hover: none) and (pointer: coarse) {
-  .linkButton {
+  .linkButton,
+  .corner {
     display: none;
   }
 }
@@ -536,7 +685,9 @@
 @media (prefers-reduced-motion: reduce) {
   .backdrop,
   .dialog,
-  .arrival {
+  .arrival,
+  .joinCard,
+  .guests li {
     animation: none;
   }
 

@@ -4,10 +4,10 @@ import { Icon } from '../components/Icon';
 import { site } from '../content/site';
 import { crowd, onCrowd, sendLight, startCrowd } from '../core/crowd';
 import { canVibrate, patternBeats, patternLength, vibrate, type SignalKind } from '../core/haptics';
-import { joinHost, type Guest, type LinkState, type PhoneAction, type ToPhone } from '../core/link';
+import { cleanName, joinHost, type GuestLine, type LinkState, type PhoneAction, type Stage, type ToPhone } from '../core/link';
 import { SIGNAL_COLORS } from '../core/signal';
 import { SYNTH, crowdNote } from '../core/synth';
-import { CHILD } from '../story/fill';
+import { Souvenir } from './Souvenir';
 import styles from './Wrist.module.css';
 
 /**
@@ -25,6 +25,22 @@ const TILES: Tile[] = [
   { key: 'love', action: { t: 'love' }, label: site.story.wrist.love.text, emoji: '🤟', tone: '#FF9E95' },
   { key: 'light', action: 'light', label: site.story.wrist.light.text, emoji: '✨', tone: '#A9BCFF' },
 ];
+
+const NAME_KEY = 'smart-bracelet:name';
+function storedName(): string {
+  try {
+    return window.localStorage.getItem(NAME_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+function saveName(n: string): void {
+  try {
+    window.localStorage.setItem(NAME_KEY, n);
+  } catch {
+    /* private mode: the name lives for this visit only */
+  }
+}
 
 function useClock(): string {
   const [now, setNow] = useState(() => new Date());
@@ -66,7 +82,11 @@ export default function Wrist({ code }: { code: string }) {
   const [tiles, setTiles] = useState<Record<string, 'sent' | 'arrived' | undefined>>({});
   const [people, setPeople] = useState(1);
   const [shook, setShook] = useState(false);
-  const guest = useRef<Guest | null>(null);
+  const [name, setName] = useState(storedName);
+  const [stage, setStage] = useState<Stage>('story');
+  const [others, setOthers] = useState<string[]>([]);
+  const [photo, setPhoto] = useState(false);
+  const guest = useRef<GuestLine | null>(null);
   const pending = useRef(new Map<string, string>()); // message id → tile key
   const face = useRef<HTMLDivElement>(null);
   const clock = useClock();
@@ -120,6 +140,8 @@ export default function Wrist({ code }: { code: string }) {
   };
 
   const wear = async () => {
+    const me = cleanName(name);
+    saveName(me);
     setWorn(true);
     // this tap is the gesture browsers need for sound, vibration, motion and keeping the screen on
     Howler.mute(false);
@@ -136,6 +158,11 @@ export default function Wrist({ code }: { code: string }) {
         vibrate(m.kind);
         SYNTH[SIGNAL_SOUND[m.kind]]();
         setAlert({ kind: m.kind, at: performance.now() });
+      } else if (m.t === 'stage') {
+        setStage(m.stage);
+        if (m.stage === 'end') navigator.vibrate?.([80, 60, 80]);
+      } else if (m.t === 'guests') {
+        setOthers(m.names.filter((n) => n !== me));
       } else if (m.t === 'got') {
         const key = pending.current.get(m.id);
         if (!key) return;
@@ -144,7 +171,7 @@ export default function Wrist({ code }: { code: string }) {
         mark(key, 'arrived', 2400);
       }
     };
-    guest.current = joinHost(code, onMsg, setState);
+    guest.current = joinHost(code, me, onMsg, setState);
     startCrowd();
     setPeople(crowd.people);
     onCrowd((e) => {
@@ -162,13 +189,25 @@ export default function Wrist({ code }: { code: string }) {
   if (!worn) {
     return (
       <main className={styles.page}>
-        <button type="button" className={styles.wear} onClick={() => void wear()}>
+        <form
+          className={styles.wear}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void wear();
+          }}
+        >
           <span className={styles.wearFace}>
-            <span className={styles.name}>{CHILD}</span>
+            <span className={styles.name}>{cleanName(name) || '✦'}</span>
           </span>
-          <strong>{site.story.wrist.start.text}</strong>
+          <label className={styles.nameField}>
+            <span>{site.story.wrist.nameAsk.text}</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder={site.story.wrist.namePh.text} maxLength={20} autoComplete="given-name" enterKeyHint="go" />
+          </label>
+          <button type="submit" className={styles.wearBtn}>
+            {site.story.wrist.start.text}
+          </button>
           <span className={styles.wearNote}>{site.story.wrist.startNote.text}</span>
-        </button>
+        </form>
       </main>
     );
   }
@@ -190,7 +229,8 @@ export default function Wrist({ code }: { code: string }) {
           ) : (
             <>
               <p className={styles.clock}>{clock}</p>
-              <p className={styles.name}>{CHILD}</p>
+              <p className={styles.braceletOf}>{site.story.wrist.bracelet.text}</p>
+              <p className={styles.name}>{cleanName(name) || '✦'}</p>
               <span className={styles.dots} aria-hidden="true">
                 <i />
                 <i />
@@ -201,13 +241,18 @@ export default function Wrist({ code }: { code: string }) {
         </div>
       </div>
       <section className={styles.needs} aria-label={site.story.wrist.send.text}>
+        {stage !== 'story' && <p className={styles.stageHint}>{stage === 'together' ? site.story.wrist.togetherHint.text : site.story.wrist.endHint.text}</p>}
+        <button type="button" className={styles.photoBtn} data-loud={stage === 'end'} onClick={() => setPhoto(true)}>
+          <span aria-hidden="true">📸</span>
+          {site.story.wrist.souvenir.text}
+        </button>
         <h1 className={styles.needsTitle}>{site.story.wrist.send.text}</h1>
         <div className={styles.tiles}>
           {TILES.map((t) => {
             const st = tiles[t.key];
             const off = t.action !== 'light' && state !== 'connected';
             return (
-              <button key={t.key} type="button" className={styles.tile} data-state={st} style={{ background: t.tone }} disabled={off || st === 'sent'} onClick={() => send(t)}>
+              <button key={t.key} type="button" className={styles.tile} data-state={st} data-loud={t.action === 'light' && stage === 'together'} style={{ background: t.tone }} disabled={off || st === 'sent'} onClick={() => send(t)}>
                 {st === 'arrived' ? (
                   <Icon name="ok" size={34} strokeWidth={2.6} />
                 ) : t.icon ? (
@@ -226,6 +271,7 @@ export default function Wrist({ code }: { code: string }) {
         <p className={styles.note}>{state === 'waiting' ? site.story.wrist.waitHost.text : site.story.wrist.shake.text}</p>
         {!canVibrate() && <p className={styles.note}>{site.story.wrist.noVibrate.text}</p>}
       </section>
+      {photo && <Souvenir name={cleanName(name)} others={others} onClose={() => setPhoto(false)} />}
     </main>
   );
 }

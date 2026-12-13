@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useAnimations } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
@@ -7,7 +6,8 @@ import { PALETTE } from '../core/palette';
 import { signal } from '../core/signal';
 import { local, range, story } from '../story/chapters';
 import { getStory } from '../story/state';
-import { MODEL, useCharacter, useProp } from './kenney';
+import { MODEL, useProp } from './kenney';
+import { keepWorldSize, playClip, usePerson, wristOf } from './people';
 import { BOY, BOY_AWAY, BOY_TURNED, CALL_Y, MOTHER } from './layout';
 
 type V3 = [number, number, number];
@@ -59,13 +59,17 @@ function Room() {
   );
 }
 
+/** The mother: a soft teal dress, calling him from the kitchen. */
+export const MOTHER_LOOK = { skin: '#c08a5e', shirt: '#2a9d8f', hair: '#2a1a10', shoes: '#3b2416' };
+/** آدم: white school shirt, navy trousers. */
+export const ADAM_LOOK = { skin: '#b9825a', shirt: '#f4f1ea', pants: '#1d2799', hair: '#1b1410', shoes: '#2b2b2b' };
+
 function Mother() {
-  const { scene, animations } = useCharacter(MODEL.char('female-f'));
-  const { actions } = useAnimations(animations, scene);
+  const { scene, actions } = usePerson('woman', MOTHER_LOOK, 0.74);
   useEffect(() => {
-    actions.idle?.reset().fadeIn(0.3).play();
+    playClip(actions, 'idle');
   }, [actions]);
-  return <primitive object={scene} position={MOTHER.toArray()} rotation-y={Math.atan2(BOY.x - MOTHER.x, BOY.z - MOTHER.z) - 0.35} scale={1.0} />;
+  return <primitive object={scene} position={MOTHER.toArray()} rotation-y={Math.atan2(BOY.x - MOTHER.x, BOY.z - MOTHER.z) - 0.35} />;
 }
 
 /**
@@ -74,25 +78,26 @@ function Mother() {
  */
 let heardUntil = 0;
 
+/** How high the chair's seat is: where his sitting pose rests. */
+const SEAT_Y = 0.17;
+
 /** The boy on the rug, back to his mother; after the build he wears the bracelet (a mint bead on his wrist). */
 function Boy() {
-  const { scene, animations } = useCharacter(MODEL.char('male-a'));
-  const { actions } = useAnimations(animations, scene);
+  const { scene, actions } = usePerson('boy', ADAM_LOOK, 0.56, true);
   const group = useRef<THREE.Group>(null);
   const bead = useMemo(() => {
     const m = new THREE.Mesh(
-      new THREE.TorusGeometry(0.045, 0.022, 10, 24),
+      new THREE.TorusGeometry(0.03, 0.013, 10, 24),
       new THREE.MeshStandardMaterial({ color: PALETTE.ink, emissive: new THREE.Color(PALETTE.mint), emissiveIntensity: 0, toneMapped: false }),
     );
     m.rotation.x = Math.PI / 2;
-    m.position.set(0, -0.13, 0);
     return m;
   }, []);
   useEffect(() => {
-    actions.sit?.reset().play();
-    const arm = scene.getObjectByName('arm-left');
-    arm?.add(bead);
-    return () => void arm?.remove(bead);
+    playClip(actions, 'sit');
+    const wrist = wristOf(scene);
+    wrist?.add(bead);
+    return () => void wrist?.remove(bead);
   }, [actions, scene, bead]);
 
   const turn = useRef(0);
@@ -100,6 +105,7 @@ function Boy() {
     const p = story.smooth;
     const wearing = p > 3.5;
     bead.visible = wearing;
+    keepWorldSize(bead);
     const l = local(p, 'light');
     // the mother's call reaches him once (light 0.45–0.62); after that only a new call turns him again
     const reached = (l > 0.45 && l < 0.62) || performance.now() < heardUntil;
@@ -110,7 +116,11 @@ function Boy() {
   });
   return (
     <group ref={group} position={BOY.toArray()}>
-      <primitive object={scene} scale={0.72} />
+      {/* he sits on a little chair, back to the kitchen */}
+      <Prop url={MODEL.home('chair')} position={[0, 0, -0.04]} rotation={Math.PI} scale={0.8} tint="#ffd9a8" />
+      <group position={[0, SEAT_Y, 0.02]}>
+        <primitive object={scene} />
+      </group>
     </group>
   );
 }

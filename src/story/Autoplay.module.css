@@ -1,0 +1,36 @@
+/* under the sound toggle: play the story by itself */
+.auto {
+  position: fixed;
+  z-index: 30;
+  inset-block-start: max(72px, calc(env(safe-area-inset-top) + 58px));
+  inset-inline-end: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.88);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.auto[data-on='true'] {
+  background: var(--sun);
+}
+
+@media (max-width: 760px) {
+  .label {
+    display: none;
+  }
+
+  .auto {
+    padding: 0;
+    justify-content: center;
+  }
+}

@@ -12,9 +12,11 @@ import { chapterKeys, scrollToChapter, setScrollLocked, startScroll, trackChapte
 import Haptics from '../sections/Haptics';
 import { CHAPTER_VH, CHAPTERS, HASH_TO_CHAPTER, local, range, story, type ChapterId } from './chapters';
 import { SignalFlash, VoiceCall } from './Feel';
+import { Autoplay, setAutoplay } from './Autoplay';
 import { Together } from './Together';
 import { Wipe } from './Wipe';
 import { PhoneLink, openLinkPanel } from './Panels';
+import { setStage } from '../core/link';
 import { CHILD, fill } from './fill';
 import { MiniBoard } from './MiniBoard';
 import { getStory, partDots, partLabels, partLines, setStory, useStory, type SignId } from './state';
@@ -79,6 +81,8 @@ function useBeats() {
       const atKitchen = (1 - range(s, 1.9, 2.0)) + range(s, 4.3, 4.34) * (1 - range(s, 4.95, 5.0));
       const atTown = range(s, 6.0, 6.05) * (1 - range(s, 6.95, 7.0));
       setAmbience(Math.min(1, atKitchen), atTown);
+      // the phones follow the story: the shared light, then the souvenir
+      setStage(s > 9.62 ? 'end' : s > 8.97 ? 'together' : 'story');
       // …and visible: the words of the call blur the way the voice does
       document.documentElement.style.setProperty('--muffle', (range(lc, 0.1, 0.35) * (1 - range(ll, 0.0, 0.12))).toFixed(3));
       const crossed = (from: number, to: number, at: number) => from < at && to >= at && to - from < 0.25;
@@ -107,17 +111,17 @@ function Sticker({ children, tone, tilt = -2, big = false }: { children: ReactNo
  * The opening screen: the visitor gives their name (the bracelet in the story becomes theirs)
  * and chooses sound — that tap is also the gesture browsers need before audio can play.
  */
-function Intro({ onStart }: { onStart: (name: string, sound: boolean) => void }) {
+function Intro({ onStart }: { onStart: (name: string, sound: boolean, auto?: boolean) => void }) {
   const [name, setName] = useState(() => getStory().visitor);
   const [leaving, setLeaving] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     input.current?.focus({ preventScroll: true });
   }, []);
-  const go = (sound: boolean) => {
+  const go = (sound: boolean, auto = false) => {
     if (leaving) return;
     setLeaving(true);
-    window.setTimeout(() => onStart(name.trim().slice(0, 24), sound), 650);
+    window.setTimeout(() => onStart(name.trim().slice(0, 24), sound, auto), 650);
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -153,6 +157,9 @@ function Intro({ onStart }: { onStart: (name: string, sound: boolean) => void })
           </button>
           <button type="button" className={styles.silent} onClick={() => go(false)}>
             <T t={site.story.intro.silent} />
+          </button>
+          <button type="button" className={styles.silent} onClick={() => go(true, true)}>
+            <T t={site.story.intro.auto} />
           </button>
         </div>
         <T t={site.story.intro.headphones} as="p" className={styles.introNote} />
@@ -475,11 +482,13 @@ export function Story() {
       <SignalFlash />
       <Wipe />
       {started && <PhoneLink />}
+      {started && <Autoplay />}
       {!started && (
         <Intro
-          onStart={(name, sound) => {
+          onStart={(name, sound, auto) => {
             setStory({ visitor: name, started: true });
             setSoundOn(sound);
+            if (auto) window.setTimeout(() => setAutoplay(true), 1200);
           }}
         />
       )}
@@ -532,7 +541,7 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
         </Sticker>
         <T t={site.story.call.muffled} as="p" className={styles.small} />
       </Beat>
-      <Beat ch="call" from={0.2} to={0.9} className={styles.foot}>
+      <Beat ch="call" from={0.2} to={0.9} className={`${styles.foot} ${styles.footSide}`}>
         <VoiceCall mode="call" fallback={callAgain} />
       </Beat>
     </>

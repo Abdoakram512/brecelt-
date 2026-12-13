@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useAnimations } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { KIDS, crowd } from '../core/crowd';
 import { PALETTE } from '../core/palette';
 import { local, range, story } from '../story/chapters';
-import { MODEL, useCharacter } from './kenney';
+import { kidLook, playClip, usePerson, type Body } from './people';
 import { CROWD } from './layout';
 
-const MODELS = ['male-a', 'female-f', 'male-e', 'female-a'] as const;
+const BODIES: Body[] = ['boy', 'girl', 'boy2', 'girlDress'];
 const COLS = 6;
 const ROWS = 4;
 const GAP = 0.62;
@@ -37,22 +36,20 @@ const SUN = new THREE.Color(PALETTE.sun).multiplyScalar(2.2);
  * opens at their feet and they nod; when all are lit they jump together.
  */
 function Kid({ i }: { i: number }) {
-  const { scene, animations } = useCharacter(MODEL.char(MODELS[i % MODELS.length]!));
-  const { actions } = useAnimations(animations, scene);
+  const body = BODIES[i % BODIES.length]!;
+  const look = useMemo(() => kidLook(i), [i]);
+  const { scene, actions } = usePerson(body, look, 0.64, true);
+  // the boys' bodies clap and jump; the girls' wave
+  const cheer = body === 'boy' ? 'clap' : 'wave';
+  const party = body === 'boy' ? 'jump' : 'wave';
+  const hop = useRef<THREE.Group>(null);
   const statLit = i % 4 === 1;
   const rank = ORDER[i]!;
   const now = useRef<'idle' | 'yes' | 'jump'>('idle');
   const wasLit = useRef(false);
   const beamT = useRef(1);
 
-  const play = (name: 'idle' | 'emote-yes' | 'jump', once = false) => {
-    const next = actions[name];
-    if (!next) return;
-    Object.values(actions).forEach((a) => a && a !== next && a.fadeOut(0.2));
-    next.reset().fadeIn(0.2).play();
-    next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
-    next.clampWhenFinished = once;
-  };
+  const play = (name: string) => playClip(actions, name);
 
   useEffect(() => {
     const a = actions.idle;
@@ -72,18 +69,18 @@ function Kid({ i }: { i: number }) {
       if (lit && !wasLit.current) {
         beamT.current = 0;
         if (!crowd.blooming) {
-          play('emote-yes', true);
+          play(cheer);
           now.current = 'yes';
           window.setTimeout(() => {
             if (now.current === 'yes') {
               play('idle');
               now.current = 'idle';
             }
-          }, 1400);
+          }, 2200);
         }
       }
       if (crowd.blooming && now.current !== 'jump') {
-        play('jump');
+        play(party);
         now.current = 'jump';
       } else if (!crowd.blooming && now.current === 'jump') {
         play('idle');
@@ -94,6 +91,8 @@ function Kid({ i }: { i: number }) {
       now.current = 'idle';
     }
     wasLit.current = lit;
+    // the bloom: everyone bounces, whatever their body can do
+    if (hop.current) hop.current.position.y = crowd.blooming && together ? Math.abs(Math.sin(performance.now() / 180 + i)) * 0.12 : 0;
 
     if (ring.current) {
       const m = ring.current.material as THREE.MeshBasicMaterial;
@@ -123,7 +122,9 @@ function Kid({ i }: { i: number }) {
   const z = (row - (ROWS - 1) / 2) * GAP;
   return (
     <group position={[x, 0, z]} rotation-y={Math.sin(i * 12.9) * 0.5}>
-      <primitive object={scene} scale={0.78} />
+      <group ref={hop}>
+        <primitive object={scene} />
+      </group>
       <mesh ref={ring} rotation-x={-Math.PI / 2} position-y={0.02}>
         <ringGeometry args={[0.2, 0.27, 40]} />
         <meshBasicMaterial color={WHITE} transparent opacity={0} toneMapped={false} depthWrite={false} />

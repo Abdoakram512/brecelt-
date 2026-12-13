@@ -106,6 +106,8 @@ export const site = {
       withSound: final('ابدأ بالصوت'),
       headphones: final('البس السماعة، الحكاية بتتسمع'),
       silent: final('ابدأ من غير صوت'),
+      /** Start with sound and let the story scroll by itself (a screen in a room, a presentation). */
+      auto: final('شغّلها لوحدها'),
       /** What the visitor is about to do, under the question. */
       promise: final('هتقابل {child}… وهتحاول توصّله صوتك'),
     },
@@ -214,11 +216,21 @@ export const site = {
     /** The phone becomes the bracelet (QR link from the computer). */
     link: {
       open: final('موبايلك إسورة'),
-      title: final('خلّي موبايلك إسورة {child}'),
-      scan: final('امسح الكود بكاميرا موبايلك، وخلّيه في إيدك'),
+      title: final('خلّي موبايلك إسورة'),
+      scan: final('كل اللي هنا يقدروا يمسحوا الكود، يكتبوا أساميهم، ويلبسوا الإسورة'),
+      /** The small QR left in the corner once the room is open. */
+      corner: final('امسح وادخل باسمك'),
+      guests: final('{n} لابسين الإسورة'),
+      none: final('لسه محدش دخل'),
+      joined: final('أهلاً يا {name}!'),
+      joinLine: final('إسورتك جاهزة، وكل نداء في الحكاية هيوصل لإيدك'),
+      go: final('يلا نكمل الحكاية'),
+      /** Who sent it, over the big card (works for anyone: «رسالة من سلمى»). */
+      from: final('رسالة من {name}'),
+      someone: final('حد'),
       preparing: final('بنجهز الكود…'),
       waiting: final('مستنيين موبايلك…'),
-      connected: final('موبايلك بقى إسورة {child}'),
+      connected: final('الموبايلات متوصلة'),
       error: final('الربط مش شغال دلوقتي'),
       retry: final('جرّب تاني'),
       everyBuzz: final('وكل رعشة في الحكاية هتوصل لموبايلك كمان'),
@@ -236,7 +248,23 @@ export const site = {
     },
     /** What the phone shows once it is the bracelet. */
     wrist: {
-      start: final('دوس عشان تلبس الإسورة'),
+      start: final('البس الإسورة'),
+      nameAsk: final('اسمك إيه؟'),
+      namePh: final('اسمك'),
+      bracelet: final('إسورة'),
+      togetherHint: final('دلوقتي: نوّر لكل طفل مع الكل!'),
+      endHint: final('الحكاية خلصت… خد صورة للذكرى'),
+      souvenir: final('صورة للذكرى'),
+      souvenirTitle: final('{name} في حكاية الإسورة الذكية'),
+      souvenirAnon: final('في حكاية الإسورة الذكية'),
+      souvenirWith: final('كنت مع: {names}'),
+      take: final('صوّر'),
+      retake: final('صوّر تاني'),
+      saveShot: final('احفظ الصورة'),
+      shareShot: final('شارك الصورة'),
+      savedShot: final('الصورة نزلت على موبايلك'),
+      noCam: final('الكاميرا مش متاحة، فعملنالك الكارت من غيرها'),
+      back: final('رجوع'),
       startNote: final('خلّي الشاشة منورة والموبايل في إيدك'),
       connecting: final('بيوصل بالكمبيوتر…'),
       connected: final('متوصل'),
@@ -283,6 +311,11 @@ export const site = {
       noCamera: final('مفيش كاميرا شغالة على الجهاز ده'),
       failed: final('الكاميرا مش راضية تشتغل دلوقتي'),
       close: final('قفل'),
+    },
+    /** The story playing by itself. */
+    auto: {
+      play: final('شغّل الحكاية'),
+      pause: final('وقّف'),
     },
     nav: final('فصول الحكاية'),
   },

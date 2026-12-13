@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { RoundedBox, useAnimations } from '@react-three/drei';
+import { RoundedBox } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { PALETTE } from '../core/palette';
 import { signal } from '../core/signal';
 import { playSound } from '../core/sound';
 import { local, range, story } from '../story/chapters';
-import { MODEL, useCharacter, useProp } from './kenney';
+import { ADAM_LOOK, MOTHER_LOOK } from './Kitchen';
+import { MODEL, useProp } from './kenney';
+import { keepWorldSize, playClip, usePerson, wristOf, type Body, type Look } from './people';
 import { HOME_MOM, SCHOOL_KID, threadCurve, TOWN } from './layout';
 
 type V3 = [number, number, number];
@@ -56,17 +58,17 @@ function Street() {
   );
 }
 
-function Person({ url, at, scale, clip, bead }: { url: string; at: THREE.Vector3; scale: number; clip: string; bead?: THREE.Mesh }) {
-  const { scene, animations } = useCharacter(url);
-  const { actions } = useAnimations(animations, scene);
+function Person({ body, look, height, child = false, at, clip, bead }: { body: Body; look: Look; height: number; child?: boolean; at: THREE.Vector3; clip: string; bead?: THREE.Mesh }) {
+  const { scene, actions } = usePerson(body, look, height, child);
   useEffect(() => {
-    actions[clip]?.reset().play();
+    playClip(actions, clip);
     if (!bead) return;
-    const arm = scene.getObjectByName('arm-left');
-    arm?.add(bead);
-    return () => void arm?.remove(bead);
+    const wrist = wristOf(scene);
+    wrist?.add(bead);
+    return () => void wrist?.remove(bead);
   }, [actions, clip, scene, bead]);
-  return <primitive object={scene} position={at.toArray()} scale={scale} />;
+  useFrame(() => bead && keepWorldSize(bead));
+  return <primitive object={scene} position={at.toArray()} />;
 }
 
 const SEG = 180;
@@ -101,11 +103,10 @@ export function Town() {
   const back = useThread(true, PALETTE.sun);
   const kidBead = useMemo(() => {
     const m = new THREE.Mesh(
-      new THREE.TorusGeometry(0.045, 0.022, 10, 24),
+      new THREE.TorusGeometry(0.03, 0.013, 10, 24),
       new THREE.MeshStandardMaterial({ color: PALETTE.ink, emissive: new THREE.Color(PALETTE.mint), emissiveIntensity: 0.6, toneMapped: false }),
     );
     m.rotation.x = Math.PI / 2;
-    m.position.set(0, -0.13, 0);
     return m;
   }, []);
   const ping = useRef<THREE.Mesh>(null);
@@ -136,8 +137,8 @@ export function Town() {
   return (
     <group position={TOWN.toArray()}>
       <Street />
-      <Person url={MODEL.char('male-e')} at={SCHOOL_KID} scale={0.72} clip="idle" bead={kidBead} />
-      <Person url={MODEL.char('female-f')} at={HOME_MOM} scale={0.95} clip="idle" />
+      <Person body="boy" look={ADAM_LOOK} height={0.56} child at={SCHOOL_KID} clip="idle" bead={kidBead} />
+      <Person body="woman" look={MOTHER_LOOK} height={0.74} at={HOME_MOM} clip="idle" />
       <primitive object={out.mesh} />
       <primitive object={out.head} />
       <primitive object={back.mesh} />

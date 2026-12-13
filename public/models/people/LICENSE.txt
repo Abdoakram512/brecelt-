@@ -1,0 +1,9 @@
+Characters by Quaternius (quaternius.com), released into the public domain (CC0),
+downloaded from poly.pizza:
+
+  man.glb     — "Man"               https://poly.pizza/m/HMnuH5geEG
+  casual.glb  — "Casual Character"  https://poly.pizza/m/kZ3DmIoGip
+  woman1.glb  — "Animated Woman"    https://poly.pizza/m/qJ2gsTUBHL
+  woman3.glb  — "Animated Woman"    https://poly.pizza/m/nIItLV9nxS
+
+Compressed with gltf-transform (meshopt); colours are changed at runtime (src/world/people.ts).

@@ -24,6 +24,27 @@
   position: relative;
 }
 
+/* until the visitor has started, the story's words stay hidden under the opening screen */
+.root[data-started='false'] .chapters,
+.root[data-started='false'] .labels {
+  visibility: hidden;
+}
+
+/* wide screens: controls that belong to a chapter's words sit under them, not over the world */
+@media (min-width: 761px) {
+  .foot.footSide {
+    inset-inline: clamp(1.5rem, 6vw, 6rem) auto;
+    width: min(34rem, 40vw);
+    justify-items: start;
+    text-align: start;
+    bottom: 7.5rem;
+  }
+
+  .foot.footSide .voiceRow {
+    justify-content: flex-start;
+  }
+}
+
 /* every chapter's words live on one screen that stays put while its section scrolls by */
 .stage {
   position: sticky;
@@ -776,8 +797,8 @@
   display: grid;
   place-items: center;
   padding: var(--space-5);
-  background: rgb(217 218 223 / 0.55);
-  backdrop-filter: blur(14px) saturate(0.6);
+  background: rgb(232 233 237 / 0.84);
+  backdrop-filter: blur(16px) saturate(0.6);
   -webkit-backdrop-filter: blur(14px) saturate(0.6);
   transition: opacity 650ms ease, backdrop-filter 650ms ease;
 }
