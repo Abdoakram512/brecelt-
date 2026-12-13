@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import type { ChapterId } from './chapters';
 
+export type SignId = 'hello' | 'ok' | 'love';
+
 /**
  * The few choices the visitor makes during the story, shared by the DOM (buttons) and the
  * 3D world (what the thread carries, which name glows). Tiny store, no library.
@@ -19,7 +21,8 @@ type State = {
   /** The opening screen has been passed. */
   started: boolean;
   /** The visitor made the 🤟 sign in the last lesson (shown on their card). */
-  learned: boolean;
+  /** Signs the visitor has made in front of the camera, in the order learned. */
+  learned: SignId[];
 };
 
 const NAME_KEY = 'smart-bracelet:name';
@@ -31,7 +34,7 @@ function storedName(): string {
   }
 }
 
-let state: State = { chapter: 'silence', need: 0, reply: 0, name: -1, calls: 0, visitor: storedName(), started: false, learned: false };
+let state: State = { chapter: 'silence', need: 0, reply: 0, name: -1, calls: 0, visitor: storedName(), started: false, learned: [] };
 const listeners = new Set<() => void>();
 
 export function getStory(): State {
@@ -61,3 +64,6 @@ export function useStory<T>(pick: (s: State) => T): T {
 
 /** DOM labels of the inside chapter, moved onto their parts by the 3D world every frame. */
 export const partLabels: Array<HTMLElement | null> = [];
+/** …and each one's leader line and the dot on its part (SVG), drawn by the same frame. */
+export const partLines: Array<SVGLineElement | null> = [];
+export const partDots: Array<SVGCircleElement | null> = [];

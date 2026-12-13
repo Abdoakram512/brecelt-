@@ -1,13 +1,17 @@
 import { Howl, Howler } from 'howler';
-import { AUDIO, type AudioCode } from '../content/assets';
+import { AUDIO, type AudioCode, type FileCode } from '../content/assets';
+import { SYNTH, isSynth } from './synth';
 
 /**
- * Sound layer (ElevenLabs files played with Howler). Off by default — the site is
+ * Sound layer: the bracelet's own sounds are synthesised live (core/synth.ts); the voice,
+ * the music and the two places (kitchen, schoolyard) are ElevenLabs files played with Howler. Off by default — the site is
  * fully understandable without it. The on/off choice is remembered per browser.
  */
 
 const STORAGE_KEY = 'smart-bracelet:sound';
-const MUSIC: AudioCode = 'A12';
+const MUSIC: FileCode = 'A12';
+const AMBIENCE: FileCode[] = ['A13', 'A14'];
+const AMBIENCE_VOLUME = 0.55;
 const MUSIC_VOLUME = 0.18;
 const UI_VOLUME = 0.7;
 
@@ -29,7 +33,7 @@ function writeStored(on: boolean): void {
 
 let enabled = typeof window !== 'undefined' ? readStored() : false;
 const listeners = new Set<(on: boolean) => void>();
-const howls = new Map<AudioCode, Howl>();
+const howls = new Map<FileCode, Howl>();
 
 /** A tiny silent WAV, used whenever a file is missing or fails to load. */
 const SILENT_WAV = (() => {
@@ -59,7 +63,7 @@ function silentHowl(loop: boolean): Howl {
   return new Howl({ src: [SILENT_WAV], format: ['wav'], loop, volume: 0 });
 }
 
-function getHowl(code: AudioCode): Howl {
+function getHowl(code: FileCode): Howl {
   const existing = howls.get(code);
   if (existing) return existing;
   const asset = AUDIO[code];
@@ -86,18 +90,22 @@ function getHowl(code: AudioCode): Howl {
 /** Play a sound — does nothing at all while sound is off. */
 export function playSound(code: AudioCode): void {
   if (!enabled) return;
-  const howl = getHowl(code);
-  howl.play();
+  if (isSynth(code)) {
+    getHowl(MUSIC); // makes sure Howler's context and master gain exist
+    SYNTH[code]();
+    return;
+  }
+  getHowl(code).play();
 }
 
 /** Stop a sound that may still be playing (e.g. the mother's call when its chapter ends). */
-export function stopSound(code: AudioCode): void {
+export function stopSound(code: FileCode): void {
   const howl = howls.get(code);
   if (howl?.playing()) howl.fade(howl.volume(), 0, 300).once('fade', () => howl.stop().volume(UI_VOLUME));
 }
 
 /** Play `code` only if it isn't already playing (for sounds tied to a chapter, not a tap). */
-export function ensurePlaying(code: AudioCode): void {
+export function ensurePlaying(code: FileCode): void {
   if (!enabled) return;
   const howl = getHowl(code);
   if (!howl.playing()) {
@@ -136,6 +144,22 @@ export function setMuffle(amount: number): void {
   f.frequency.setTargetAtTime(hz, Howler.ctx.currentTime, 0.08);
 }
 
+/**
+ * Where the visitor is, by ear: the kitchen's room tone around the home scenes, the schoolyard
+ * in the town. 0..1 each, set every frame from the scroll; the muffle filter still applies.
+ */
+const ambienceLevel: Record<string, number> = { A13: -1, A14: -1 };
+export function setAmbience(kitchen: number, town: number): void {
+  if (!enabled) return;
+  const want: Record<string, number> = { A13: kitchen, A14: town };
+  for (const c of AMBIENCE) {
+    const v = Math.round(Math.min(1, Math.max(0, want[c] ?? 0)) * 50) / 50;
+    if (v === ambienceLevel[c]) continue;
+    ambienceLevel[c] = v;
+    howls.get(c)?.volume(v * AMBIENCE_VOLUME);
+  }
+}
+
 function startMusic(): void {
   const howl = getHowl(MUSIC);
   if (!howl.playing()) {
@@ -159,10 +183,16 @@ export function setSoundOn(on: boolean): void {
   Howler.mute(!on);
   if (on) {
     // Warm up the short UI sounds so the first tap is in sync with its pulse.
-    (Object.keys(AUDIO) as AudioCode[]).forEach((c) => c !== MUSIC && getHowl(c));
+    (Object.keys(AUDIO) as FileCode[]).forEach((c) => c !== MUSIC && getHowl(c));
     startMusic();
+    AMBIENCE.forEach((c) => {
+      const h = getHowl(c);
+      h.volume(0);
+      if (!h.playing()) h.play();
+    });
   } else {
     stopMusic();
+    AMBIENCE.forEach((c) => howls.get(c)?.pause());
   }
   listeners.forEach((fn) => fn(on));
 }

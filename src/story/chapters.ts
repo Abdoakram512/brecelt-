@@ -2,23 +2,52 @@
  * The story, in order. Each chapter is one tall DOM section; scrolling through it moves
  * `story.p` from its index to index + 1. The 3D world reads `story.p` every frame.
  *
- *   silence → call → number → build → light → haptics → journey → inside → team
+ *   silence → call → number → build → light → haptics → journey → inside → team → together
  */
-export const CHAPTERS = ['silence', 'call', 'number', 'build', 'light', 'haptics', 'journey', 'inside', 'team'] as const;
+export const CHAPTERS = ['silence', 'call', 'number', 'build', 'light', 'haptics', 'journey', 'inside', 'team', 'together'] as const;
 export type ChapterId = (typeof CHAPTERS)[number];
 
 /** Section height in viewport heights: how long each chapter lasts under the scroll. */
 export const CHAPTER_VH: Record<ChapterId, number> = {
   silence: 160,
-  call: 320,
-  number: 200,
-  build: 260,
-  light: 320,
-  haptics: 180,
+  call: 340,
+  number: 240,
+  build: 280,
+  light: 360,
+  haptics: 240,
   journey: 560,
-  inside: 280,
+  inside: 300,
   team: 260,
+  together: 340,
 };
+
+/** Scroll (in vh) each side of a cut that the ripple takes to cover, and then to uncover, the screen. */
+export const CUT_VH = 30;
+
+/**
+ * Cuts: where the story moves from one toy world to another. Rings of colour ripple out of the
+ * subject and cover the screen; the world's title shows; the camera jumps while covered (see the
+ * hold keys in world/layout.ts); then the new world opens from the centre.
+ */
+export const CUTS = [
+  { at: 2.0, key: 'number' },
+  { at: 3.0, key: 'build' },
+  { at: 4.3, key: 'light' },
+  { at: 5.0, key: 'haptics' },
+  { at: 6.0, key: 'journey' },
+  { at: 7.0, key: 'inside' },
+  { at: 9.0, key: 'together' },
+] as const;
+export type CutKey = (typeof CUTS)[number]['key'];
+
+/** p-units each side of a cut (chapters scroll at different speeds, the ripple doesn't). */
+export function cutHalf(at: number): { before: number; after: number } {
+  const unit = (p: number) => {
+    const id = CHAPTERS[Math.min(CHAPTERS.length - 1, Math.max(0, Math.floor(p)))]!;
+    return CHAPTER_VH[id] - 100;
+  };
+  return { before: CUT_VH / unit(at - 1e-3), after: CUT_VH / unit(at + 1e-3) };
+}
 
 /** Live scroll state, written by the scroll driver, read by the 3D world every frame (no React re-render). */
 export const story = {
@@ -49,5 +78,6 @@ export const HASH_TO_CHAPTER: Record<string, ChapterId> = {
   haptics: 'haptics',
   inside: 'inside',
   team: 'team',
-  support: 'team',
+  support: 'together',
+  together: 'together',
 };

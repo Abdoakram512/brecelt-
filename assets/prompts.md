@@ -55,3 +55,19 @@ A12 — ElevenLabs Music v2.5, 1:00, instrumental, 1 variant (900 credits), resu
 ```
 calm minimal ambient loop, soft piano and warm pads, hopeful, 60 seconds, seamless loop
 ```
+
+## Sounds v3 — 2026-12-12 (the owner found the earlier set unsuitable)
+
+The bracelet's own sounds (A1–A9, A11) are no longer files: `src/core/synth.ts` plays them live as
+soft kalimba plucks in one key (D major pentatonic); the three vibration patterns sound in exactly
+the rhythm the wrist feels (a low hum per beat, a note on top). Files are only the voice, the music
+and the two places. ElevenLabs flow `QwlV7InvyhlNq2ATWxlP`, sources in `assets/sfx-src/v3/`.
+
+| Code | Tool / voice | Prompt | Length |
+| --- | --- | --- | --- |
+| A10 | eleven_v4, voice «Seham – Egyptian Women» (YwQu4f7UeJh7h0uWMnEn); alternates kept: Walaa Sarhan, Laila | `[calling out from the kitchen] آدم!… [pause] يا آدم! [warmly] تعالى، الأكل جاهز.` | 3.84s |
+| A12 | eleven_music_v2_5 (checked: no vocals) | Gentle, warm acoustic children's film theme, slow-medium tempo around 84 BPM: a playful kalimba melody over soft fingerpicked nylon guitar, light frame drum and shaker, a subtle oud colour in the background. Tender, hopeful and curious; it rises softly in the middle and settles back so it loops cleanly. Instrumental, quiet and uncluttered, 60 seconds. | 57.5s loop |
+| A13 | eleven_text_to_sound_v3 | Calm home kitchen room tone, a pot simmering softly, occasional gentle clink of a spoon, faint street murmur through an open window, seamless loop, 12 seconds | 10.5s loop |
+| A14 | eleven_text_to_sound_v3 | Distant schoolyard ambience, children playing and chattering far away, a few birds, light city hum, seamless loop, 12 seconds | 10.5s loop |
+
+Loops are made seamless by cross-fading the tail into the head (ffmpeg `acrossfade`), then loudness-normalised.

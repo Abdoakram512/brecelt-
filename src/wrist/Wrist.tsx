@@ -1,20 +1,30 @@
+import { Howler } from 'howler';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '../components/Icon';
-import { AUDIO, type AudioCode } from '../content/assets';
 import { site } from '../content/site';
+import { crowd, onCrowd, sendLight, startCrowd } from '../core/crowd';
 import { canVibrate, patternBeats, patternLength, vibrate, type SignalKind } from '../core/haptics';
-import { joinHost, type Guest, type LinkMsg, type LinkState } from '../core/link';
+import { joinHost, type Guest, type LinkState, type PhoneAction, type ToPhone } from '../core/link';
 import { SIGNAL_COLORS } from '../core/signal';
+import { SYNTH, crowdNote } from '../core/synth';
 import { CHILD } from '../story/fill';
 import styles from './Wrist.module.css';
 
 /**
  * The phone as the bracelet (opened from the QR on the computer: /#wrist=<code>).
- * It shows the child's bracelet face, lights and vibrates with every signal the story sends,
- * and sends the child's two messages back to the computer.
+ * It shows the child's bracelet face, lights, rings and vibrates with every signal the story sends,
+ * and sends back what the child says — each tile shows «وصلت ✓» only once the computer has it.
+ * Shaking the phone shakes the computer's screen. «نوّر لطفل» joins the shared light at the end.
  */
-const SOUND: Record<SignalKind, AudioCode> = { parent: 'A5', school: 'A6', urgent: 'A7' };
-const NEED_TONE = ['var(--mint)', 'var(--sun)'];
+const SIGNAL_SOUND: Record<SignalKind, 'A5' | 'A6' | 'A7'> = { parent: 'A5', school: 'A6', urgent: 'A7' };
+
+type Tile = { key: string; action: PhoneAction | 'light'; label: string; icon?: Parameters<typeof Icon>[0]['name']; emoji?: string; tone: string };
+
+const TILES: Tile[] = [
+  ...site.journey.needs.map((n, i) => ({ key: `need${i}`, action: { t: 'need', i } as PhoneAction, label: n.label.text, icon: n.icon, tone: i === 0 ? 'var(--mint)' : 'var(--sun)' })),
+  { key: 'love', action: { t: 'love' }, label: site.story.wrist.love.text, emoji: '🤟', tone: '#FF9E95' },
+  { key: 'light', action: 'light', label: site.story.wrist.light.text, emoji: '✨', tone: '#A9BCFF' },
+];
 
 function useClock(): string {
   const [now, setNow] = useState(() => new Date());
@@ -25,14 +35,40 @@ function useClock(): string {
   return now.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
 }
 
+/** A hard shake (not a tilt): acceleration well past gravity. Asks iOS for permission on the tap. */
+async function listenForShake(onShake: () => void): Promise<() => void> {
+  const DM = window.DeviceMotionEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
+  if (!DM) return () => undefined;
+  try {
+    if (typeof DM.requestPermission === 'function' && (await DM.requestPermission()) !== 'granted') return () => undefined;
+  } catch {
+    return () => undefined;
+  }
+  let last = 0;
+  const on = (e: DeviceMotionEvent) => {
+    const a = e.accelerationIncludingGravity;
+    if (!a || a.x == null || a.y == null || a.z == null) return;
+    const g = Math.hypot(a.x, a.y, a.z);
+    const now = performance.now();
+    if (g > 24 && now - last > 1500) {
+      last = now;
+      onShake();
+    }
+  };
+  window.addEventListener('devicemotion', on);
+  return () => window.removeEventListener('devicemotion', on);
+}
+
 export default function Wrist({ code }: { code: string }) {
   const [worn, setWorn] = useState(false);
   const [state, setState] = useState<LinkState>('idle');
   const [alert, setAlert] = useState<{ kind: SignalKind; at: number } | null>(null);
-  const [sent, setSent] = useState(-1);
+  const [tiles, setTiles] = useState<Record<string, 'sent' | 'arrived' | undefined>>({});
+  const [people, setPeople] = useState(1);
+  const [shook, setShook] = useState(false);
   const guest = useRef<Guest | null>(null);
+  const pending = useRef(new Map<string, string>()); // message id → tile key
   const face = useRef<HTMLDivElement>(null);
-  const sounds = useRef<Partial<Record<AudioCode, HTMLAudioElement>>>({});
   const clock = useClock();
 
   // the light follows the vibration's rhythm, beat by beat
@@ -60,39 +96,67 @@ export default function Wrist({ code }: { code: string }) {
 
   useEffect(() => () => guest.current?.close(), []);
 
+  const mark = (key: string, v: 'sent' | 'arrived' | undefined, clearAfter = 0) => {
+    setTiles((t) => ({ ...t, [key]: v }));
+    if (clearAfter) window.setTimeout(() => setTiles((t) => (t[key] === v ? { ...t, [key]: undefined } : t)), clearAfter);
+  };
+
+  const send = (tile: Tile) => {
+    navigator.vibrate?.(30);
+    SYNTH.A2();
+    if (tile.action === 'light') {
+      if (sendLight()) crowdNote(crowd.round + crowd.lit);
+      mark(tile.key, 'arrived', 700);
+      return;
+    }
+    const id = guest.current?.send(tile.action);
+    if (!id) return;
+    pending.current.set(id, tile.key);
+    mark(tile.key, 'sent');
+    // no answer in a while: let the tile be pressed again
+    window.setTimeout(() => {
+      if (pending.current.delete(id)) mark(tile.key, undefined);
+    }, 6000);
+  };
+
   const wear = async () => {
     setWorn(true);
-    // this tap is the gesture browsers need for sound, vibration and keeping the screen on
-    for (const code of Object.values(SOUND)) {
-      const a = new Audio(AUDIO[code].mp3);
-      a.preload = 'auto';
-      a.volume = 0.8;
-      sounds.current[code] = a;
-    }
+    // this tap is the gesture browsers need for sound, vibration, motion and keeping the screen on
+    Howler.mute(false);
+    Howler.volume(1);
+    SYNTH.A1();
     vibrate('parent');
     try {
       await (navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<unknown> } }).wakeLock?.request('screen');
     } catch {
       /* the screen may dim: the bracelet still works while it is on */
     }
-    const onMsg = (m: LinkMsg) => {
-      if (m.t !== 'signal') return;
-      vibrate(m.kind);
-      const a = sounds.current[SOUND[m.kind]];
-      if (a) {
-        a.currentTime = 0;
-        void a.play().catch(() => undefined);
+    const onMsg = (m: ToPhone) => {
+      if (m.t === 'signal') {
+        vibrate(m.kind);
+        SYNTH[SIGNAL_SOUND[m.kind]]();
+        setAlert({ kind: m.kind, at: performance.now() });
+      } else if (m.t === 'got') {
+        const key = pending.current.get(m.id);
+        if (!key) return;
+        pending.current.delete(m.id);
+        SYNTH.A4();
+        mark(key, 'arrived', 2400);
       }
-      setAlert({ kind: m.kind, at: performance.now() });
     };
-    guest.current = await joinHost(code, onMsg, setState);
-  };
-
-  const sendNeed = (i: number) => {
-    guest.current?.send({ t: 'need', i });
-    navigator.vibrate?.(40);
-    setSent(i);
-    window.setTimeout(() => setSent((s) => (s === i ? -1 : s)), 2200);
+    guest.current = joinHost(code, onMsg, setState);
+    startCrowd();
+    setPeople(crowd.people);
+    onCrowd((e) => {
+      if (e.type === 'people') setPeople(e.people);
+    });
+    await listenForShake(() => {
+      if (!guest.current) return;
+      guest.current.send({ t: 'buzz' });
+      navigator.vibrate?.([60, 40, 60]);
+      setShook(true);
+      window.setTimeout(() => setShook(false), 1200);
+    });
   };
 
   if (!worn) {
@@ -112,7 +176,7 @@ export default function Wrist({ code }: { code: string }) {
   const status = state === 'connected' ? site.story.wrist.connected.text : state === 'waiting' || state === 'error' ? site.story.wrist.lost.text : site.story.wrist.connecting.text;
   const tone = alert ? SIGNAL_COLORS[alert.kind].css : 'var(--mint)';
   return (
-    <main className={styles.page}>
+    <main className={styles.page} data-shook={shook}>
       <div className={styles.body}>
         <div ref={face} className={styles.face} data-alert={alert ? 'true' : 'false'} style={{ '--tone': tone } as CSSProperties}>
           <p className={styles.status} data-state={state}>
@@ -139,13 +203,27 @@ export default function Wrist({ code }: { code: string }) {
       <section className={styles.needs} aria-label={site.story.wrist.send.text}>
         <h1 className={styles.needsTitle}>{site.story.wrist.send.text}</h1>
         <div className={styles.tiles}>
-          {site.journey.needs.map((n, i) => (
-            <button key={i} type="button" className={styles.tile} style={{ background: NEED_TONE[i] }} disabled={state !== 'connected'} onClick={() => sendNeed(i)}>
-              <Icon name={sent === i ? 'ok' : n.icon} size={34} strokeWidth={2.4} />
-              <span>{sent === i ? site.story.wrist.sent.text : n.label.text}</span>
-            </button>
-          ))}
+          {TILES.map((t) => {
+            const st = tiles[t.key];
+            const off = t.action !== 'light' && state !== 'connected';
+            return (
+              <button key={t.key} type="button" className={styles.tile} data-state={st} style={{ background: t.tone }} disabled={off || st === 'sent'} onClick={() => send(t)}>
+                {st === 'arrived' ? (
+                  <Icon name="ok" size={34} strokeWidth={2.6} />
+                ) : t.icon ? (
+                  <Icon name={t.icon} size={34} strokeWidth={2.4} />
+                ) : (
+                  <span className={styles.emoji} aria-hidden="true">
+                    {t.emoji}
+                  </span>
+                )}
+                <span>{st === 'sent' ? site.story.wrist.sent.text : st === 'arrived' && t.action !== 'light' ? site.story.wrist.arrived.text : t.label}</span>
+                {t.action === 'light' && <small>{site.story.wrist.people.text.replace('{n}', people.toLocaleString('ar-EG'))}</small>}
+              </button>
+            );
+          })}
         </div>
+        <p className={styles.note}>{state === 'waiting' ? site.story.wrist.waitHost.text : site.story.wrist.shake.text}</p>
         {!canVibrate() && <p className={styles.note}>{site.story.wrist.noVibrate.text}</p>}
       </section>
     </main>

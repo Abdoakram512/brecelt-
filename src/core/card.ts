@@ -6,7 +6,7 @@ import { DISPLAY_FONT, LED_FONT, PALETTE } from './palette';
  */
 export const CARD_W = 1080;
 export const CARD_H = 1350;
-const BODY_FONT = '"Rubik"';
+const BODY_FONT = '"Playpen Sans Arabic"';
 
 /** strap: the child's name engraved on the band · hello + screen: what the bracelet's screen shows. */
 type CardText = { strap: string; hello: string; screen: string; title: string; line: string; brand: string; site: string; badge?: string };

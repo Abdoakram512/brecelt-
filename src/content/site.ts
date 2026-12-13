@@ -109,6 +109,16 @@ export const site = {
       /** What the visitor is about to do, under the question. */
       promise: final('هتقابل {child}… وهتحاول توصّله صوتك'),
     },
+    /** The title card shown while the ripple carries the visitor from one world to the next. */
+    cuts: {
+      number: final('{child} مش لوحده'),
+      build: final('طب لو النداء بقى نور؟'),
+      light: final('ودلوقتي… هي في إيد {child}'),
+      haptics: final('والنور له لغة'),
+      journey: final('يوم في المدرسة'),
+      inside: final('تعالى نشوفها من جوه'),
+      together: final('ودلوقتي… نوصّلها سوا'),
+    },
     /** The deaf child of the story. The mother's recording (A10) calls this name: change both together. */
     child: final('آدم'),
     silence: {
@@ -155,6 +165,7 @@ export const site = {
       sent: final('رسالته طالعة من حوش المدرسة'),
       arrived: final('وصلت لماما'),
       reply: final('رد مكان ماما'),
+      replySent: final('رد ماما طالع على المدرسة'),
       back: final('الرد رجع على إيد {child}'),
     },
     inside: {
@@ -165,6 +176,28 @@ export const site = {
       title: final('اللي عملوها'),
       hint: final('أسامينا محفورة على السوار. دوس على أي اسم.'),
       last: final('معمولة عشان كل طفل يتسمع'),
+    },
+    /**
+     * The shared light at the end: everyone on the site right now lights the children of the
+     * crowd island together ({lit}, {all}, {n} are filled in by the page).
+     */
+    together: {
+      title: final('نوّر لكل طفل'),
+      hint: final('كل نور منك، أو من أي حد فاتح الموقع دلوقتي، بينوّر طفل. لما يتنوّروا كلهم… الكل هيشوف'),
+      send: final('ابعت نور'),
+      hold: final('دوس أو اضغط مطوّل'),
+      count: final('{lit} من {all} نوّروا'),
+      people: final('{n} فاتحين الموقع معاك دلوقتي'),
+      alone: final('إنت لوحدك هنا دلوقتي… ابعت الرابط لحد ينوّر معاك'),
+      invite: final('ابعت الرابط'),
+      copied: final('الرابط اتنسخ'),
+      offline: final('مش قادرين نوصل باللي هنا دلوقتي، بس نورك شغال'),
+      others: final('نور من حد تاني'),
+      bloom: final('وصل! كل الأطفال نوّروا'),
+      bloomMany: final('إنتوا {n} نوّرتوهم سوا'),
+      bloomOne: final('نوّرتهم كلهم بنفسك'),
+      again: final('جولة كمان؟'),
+      shareText: final('تعالى نوّر معايا لكل طفل في حكاية الإسورة الذكية'),
     },
     /** The visitor's own bracelet card, drawn in the browser and shared or saved as a PNG. */
     card: {
@@ -191,8 +224,12 @@ export const site = {
       everyBuzz: final('وكل رعشة في الحكاية هتوصل لموبايلك كمان'),
       sendTitle: final('ابعت للإسورة'),
       close: final('قفل'),
-      /** Toast on the computer when the phone sends a need: «{child} بعت: أريد ماء». */
-      got: final('{child} بعت:'),
+      /** On the computer when the phone sends something: «{child} بعت من الإسورة». */
+      got: final('{child} بعت من الإسورة'),
+      linked: final('موبايلك متوصل'),
+      /** The phone was shaken. */
+      buzz: final('رعشة من إيد {child}!'),
+      love: final('بحبك'),
       haptics: final('حسّها على موبايلك'),
       /** Local addresses can't be opened from a phone. */
       localNote: final('الموقع شغال على الكمبيوتر بس دلوقتي، فالموبايل مش هيقدر يفتح الكود. جرّبه من الرابط المنشور.'),
@@ -209,23 +246,39 @@ export const site = {
         school: final('المدرسة'),
         urgent: final('تذكير مهم'),
       },
-      send: final('ابعت لماما'),
-      sent: final('اتبعتت'),
+      send: final('ابعت من الإسورة'),
+      sent: final('بتتبعت…'),
+      arrived: final('وصلت ✓'),
+      love: final('بحبك'),
+      light: final('نوّر لطفل'),
+      /** Under the light tile: how many are on the site now. */
+      people: final('{n} على الموقع دلوقتي'),
+      shake: final('هز الموبايل… وشاشة الكمبيوتر هتترعش'),
+      waitHost: final('افتح الحكاية على الكمبيوتر وامسح الكود تاني'),
       noVibrate: final('الموبايل ده مش بيرعش من المتصفح، فهينوّر بس'),
     },
-    /** The last lesson: one sign, checked by the camera on the device. */
+    /** The last lesson: a sign, checked by the camera on the device. Easiest first. */
     sign: {
-      open: final('اتعلم أول إشارة'),
-      title: final('إشارة «بحبك»'),
-      how: final('افرد الإبهام والسبابة والخنصر، واقفل الوسطى والبنصر، وارفع إيدك قدام الكاميرا'),
+      open: final('اتعلم إشارة بإيدك'),
+      title: final('اتعلم إشارة'),
+      signs: {
+        hello: { name: final('أهلاً'), emoji: '👋', how: final('افرد صوابعك كلها وسلّم بإيدك قدام الكاميرا'), level: final('سهلة') },
+        ok: { name: final('تمام'), emoji: '👍', how: final('اقفل إيدك وارفع صباع الإبهام لفوق'), level: final('سهلة') },
+        love: { name: final('بحبك'), emoji: '🤟', how: final('افرد الإبهام والسبابة والخنصر، واقفل الوسطى والبنصر'), level: final('أصعب شوية') },
+      },
       loading: final('بنجهز الكاميرا…'),
       privacy: final('الكاميرا بتشتغل على جهازك بس، ومفيش أي تسجيل'),
       fingers: [final('الإبهام'), final('السبابة'), final('الوسطى'), final('البنصر'), final('الخنصر')] as const,
-      hold: final('ثبّت إيدك…'),
-      done: final('برافو يا {name}! دي إشارة «بحبك»'),
-      doneAnon: final('برافو! دي إشارة «بحبك»'),
-      doneNote: final('إشارة بيستخدمها صم كتير حوالين العالم، وتقدر تقولها ل{child} دلوقتي'),
-      badge: final('🤟 اتعلم إشارة «بحبك»'),
+      any: final('براحتك'),
+      show: final('وريني إيدك قدام الكاميرا'),
+      hold: final('كده صح… ثبّتها'),
+      done: final('برافو يا {name}! دي إشارة «{sign}»'),
+      doneAnon: final('برافو! دي إشارة «{sign}»'),
+      doneNote: final('دلوقتي تقدر تقولها ل{child}'),
+      next: final('جرّب إشارة تانية'),
+      /** On the card: «👋 اتعلم إشارة «أهلاً»» or, for more, «👋 👍 اتعلم ٢ إشارات». */
+      badge: final('{emoji} اتعلم إشارة «{sign}»'),
+      badgeMany: final('{emoji} اتعلم {n} إشارات'),
       denied: final('الكاميرا مقفولة. تقدر تفتحها من إعدادات المتصفح'),
       noCamera: final('مفيش كاميرا شغالة على الجهاز ده'),
       failed: final('الكاميرا مش راضية تشتغل دلوقتي'),

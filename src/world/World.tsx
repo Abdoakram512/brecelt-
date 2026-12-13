@@ -21,6 +21,24 @@ export function colourAt(p: number): number {
   return range(local(p, 'light'), 0.0, 0.16);
 }
 
+/**
+ * Each island is drawn only around its own scenes, so on a tall phone screen one world never
+ * peeks in under another. The switch happens while a cut's ripple covers the screen.
+ */
+const SHOWN = {
+  kitchen: (p: number) => p < 2.0 || (p > 4.28 && p < 5.0),
+  crowd: (p: number) => (p > 1.96 && p < 3.0) || p > 8.95,
+  town: (p: number) => p > 5.9 && p < 7.0,
+};
+
+function Shown({ when, children }: { when: (p: number) => boolean; children: React.ReactNode }) {
+  const g = useRef<THREE.Group>(null);
+  useFrame(() => {
+    if (g.current) g.current.visible = when(story.smooth);
+  });
+  return <group ref={g}>{children}</group>;
+}
+
 function Rig({ fx }: { fx: React.RefObject<HueSaturationEffect | null> }) {
   const { camera, scene, size } = useThree();
   const pos = useMemo(() => new THREE.Vector3(), []);
@@ -118,10 +136,16 @@ export default function World({ onReady }: { onReady?: () => void }) {
       </Environment>
       <Rig fx={fx} />
       <Suspense fallback={null}>
-        <Kitchen />
-        <Crowd />
+        <Shown when={SHOWN.kitchen}>
+          <Kitchen />
+        </Shown>
+        <Shown when={SHOWN.crowd}>
+          <Crowd />
+        </Shown>
         <Hero />
-        <Town />
+        <Shown when={SHOWN.town}>
+          <Town />
+        </Shown>
       </Suspense>
       <EffectComposer multisampling={4}>
         <HueSaturation ref={fx} saturation={-1} />

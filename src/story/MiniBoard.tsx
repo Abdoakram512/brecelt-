@@ -14,7 +14,7 @@ const JUMP: Record<SectionId, [ChapterId, number]> = {
   journey: ['journey', 0.02],
   inside: ['inside', 0.3],
   team: ['team', 0.2],
-  support: ['team', 0.75],
+  support: ['together', 0.05],
 };
 
 const OWNER: Partial<Record<ChapterId, SectionId>> = {
@@ -26,6 +26,7 @@ const OWNER: Partial<Record<ChapterId, SectionId>> = {
   journey: 'journey',
   inside: 'inside',
   team: 'team',
+  together: 'support',
 };
 
 /**

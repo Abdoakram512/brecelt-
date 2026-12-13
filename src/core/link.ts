@@ -1,25 +1,28 @@
-import type { DataConnection, Peer } from 'peerjs';
 import type { SignalKind } from './haptics';
+import { TOPIC_ROOT, bus, is, listen, onBusState, tabId } from './mqtt';
 import { onSignal } from './signal';
 
 /**
  * The phone becomes the bracelet. The computer opens a "room" with a short random code and shows
- * it as a QR link; the phone opens that link and connects straight to the computer (WebRTC data
- * channel via PeerJS — only the first handshake goes through PeerJS's public server).
+ * it as a QR link; the phone opens that link. Both talk through the page's message line
+ * (core/mqtt.ts), on two topics of the room:
  *
- *   computer → phone: every signal (light + vibration on the phone)
- *   phone → computer: the child's messages (a need tile)
+ *   …/r/<code>/w   computer → phone: every signal (light + vibration on the phone), acks, pongs
+ *   …/r/<code>/p   phone → computer: hello, a heartbeat, and what the child sends
+ *
+ * The phone says hello and pings every few seconds; the computer answers each ping, so both
+ * sides always know whether the other is still there.
  */
-export type LinkMsg = { t: 'signal'; kind: SignalKind } | { t: 'need'; i: number } | { t: 'hello' };
+export type PhoneAction = { t: 'need'; i: number } | { t: 'buzz' } | { t: 'love' };
+export type ToPhone = { t: 'signal'; kind: SignalKind } | { t: 'here' } | { t: 'pong' } | { t: 'got'; id: string };
+export type FromPhone = (PhoneAction & { id: string }) | { t: 'hello' } | { t: 'ping' };
 export type LinkState = 'idle' | 'opening' | 'waiting' | 'connected' | 'error';
 
-const PREFIX = 'smart-bracelet-v1-';
+const PING_MS = 4000;
+const LOST_MS = 11000;
+const KINDS: readonly SignalKind[] = ['parent', 'school', 'urgent'];
 
-function randomCode(): string {
-  const bytes = new Uint8Array(8);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => (b % 36).toString(36)).join('');
-}
+const room = (code: string, side: 'w' | 'p') => `${TOPIC_ROOT}/r/${code}/${side}`;
 
 /** The link the phone opens. */
 export function wristUrl(code: string): string {
@@ -32,16 +35,36 @@ export function wristCodeFromHash(): string | null {
   return m ? m[1]! : null;
 }
 
+function readFromPhone(v: unknown): FromPhone | null {
+  if (!is.obj(v)) return null;
+  if (v.t === 'hello' || v.t === 'ping') return { t: v.t };
+  if (!is.id(v.id)) return null;
+  if (v.t === 'need' && is.int(v.i, 9)) return { t: 'need', i: v.i, id: v.id };
+  if (v.t === 'buzz' || v.t === 'love') return { t: v.t, id: v.id };
+  return null;
+}
+
+function readToPhone(v: unknown): ToPhone | null {
+  if (!is.obj(v)) return null;
+  if (v.t === 'here' || v.t === 'pong') return { t: v.t };
+  if (v.t === 'signal' && KINDS.includes(v.kind as SignalKind)) return { t: 'signal', kind: v.kind as SignalKind };
+  if (v.t === 'got' && is.id(v.id)) return { t: 'got', id: v.id };
+  return null;
+}
+
 // ── computer side ────────────────────────────────────────────────────────────
 
 export const host = { state: 'idle' as LinkState, code: '' };
-let hostPeer: Peer | null = null;
-let hostConn: DataConnection | null = null;
+let lastPhone = 0;
+let watch = 0;
+let stopListen: (() => void) | null = null;
+let stopState: (() => void) | null = null;
 let forwarding: (() => void) | null = null;
 const stateFns = new Set<(s: LinkState) => void>();
-const msgFns = new Set<(m: LinkMsg) => void>();
+const actionFns = new Set<(a: PhoneAction) => void>();
 
 function setHostState(s: LinkState) {
+  if (host.state === s) return;
   host.state = s;
   stateFns.forEach((fn) => fn(s));
 }
@@ -51,101 +74,102 @@ export function onHostState(fn: (s: LinkState) => void): () => void {
   return () => stateFns.delete(fn);
 }
 
-export function onHostMessage(fn: (m: LinkMsg) => void): () => void {
-  msgFns.add(fn);
-  return () => msgFns.delete(fn);
+/** What the phone sends (a need, a shake, «بحبك»), once per message. */
+export function onPhoneAction(fn: (a: PhoneAction) => void): () => void {
+  actionFns.add(fn);
+  return () => actionFns.delete(fn);
 }
 
-export function sendToPhone(m: LinkMsg): void {
-  if (hostConn?.open) hostConn.send(m);
+export function sendToPhone(m: ToPhone): void {
+  if (host.code) bus().publish(room(host.code, 'w'), m);
 }
 
-/** Open the room (once); resolves when the code is ready to show. */
-export async function openHost(): Promise<void> {
-  if (hostPeer && host.state !== 'error') return;
-  hostPeer?.destroy();
+/** Open the room (once; again after an error). */
+export function openHost(): void {
+  if (host.code && host.state !== 'error') return;
+  host.code = tabId() + tabId().slice(0, 2);
+  host.state = 'idle';
   setHostState('opening');
-  const { Peer } = await import('peerjs');
-  const code = randomCode();
-  const peer = new Peer(PREFIX + code, { debug: 0 });
-  hostPeer = peer;
-  peer.on('open', () => {
-    host.code = code;
-    setHostState('waiting');
+  const seen = new Set<string>();
+  stopListen?.();
+  stopListen = listen(room(host.code, 'p'), (_t, payload) => {
+    const m = readFromPhone(payload);
+    if (!m) return;
+    lastPhone = performance.now();
+    setHostState('connected');
+    if (m.t === 'hello') sendToPhone({ t: 'here' });
+    else if (m.t === 'ping') sendToPhone({ t: 'pong' });
+    else {
+      sendToPhone({ t: 'got', id: m.id });
+      if (seen.has(m.id)) return;
+      seen.add(m.id);
+      const { id: _id, ...action } = m;
+      actionFns.forEach((fn) => fn(action as PhoneAction));
+    }
   });
-  peer.on('connection', (conn) => {
-    // one phone at a time: a new scan replaces the old one
-    if (hostConn && hostConn !== conn) hostConn.close();
-    hostConn = conn;
-    conn.on('open', () => setHostState('connected'));
-    conn.on('data', (d) => msgFns.forEach((fn) => fn(d as LinkMsg)));
-    conn.on('close', () => {
-      if (hostConn === conn) {
-        hostConn = null;
-        setHostState('waiting');
-      }
-    });
+  const sync = (up: boolean) => {
+    if (!up) setHostState(host.state === 'connected' ? 'waiting' : 'opening');
+    else if (host.state !== 'connected') setHostState('waiting');
+  };
+  stopState?.();
+  stopState = onBusState(sync);
+  sync(bus().connected);
+  // a phone that stops pinging has gone (screen off, closed, out of signal)
+  window.clearInterval(watch);
+  watch = window.setInterval(() => {
+    if (host.state === 'connected' && performance.now() - lastPhone > LOST_MS) setHostState('waiting');
+  }, 2000);
+  // the broker never answered: say so (the panel offers «جرّب تاني»)
+  window.setTimeout(() => host.state === 'opening' && setHostState('error'), 12000);
+  // every signal of the story is felt on the phone too (but not the ones the phone itself sent)
+  forwarding ??= onSignal((e) => {
+    if (!e.local && host.state === 'connected') sendToPhone({ t: 'signal', kind: e.kind });
   });
-  peer.on('disconnected', () => {
-    if (!peer.destroyed) peer.reconnect();
-  });
-  peer.on('error', (e) => {
-    // a phone that went away is not an error for the room itself
-    if (e.type === 'peer-unavailable') return;
-    setHostState('error');
-  });
-  // every signal of the story is felt on the phone too
-  forwarding ??= onSignal((e) => sendToPhone({ t: 'signal', kind: e.kind }));
 }
 
 // ── phone side ───────────────────────────────────────────────────────────────
 
-export type Guest = { send: (m: LinkMsg) => void; close: () => void };
+export type Guest = { send: (a: PhoneAction) => string; close: () => void };
 
-/** Connect to the computer's room; reconnects by itself if the line drops. */
-export async function joinHost(code: string, onMsg: (m: LinkMsg) => void, onState: (s: LinkState) => void): Promise<Guest> {
-  const { Peer } = await import('peerjs');
-  let closed = false;
-  let conn: DataConnection | null = null;
-  let retry = 0;
-  const peer = new Peer({ debug: 0 });
-  onState('opening');
-
-  const dial = () => {
-    if (closed || peer.destroyed) return;
-    const c = peer.connect(PREFIX + code, { reliable: true });
-    conn = c;
-    c.on('open', () => {
-      onState('connected');
-      c.send({ t: 'hello' } satisfies LinkMsg);
-    });
-    c.on('data', (d) => onMsg(d as LinkMsg));
-    c.on('close', () => {
-      if (closed) return;
-      onState('waiting');
-      window.clearTimeout(retry);
-      retry = window.setTimeout(dial, 2000);
-    });
+/**
+ * Join the computer's room. `onMsg` gets the computer's signals and acks; `onState` says
+ * whether the computer is there ('connected') or not ('waiting').
+ */
+export function joinHost(code: string, onMsg: (m: ToPhone) => void, onState: (s: LinkState) => void): Guest {
+  let lastHost = 0;
+  let state: LinkState = 'opening';
+  const set = (s: LinkState) => {
+    if (s === state) return;
+    state = s;
+    onState(s);
   };
-  peer.on('open', dial);
-  peer.on('disconnected', () => {
-    if (!peer.destroyed) peer.reconnect();
+  onState('opening');
+  const stop = listen(room(code, 'w'), (_t, payload) => {
+    const m = readToPhone(payload);
+    if (!m) return;
+    lastHost = performance.now();
+    set('connected');
+    onMsg(m);
   });
-  peer.on('error', (e) => {
-    if (closed) return;
-    onState(e.type === 'peer-unavailable' ? 'waiting' : 'error');
-    window.clearTimeout(retry);
-    retry = window.setTimeout(dial, 3000);
-  });
+  const hello = () => bus().publish(room(code, 'p'), { t: 'hello' });
+  const offState = onBusState((up) => (up ? hello() : set('opening')));
+  if (bus().connected) hello();
+  const timer = window.setInterval(() => {
+    bus().publish(room(code, 'p'), { t: 'ping' });
+    if (state === 'connected' && performance.now() - lastHost > LOST_MS) set('waiting');
+    else if (state === 'opening' && bus().connected) set('waiting');
+  }, PING_MS);
 
   return {
-    send: (m) => {
-      if (conn?.open) conn.send(m);
+    send: (a) => {
+      const id = tabId();
+      bus().publish(room(code, 'p'), { ...a, id });
+      return id;
     },
     close: () => {
-      closed = true;
-      window.clearTimeout(retry);
-      peer.destroy();
+      stop();
+      offState();
+      window.clearInterval(timer);
     },
   };
 }

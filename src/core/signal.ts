@@ -32,6 +32,8 @@ export type SignalEvent = {
   totalMs: number;
   /** Whether a real vibration was triggered (false on iOS / desktop). */
   vibrated: boolean;
+  /** Raised by something the linked phone sent: shown here, not sent back to the phone. */
+  local: boolean;
   at: number;
 };
 
@@ -43,6 +45,8 @@ export type SignalOptions = {
   sound?: AudioCode | null;
   /** Skip the vibration (e.g. when a vibration just fired). Default true. */
   haptic?: boolean;
+  /** Keep it on this screen (it came from the linked phone). */
+  local?: boolean;
 };
 
 export function signal(kind: SignalKind, opts: SignalOptions = {}): SignalEvent {
@@ -55,6 +59,7 @@ export function signal(kind: SignalKind, opts: SignalOptions = {}): SignalEvent 
     beats: patternBeats(kind),
     totalMs: patternLength(kind),
     vibrated,
+    local: opts.local === true,
     at: performance.now(),
   };
   listeners.forEach((fn) => fn(event));

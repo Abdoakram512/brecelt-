@@ -3,7 +3,7 @@ import { AssetStill } from '../components/Placeholder';
 import { Pulse } from '../components/Pulse';
 import { SignatureDots } from '../components/SignatureDots';
 import { T } from '../components/Text';
-import { AUDIO, STILLS, type AudioCode, type StillCode } from '../content/assets';
+import { AUDIO, STILLS, type FileCode, type StillCode } from '../content/assets';
 import { collectPlaceholders } from '../content/placeholders';
 import { site } from '../content/site';
 import { canVibrate, HAPTIC_PATTERNS } from '../core/haptics';
@@ -84,7 +84,7 @@ export default function DevPage() {
           ))}
         </div>
         <div className={styles.row}>
-          {(Object.keys(AUDIO) as AudioCode[]).map((c) => (
+          {(Object.keys(AUDIO) as FileCode[]).map((c) => (
             <button key={c} type="button" className="btn" title={AUDIO[c].note} onClick={() => playSound(c)}>
               ▶ {c}
             </button>

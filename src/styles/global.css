@@ -25,11 +25,12 @@
   --dur-pulse: 600ms;
   --dur-zoom: 1200ms;
 
-  /* Rubik: one family, rounded ends, friendly and easy to read — headlines (700–800) and text (400–600).
+  /* Playpen Sans Arabic (chosen by the owner, 2026-12-12): one hand-drawn family, like a child's own
+     writing — headlines (700–800) and text (400–600).
      Handjet: LED dot-matrix — only for what the bracelet or a phone screen shows. */
-  --font-display: 'Rubik', system-ui, sans-serif;
-  --font-body: 'Rubik', system-ui, sans-serif;
-  --font-led: 'Handjet', 'Rubik', monospace;
+  --font-display: 'Playpen Sans Arabic', system-ui, sans-serif;
+  --font-body: 'Playpen Sans Arabic', system-ui, sans-serif;
+  --font-led: 'Handjet', 'Playpen Sans Arabic', monospace;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   /* type scale (≈1.25 steps). Arabic needs taller lines than Latin: never below 1.3 */

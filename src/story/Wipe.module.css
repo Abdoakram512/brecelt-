@@ -1,0 +1,89 @@
+/* The ripple between worlds: above the words and the world, under the dock and the sound toggle. */
+
+.wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+  /* the hole that opens onto the next world */
+  -webkit-mask-image: radial-gradient(circle at var(--ox) var(--oy), transparent var(--hole, 0px), #000 calc(var(--hole, 0px) + 1px));
+  mask-image: radial-gradient(circle at var(--ox) var(--oy), transparent var(--hole, 0px), #000 calc(var(--hole, 0px) + 1px));
+}
+
+.wipe[data-on='false'] {
+  visibility: hidden;
+}
+
+.ring {
+  position: absolute;
+  left: var(--ox);
+  top: var(--oy);
+  width: calc(var(--far) * 2);
+  height: calc(var(--far) * 2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  will-change: transform;
+}
+
+.ring[data-tone='sun'] {
+  background: var(--sun);
+}
+
+.ring[data-tone='mint'] {
+  background: var(--mint);
+}
+
+.ring[data-tone='ink'] {
+  background: var(--ink);
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  color: var(--paper);
+  text-align: center;
+  opacity: 0;
+}
+
+.line {
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.4rem, 6.4vw, 5.2rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* six worlds, in order: the ones already visited are lit */
+.dots {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dots li {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--paper);
+}
+
+.dots li[data-on='true'] {
+  background: var(--sun);
+  border-color: var(--sun);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    transition: none;
+  }
+}

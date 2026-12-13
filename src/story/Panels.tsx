@@ -1,12 +1,11 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../components/Icon';
 import { site } from '../content/site';
 import type { SignalKind } from '../core/haptics';
-import { host, onHostMessage, onHostState, openHost, wristUrl, type LinkState } from '../core/link';
+import { host, onHostState, onPhoneAction, openHost, wristUrl, type LinkState, type PhoneAction } from '../core/link';
 import { setScrollLocked } from '../core/scroll';
 import { signal } from '../core/signal';
-import { playSound } from '../core/sound';
 import { fill } from './fill';
 import styles from './Panels.module.css';
 
@@ -86,8 +85,18 @@ function QrCode({ url }: { url: string }) {
 function LinkPanel({ onClose }: { onClose: () => void }) {
   const state = useHostState();
   useEffect(() => {
-    void openHost();
+    openHost();
   }, []);
+  // the phone just joined: show it for a moment, then get out of the way of the story
+  const was = useRef(state);
+  useEffect(() => {
+    if (was.current !== 'connected' && state === 'connected') {
+      const t = window.setTimeout(onClose, 2600);
+      was.current = state;
+      return () => window.clearTimeout(t);
+    }
+    was.current = state;
+  }, [state, onClose]);
   const status =
     state === 'connected'
       ? fill(site.story.link.connected, '')
@@ -114,7 +123,7 @@ function LinkPanel({ onClose }: { onClose: () => void }) {
             {status}
           </p>
           {state === 'error' && (
-            <button type="button" className={styles.ghost} onClick={() => void openHost()}>
+            <button type="button" className={styles.ghost} onClick={() => openHost()}>
               {site.story.link.retry.text}
             </button>
           )}
@@ -138,34 +147,53 @@ function LinkPanel({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Corner button (computers only) + the panel + the notice when the phone sends a message. */
+type Arrival = { key: number; action: PhoneAction };
+
+/** What the phone sent, as a big card over the story (and a light, a sound, a shake on this screen). */
+function ArrivalCard({ a }: { a: Arrival }) {
+  const { action } = a;
+  const need = action.t === 'need' ? site.journey.needs[action.i] : undefined;
+  const tone = action.t === 'need' ? (action.i === 0 ? 'var(--mint)' : 'var(--sun)') : action.t === 'love' ? '#FF9E95' : 'var(--coral)';
+  return (
+    <div key={a.key} className={styles.arrival} style={{ '--tone': tone } as CSSProperties} role="status" aria-live="polite">
+      <span className={styles.arrivalFrom}>
+        <Icon name="phone" size={18} strokeWidth={2.4} />
+        {fill(site.story.link.got, '')}
+      </span>
+      <span className={styles.arrivalBody}>
+        {need ? <Icon name={need.icon} size={44} strokeWidth={2.4} /> : <span className={styles.arrivalEmoji}>{action.t === 'love' ? '🤟' : '📳'}</span>}
+        <strong>{need ? need.label.text : action.t === 'love' ? site.story.link.love.text : fill(site.story.link.buzz, '')}</strong>
+      </span>
+    </div>
+  );
+}
+
+/** Corner button (computers only) + the panel + what the phone sends, shown big. */
 export function PhoneLink() {
   const open = useSyncExternalStore(subscribeLink, () => linkOpen);
   const state = useHostState();
-  const [toast, setToast] = useState<string | null>(null);
+  const [arrival, setArrival] = useState<Arrival | null>(null);
   useEffect(() => {
     let timer = 0;
-    return onHostMessage((m) => {
-      if (m.t !== 'need') return;
-      const need = site.journey.needs[m.i];
-      if (!need) return;
-      playSound('A2');
-      setToast(`${fill(site.story.link.got, '')} ${need.label.text}`);
+    let n = 0;
+    return onPhoneAction((action) => {
+      // felt here as a signal: light, sound, the world shakes — but not sent back to the phone
+      if (action.t === 'buzz') signal('urgent', { local: true, haptic: false });
+      else signal('parent', { local: true, haptic: false, sound: 'A4' });
+      setArrival({ key: ++n, action });
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setToast(null), 4500);
+      timer = window.setTimeout(() => setArrival(null), 4200);
     });
   }, []);
   return (
     <>
       <button type="button" className={styles.linkButton} data-state={state} onClick={() => openLinkPanel(true)}>
         <Icon name="phone" size={20} strokeWidth={2.2} />
-        <span>{site.story.link.open.text}</span>
+        <span>{state === 'connected' ? site.story.link.linked.text : site.story.link.open.text}</span>
         {state === 'connected' && <span className={styles.live} aria-hidden="true" />}
       </button>
       {open && <LinkPanel onClose={() => openLinkPanel(false)} />}
-      <div className={styles.toast} data-on={toast ? 'true' : 'false'} role="status" aria-live="polite">
-        {toast}
-      </div>
+      {arrival && <ArrivalCard a={arrival} />}
     </>
   );
 }

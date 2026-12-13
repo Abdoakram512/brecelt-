@@ -395,6 +395,13 @@
   }
 }
 
+/* a line that only fits beside the world, not under it */
+@media (max-width: 760px) {
+  .wideOnly {
+    display: none;
+  }
+}
+
 /* ── the visitor's card ── */
 .card {
   display: flex;
@@ -585,6 +592,24 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
+}
+
+.leaders {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.leaders line {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.leaders circle {
+  fill: var(--sun);
+  stroke: var(--ink);
+  stroke-width: 2.5;
 }
 
 .partLabel {

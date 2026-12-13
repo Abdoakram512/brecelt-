@@ -39,19 +39,15 @@ const snd = (code: string, note: string, seconds: number, loop = false, placehol
   loop,
 });
 
+/**
+ * Sound files. The bracelet's own sounds (A1–A9, A11: wake, taps, the three vibration patterns,
+ * the signature…) are not files: they are played live in one key by core/synth.ts.
+ */
 export const AUDIO = {
-  A1: snd('A1', 'Bracelet wake-up', 1, false, false),
-  A2: snd('A2', 'Tile tap', 0.2, false, false),
-  A3: snd('A3', 'Message sent (journey start)', 0.6, false, false),
-  A4: snd('A4', 'Notification arrives (mother’s phone)', 0.8, false, false),
-  A5: snd('A5', 'Vibration pattern 1 — message from the parents', 0.4, false, false),
-  A6: snd('A6', 'Vibration pattern 2 — school alert', 1, false, false),
-  A7: snd('A7', 'Vibration pattern 3 — important reminder', 1.1, false, false),
-  A8: snd('A8', 'Zoom movement', 2, false, false),
-  A9: snd('A9', 'Bracelet coming apart (Inside)', 1, false, false),
-  A10: snd('A10', 'Mother’s call «يا آدم!… يا آدم، تعالى… الأكل جاهز» — muffled live by the call chapter, clear in light', 5.36, false, false),
-  A11: snd('A11', 'Signature — three dots', 0.6, false, false),
-  A12: snd('A12', 'Background music loop', 60, true, false),
+  A10: snd('A10', 'Mother’s call «آدم!… يا آدم! تعالى، الأكل جاهز» (voice: Seham) — muffled live by the call chapter, clear in light', 3.84, false, false),
+  A12: snd('A12', 'Music loop: kalimba, nylon guitar, frame drum, a touch of oud', 60, true, false),
+  A13: snd('A13', 'Kitchen room tone loop: a pot simmering, a spoon, the street through the window', 12, true, false),
+  A14: snd('A14', 'Schoolyard loop: children far away, birds, the city', 12, true, false),
 } as const;
 
 export const STILLS = {
@@ -59,7 +55,8 @@ export const STILLS = {
   POSTER: { kind: 'still', code: 'POSTER', note: 'Still of the model shown until Three.js loads (<100KB)', placeholder: false, src: '/media/poster.webp', width: 1200, height: 1200 },
 } as const satisfies Record<string, StillAsset>;
 
-export type AudioCode = keyof typeof AUDIO;
+export type FileCode = keyof typeof AUDIO;
+export type AudioCode = FileCode | import('../core/synth').SynthCode;
 export type StillCode = keyof typeof STILLS;
 
 export const ALL_ASSETS: readonly Asset[] = [

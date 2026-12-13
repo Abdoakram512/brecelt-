@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { site } from '../content/site';
 import { team } from '../content/team';
 import { local, range, smooth, story } from '../story/chapters';
-import { partLabels, setStory, useStory } from '../story/state';
+import { partDots, partLabels, partLines, setStory, useStory } from '../story/state';
 import { BraceletModel, partAnchor } from '../three/BraceletModel';
 import { DEFAULT_DIMS } from '../three/dims';
 import { useScreenTexture } from '../three/ScreenTexture';
@@ -13,15 +13,65 @@ import { HERO, HERO_SCALE } from './layout';
 
 const d = DEFAULT_DIMS;
 const PARTS = site.inside.parts.map((p) => p.mesh);
-/** Nudge each label off its part so it doesn't cover it (model units). */
-const LABEL_OFFSET: Record<string, [number, number, number]> = {
-  screen: [0, d.screenH / 2 + 0.5, 0],
-  led_ring: [0, 0.55, 0],
-  motor: [0, 0.7, 0],
-  battery: [0, -0.7, 0],
-  chip: [0, 0.6, 0],
-  strap: [0, -0.6, 0],
-};
+
+type Callout = { i: number; ax: number; ay: number; w: number; h: number; x: number; y: number };
+const GAP = 12; // between two labels
+const REACH = 46; // from the farthest part to its row of labels
+const EDGE = 14; // from the screen edge
+
+/** Lays labels side by side along one axis, as close to their parts as they can be without touching. */
+function pack(list: Callout[], axis: 'x' | 'y', lo: number, hi: number): void {
+  const pos = (c: Callout) => (axis === 'x' ? c.ax : c.ay);
+  const size = (c: Callout) => (axis === 'x' ? c.w : c.h);
+  list.sort((a, b) => pos(a) - pos(b));
+  let edge = lo;
+  for (const c of list) {
+    const want = Math.max(pos(c), edge + size(c) / 2);
+    c[axis] = want;
+    edge = want + size(c) / 2 + GAP;
+  }
+  edge = hi;
+  for (let k = list.length - 1; k >= 0; k--) {
+    const c = list[k]!;
+    c[axis] = Math.min(c[axis], edge - size(c) / 2);
+    edge = c[axis] - size(c) / 2 - GAP;
+  }
+}
+
+/**
+ * Callouts for the parts: labels in a row above and a row below the bracelet (or a column each
+ * side, when the parts spread up and down), never on top of each other, each joined to its part
+ * by a thin line ending in a dot.
+ */
+function layoutCallouts(items: Callout[], W: number, H: number): void {
+  if (!items.length) return;
+  const xs = items.map((c) => c.ax);
+  const ys = items.map((c) => c.ay);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  // keep clear of the words on wide screens (they take the right side) and of the dock and toggles
+  const right = W >= H ? W * 0.6 : W - EDGE;
+  const top = 72;
+  const bottom = H - 112;
+  const half = Math.floor(items.length / 2);
+  if (x1 - x0 >= (y1 - y0) * 0.8) {
+    const byY = [...items].sort((a, b) => a.ay - b.ay);
+    const hTop = Math.max(...items.map((c) => c.h));
+    const yTop = Math.max(top + hTop / 2, y0 - REACH - hTop / 2);
+    const yBot = Math.min(bottom - hTop / 2, y1 + REACH + hTop / 2);
+    byY.slice(0, half).forEach((c) => (c.y = yTop));
+    byY.slice(half).forEach((c) => (c.y = yBot));
+    pack(byY.slice(0, half), 'x', EDGE, right);
+    pack(byY.slice(half), 'x', EDGE, right);
+  } else {
+    const byX = [...items].sort((a, b) => a.ax - b.ax);
+    const wL = Math.max(...byX.slice(0, half).map((c) => c.w));
+    const wR = Math.max(...byX.slice(half).map((c) => c.w));
+    byX.slice(0, half).forEach((c) => (c.x = Math.max(EDGE + wL / 2, x0 - REACH - wL / 2)));
+    byX.slice(half).forEach((c) => (c.x = Math.min(right - wR / 2, x1 + REACH + wR / 2)));
+    pack(byX.slice(0, half), 'y', top, bottom);
+    pack(byX.slice(half), 'y', top, bottom);
+  }
+}
 
 /**
  * The bracelet on its own floating stage. Scroll assembles it (build), wakes it (light),
@@ -42,7 +92,6 @@ export function Hero() {
   const stage = useRef<THREE.Mesh>(null);
   const { camera, size } = useThree();
   const v = useMemo(() => new THREE.Vector3(), []);
-  const off = useMemo(() => new THREE.Vector3(), []);
 
   useFrame(({ clock }) => {
     const p = story.smooth;
@@ -75,25 +124,56 @@ export function Hero() {
     if (lay.current) lay.current.rotation.z = (Math.PI / 2) * smooth(wTeam);
     if (stage.current) stage.current.rotation.y = t * 0.1;
 
-    // inside: pin each DOM label on its part
+    // inside: callouts for the parts
     const show = wInside > 0.6 && ex > 0.35;
+    const alpha = String(range(ex, 0.35, 0.6));
+    const items: Callout[] = [];
     PARTS.forEach((part, i) => {
       const el = partLabels[i];
+      const line = partLines[i];
+      const dot = partDots[i];
       if (!el) return;
       if (!show || !lay.current) {
         el.style.opacity = '0';
+        line?.setAttribute('opacity', '0');
+        dot?.setAttribute('opacity', '0');
         return;
       }
       const a = partAnchor(part, d, ex);
-      const o = LABEL_OFFSET[part] ?? [0, 0, 0];
-      v.set(a[0], a[1], a[2]).add(off.set(o[0], o[1] * ex, o[2]));
+      v.set(a[0], a[1], a[2]);
       lay.current.localToWorld(v);
       v.project(camera);
-      const x = (v.x * 0.5 + 0.5) * size.width;
-      const y = (-v.y * 0.5 + 0.5) * size.height;
-      el.style.opacity = String(range(ex, 0.35, 0.6));
-      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+      // label sizes don't change: measure once
+      if (!el.dataset.w || el.dataset.w === '0') {
+        el.dataset.w = String(el.offsetWidth);
+        el.dataset.h = String(el.offsetHeight);
+      }
+      items.push({ i, ax: (v.x * 0.5 + 0.5) * size.width, ay: (-v.y * 0.5 + 0.5) * size.height, w: Number(el.dataset.w), h: Number(el.dataset.h), x: 0, y: 0 });
     });
+    layoutCallouts(items, size.width, size.height);
+    for (const c of items) {
+      const el = partLabels[c.i]!;
+      el.style.opacity = alpha;
+      el.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) translate(-50%, -50%)`;
+      // the line leaves the label from its nearest edge
+      const vertical = Math.abs(c.y - c.ay) > Math.abs(c.x - c.ax) * 0.6;
+      const ex2 = vertical ? c.x : c.x + Math.sign(c.ax - c.x) * (c.w / 2);
+      const ey2 = vertical ? c.y + Math.sign(c.ay - c.y) * (c.h / 2) : c.y;
+      const line = partLines[c.i];
+      const dot = partDots[c.i];
+      if (line) {
+        line.setAttribute('x1', c.ax.toFixed(1));
+        line.setAttribute('y1', c.ay.toFixed(1));
+        line.setAttribute('x2', ex2.toFixed(1));
+        line.setAttribute('y2', ey2.toFixed(1));
+        line.setAttribute('opacity', alpha);
+      }
+      if (dot) {
+        dot.setAttribute('cx', c.ax.toFixed(1));
+        dot.setAttribute('cy', c.ay.toFixed(1));
+        dot.setAttribute('opacity', alpha);
+      }
+    }
   });
 
   return (

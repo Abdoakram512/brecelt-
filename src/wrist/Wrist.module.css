@@ -54,8 +54,8 @@
 /* worn: the bracelet's body */
 .body {
   align-self: center;
-  width: min(22rem, 86vw);
-  aspect-ratio: 0.9;
+  width: min(19rem, 72vw);
+  aspect-ratio: 0.92;
   padding: 14px;
   border: 4px solid var(--ink);
   border-radius: 3.4rem;
@@ -178,8 +178,9 @@
   display: grid;
   justify-items: center;
   gap: var(--space-2);
-  min-height: 7rem;
-  padding: var(--space-3);
+  align-content: center;
+  min-height: 6.2rem;
+  padding: var(--space-3) var(--space-2);
   border: 3px solid var(--ink);
   border-radius: 24px;
   color: var(--ink);
@@ -194,6 +195,37 @@
 .tile:active {
   translate: 0 4px;
   box-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+}
+
+.tile small {
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.tile[data-state='arrived'] {
+  background: var(--paper) !important;
+}
+
+.emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+/* shaken: the bracelet jolts too */
+.page[data-shook='true'] .body {
+  animation: jolt 0.4s ease-in-out 2;
+}
+
+@keyframes jolt {
+  25% {
+    translate: -8px 0;
+    rotate: -2deg;
+  }
+  75% {
+    translate: 8px 0;
+    rotate: 2deg;
+  }
 }
 
 .tile:disabled {
