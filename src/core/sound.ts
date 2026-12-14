@@ -12,7 +12,7 @@ const STORAGE_KEY = 'smart-bracelet:sound';
 const MUSIC: FileCode = 'A12';
 const AMBIENCE: FileCode[] = ['A13', 'A14'];
 const AMBIENCE_VOLUME = 0.55;
-const MUSIC_VOLUME = 0.18;
+const MUSIC_VOLUME = 0.26;
 const UI_VOLUME = 0.7;
 
 function readStored(): boolean {

@@ -4,7 +4,7 @@ import { T } from '../components/Text';
 import { site } from '../content/site';
 import { scrollToChapter } from '../core/scroll';
 import { BOARD, type SectionId } from '../sections/boardLayout';
-import { CHAPTERS, story, type ChapterId } from './chapters';
+import { CHAPTERS, CHAPTER_VH, story, type ChapterId } from './chapters';
 import { useStory } from './state';
 import styles from './MiniBoard.module.css';
 
@@ -35,22 +35,51 @@ const OWNER: Partial<Record<ChapterId, SectionId>> = {
  */
 export function MiniBoard() {
   const chapter = useStory((s) => s.chapter);
-  const bar = useRef<HTMLDivElement>(null);
+  const fills = useRef<Array<HTMLSpanElement | null>>([]);
   useEffect(() => {
     let raf = 0;
     const tick = () => {
-      if (bar.current) bar.current.style.transform = `scaleX(${(story.p / CHAPTERS.length).toFixed(4)})`;
+      fills.current.forEach((el, i) => {
+        if (el) el.style.transform = `scaleX(${Math.min(1, Math.max(0, story.p - i)).toFixed(4)})`;
+      });
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);
+  const index = CHAPTERS.indexOf(chapter);
+  const ar = (n: number) => n.toLocaleString('ar-EG');
   const active = OWNER[chapter];
   return (
     <>
-      <div className={styles.progress} aria-hidden="true">
-        <div ref={bar} className={styles.fill} />
-      </div>
+      {/* the chapters as a rail: each one its own segment (as long as it scrolls), click to go there */}
+      <nav className={styles.rail} aria-label={site.story.nav.text} data-hidden={chapter === 'silence'}>
+        <div className={styles.segments}>
+          {CHAPTERS.map((id, i) => (
+            <button
+              key={id}
+              type="button"
+              className={styles.segment}
+              style={{ flexGrow: CHAPTER_VH[id] }}
+              aria-label={site.story.rail[id].text}
+              aria-current={id === chapter ? 'step' : undefined}
+              onClick={() => scrollToChapter(id)}
+            >
+              <span
+                ref={(el) => {
+                  fills.current[i] = el;
+                }}
+              />
+            </button>
+          ))}
+        </div>
+        <p className={styles.now} aria-live="polite">
+          <span className={styles.count}>
+            {ar(index + 1)} / {ar(CHAPTERS.length)}
+          </span>
+          {site.story.rail[chapter].text}
+        </p>
+      </nav>
       <nav className={styles.dock} aria-label={site.story.nav.text} data-hidden={chapter === 'silence'}>
         {BOARD.map((b) => (
           <button

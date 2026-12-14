@@ -26,9 +26,9 @@ export function colourAt(p: number): number {
  * peeks in under another. The switch happens while a cut's ripple covers the screen.
  */
 const SHOWN = {
-  kitchen: (p: number) => p < 2.0 || (p > 4.28 && p < 5.0),
-  crowd: (p: number) => (p > 1.96 && p < 3.0) || p > 8.95,
-  town: (p: number) => p > 5.9 && p < 7.0,
+  kitchen: (p: number) => p < 2.0 || (p > 4.3 && p < 5.0),
+  crowd: (p: number) => (p > 2.0 && p < 3.0) || p > 9.0,
+  town: (p: number) => p > 6.0 && p < 7.0,
 };
 
 function Shown({ when, children }: { when: (p: number) => boolean; children: React.ReactNode }) {
@@ -50,7 +50,7 @@ function Rig({ fx }: { fx: React.RefObject<HueSaturationEffect | null> }) {
 
   useFrame((state, dt) => {
     // ease the scroll position so the camera glides, never jumps
-    story.smooth = THREE.MathUtils.damp(story.smooth, story.p, 5, Math.min(dt, 0.05));
+    story.smooth = THREE.MathUtils.damp(story.smooth, story.p, 6.5, Math.min(dt, 0.05));
     if (Math.abs(story.smooth - story.p) < 1e-4) story.smooth = story.p;
     const p = story.smooth;
     cameraAt(p, pos, look);
@@ -95,7 +95,7 @@ function Rig({ fx }: { fx: React.RefObject<HueSaturationEffect | null> }) {
       intensity={2.1}
       color="#fff4e0"
       castShadow
-      shadow-mapSize={[2048, 2048]}
+      shadow-mapSize={[1024, 1024]}
       shadow-camera-left={-7}
       shadow-camera-right={7}
       shadow-camera-top={7}
@@ -117,7 +117,7 @@ export default function World({ onReady }: { onReady?: () => void }) {
   return (
     <Canvas
       shadows
-      dpr={[1, 1.75]}
+      dpr={[1, 1.5]}
       camera={{ fov: 34, near: 0.1, far: 120, position: [5, 4.5, 6] }}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
       onCreated={({ gl, scene }) => {
@@ -147,7 +147,7 @@ export default function World({ onReady }: { onReady?: () => void }) {
           <Town />
         </Shown>
       </Suspense>
-      <EffectComposer multisampling={4}>
+      <EffectComposer multisampling={2}>
         <HueSaturation ref={fx} saturation={-1} />
         <Bloom mipmapBlur intensity={0.9} luminanceThreshold={1} luminanceSmoothing={0.2} />
         <Vignette offset={0.35} darkness={0.35} />
