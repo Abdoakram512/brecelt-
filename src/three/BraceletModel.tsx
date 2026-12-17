@@ -249,9 +249,25 @@ export function BraceletModel({
     }
   };
 
+  const setCursor = (pointer: boolean) => {
+    document.body.style.cursor = pointer ? 'pointer' : '';
+  };
+
   return (
     <group name="bracelet">
-      <mesh ref={refs.strap} name="strap" geometry={geo.strap} material={mats.strap} castShadow onClick={strapClick} />
+      <mesh
+        ref={refs.strap}
+        name="strap"
+        geometry={geo.strap}
+        material={mats.strap}
+        castShadow
+        onClick={strapClick}
+        onPointerMove={(ev) => {
+          if (!onNameClick || !ev.uv || !names?.length) return;
+          setCursor(hitName(ev.uv, engraved.boxes) >= 0);
+        }}
+        onPointerOut={() => setCursor(false)}
+      />
       <mesh ref={refs.accent} name="accent" geometry={geo.accent} material={mats.accent} />
       <mesh ref={refs.body} name="body" geometry={geo.body} material={mats.body} castShadow>
         {/* side button, and the charging pins + heart-rate window on the back */}
@@ -288,6 +304,8 @@ export function BraceletModel({
           ev.stopPropagation();
           onClaspClick();
         }}
+        onPointerOver={() => onClaspClick && setCursor(true)}
+        onPointerOut={() => setCursor(false)}
       >
         <mesh geometry={geo.buckle} material={mats.buckle} position={[0, 0, -0.02]} />
       </mesh>

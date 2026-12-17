@@ -269,7 +269,13 @@ export function onSoundChange(fn: (on: boolean) => void): () => void {
  * resumed on the visitor's first tap rather than on page load.
  */
 export function resumeSoundOnFirstGesture(): void {
-  if (!enabled || typeof window === 'undefined') return;
+  if (typeof window === 'undefined') return;
+  // Pause cleanly when the visitor switches tabs or locks their phone, resume on return
+  document.addEventListener('visibilitychange', () => {
+    if (!enabled) return;
+    Howler.mute(document.hidden);
+  });
+  if (!enabled) return;
   Howler.mute(true);
   const resume = () => {
     window.removeEventListener('pointerdown', resume);

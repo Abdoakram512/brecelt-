@@ -85,3 +85,12 @@ export const HASH_TO_CHAPTER: Record<string, ChapterId> = {
 /** Camera keys for a cut: hold the old view until the screen is covered, arrive before it opens. */
 export const holdBefore = (at: number) => at - 0.25 * cutHalf(at).before;
 export const arriveAfter = (at: number) => at + 0.15 * cutHalf(at).after;
+
+/** One-by-one spotlight range inside the `team` chapter (students 0..N-1, supervisor = N). */
+export const TEAM_SPOT_START = 0.06;
+export const TEAM_SPOT_END = 0.9;
+
+export function teamSlotAt(slot: number, total: number): number {
+  const clamped = Math.max(0, Math.min(total - 1, slot));
+  return TEAM_SPOT_START + ((clamped + 0.5) / total) * (TEAM_SPOT_END - TEAM_SPOT_START);
+}

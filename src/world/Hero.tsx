@@ -3,7 +3,9 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { site } from '../content/site';
 import { team } from '../content/team';
-import { local, range, smooth, story } from '../story/chapters';
+import { scrollToChapter } from '../core/scroll';
+import { playSound } from '../core/sound';
+import { local, range, smooth, story, teamSlotAt } from '../story/chapters';
 import { partDots, partLabels, partLines, setStory, useStory } from '../story/state';
 import { BraceletModel, partAnchor } from '../three/BraceletModel';
 import { DEFAULT_DIMS } from '../three/dims';
@@ -204,8 +206,16 @@ export function Hero() {
             ownerName={strap === 'owner' ? CHILD : null}
             supervisor={team.supervisor.name.text}
             highlightName={highlight < names.length ? highlight : -1}
-            onNameClick={(i) => setStory({ name: i })}
-            onClaspClick={() => setStory({ name: names.length })}
+            onNameClick={(i) => {
+              playSound('A2');
+              setStory({ name: i });
+              scrollToChapter('team', teamSlotAt(i, names.length + 1));
+            }}
+            onClaspClick={() => {
+              playSound('A2');
+              setStory({ name: names.length });
+              scrollToChapter('team', teamSlotAt(names.length, names.length + 1));
+            }}
           />
         </group>
       </group>

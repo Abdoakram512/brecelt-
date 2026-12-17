@@ -131,6 +131,11 @@ function LinkPanel({ onClose }: { onClose: () => void }) {
         </div>
         <div className={styles.linkText}>
           <p className={styles.lead}>{link.scan.text}</p>
+          <ol className={styles.steps}>
+            {link.steps.map((step, i) => (
+              <li key={i}>{step.text}</li>
+            ))}
+          </ol>
           <p className={styles.status} data-state={guests.length ? 'connected' : state} aria-live="polite">
             <span className={styles.dot} />
             {status}
@@ -273,11 +278,25 @@ export function PhoneLink() {
   const roomOpen = !!host.code && state !== 'error' && state !== 'idle';
   return (
     <>
-      <button type="button" className={styles.linkButton} data-state={state} onClick={() => openLinkPanel(true)}>
-        <Icon name="phone" size={20} strokeWidth={2.2} />
-        <span>{guests.length ? link.guests.text.replace('{n}', ar(guests.length)) : link.open.text}</span>
-        {guests.length > 0 && <span className={styles.live} aria-hidden="true" />}
-      </button>
+      <div className={styles.linkWrap}>
+        <button
+          type="button"
+          className={styles.linkButton}
+          data-state={state}
+          title={link.hint.text}
+          aria-describedby="link-hint-tip"
+          onClick={() => openLinkPanel(true)}
+        >
+          <Icon name="phone" size={20} strokeWidth={2.2} />
+          <span>{guests.length ? link.guests.text.replace('{n}', ar(guests.length)) : link.open.text}</span>
+          {guests.length > 0 && <span className={styles.live} aria-hidden="true" />}
+        </button>
+        {!open && guests.length === 0 && (
+          <span id="link-hint-tip" className={styles.linkTip}>
+            {link.hint.text}
+          </span>
+        )}
+      </div>
       {roomOpen && !open && (
         <button type="button" className={styles.corner} onClick={() => openLinkPanel(true)} aria-label={link.corner.text}>
           <QrCode url={wristUrl(host.code)} size={96} />

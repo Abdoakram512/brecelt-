@@ -213,6 +213,7 @@ export const site = {
       line: final('الإسورة حوّلت النداء لنور واهتزاز على إيده'),
       /** On the drawn bracelet's screen, over the caller's name. */
       from: final('نداء من'),
+      about: final('كارت تذكاري باسمك محفور على إسورة {child} — احفظه أو شاركه مع صحابك'),
       share: final('شارك كارت إسورتك'),
       save: final('نزّل كارت إسورتك'),
       saved: final('الكارت نزل على جهازك'),
@@ -221,8 +222,14 @@ export const site = {
     /** The phone becomes the bracelet (QR link from the computer). */
     link: {
       open: final('موبايلك إسورة'),
+      hint: final('اربط موبايلك بـ QR عشان يهتز وينوّر مع الحكاية'),
       title: final('خلّي موبايلك إسورة'),
-      scan: final('كل اللي هنا يقدروا يمسحوا الكود، يكتبوا أساميهم، ويلبسوا الإسورة'),
+      scan: final('اربط موبايلك بالكمبيوتر عشان تعيش التجربة بإيدك: موبايلك هيتحوّل لإسورة آدم، يهتز وينوّر مع كل نداء في الحكاية وتقدر تبعت منه رسائل للشاشة دي.'),
+      steps: [
+        final('امسح كود الـ QR بكاميرا موبايلك'),
+        final('اكتب اسمك ودوس «البس الإسورة»'),
+        final('موبايلك هيهتز مع كل نداء وتقدر تبعت منه رسائل هنا'),
+      ] as const,
       /** The small QR left in the corner once the room is open. */
       corner: final('امسح وادخل باسمك'),
       guests: final('{n} لابسين الإسورة'),
@@ -293,6 +300,7 @@ export const site = {
     /** The last lesson: a sign, checked by the camera on the device. Easiest first. */
     sign: {
       open: final('اتعلم إشارة بإيدك'),
+      about: final('افتح الكاميرا وجرّب تتعلّم ٣ إشارات بسيطة بإيدك (أهلاً، تمام، بحبك) عشان تسلّم على طفل أصم — على جهازك بس من غير تسجيل'),
       title: final('اتعلم إشارة'),
       signs: {
         hello: { name: final('أهلاً'), emoji: '👋', how: final('افرد صوابعك كلها وسلّم بإيدك قدام الكاميرا'), level: final('سهلة') },

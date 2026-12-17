@@ -18,10 +18,12 @@
 .chapters {
   position: relative;
   z-index: 1;
+  pointer-events: none;
 }
 
 .chapter {
   position: relative;
+  pointer-events: none;
 }
 
 /* until the visitor has started, the story's words stay hidden under the opening screen */
@@ -841,6 +843,13 @@
   background: var(--ink);
 }
 
+.spotHint {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
 .spotAllBtn {
   justify-self: start;
   min-height: 38px;
@@ -915,21 +924,23 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: max(4.2rem, env(safe-area-inset-top)) var(--space-4) calc(5.8rem + env(safe-area-inset-bottom));
+  padding: max(3.6rem, calc(env(safe-area-inset-top) + 2.6rem)) var(--space-4) calc(6rem + env(safe-area-inset-bottom));
 }
 
 .developers {
   display: grid;
   justify-items: center;
-  gap: 1.35rem;
+  align-content: center;
+  gap: clamp(0.7rem, 1.8svh, 1.25rem);
   width: min(46rem, 100%);
-  padding: 1.8rem 2rem 1.7rem;
+  max-height: 100%;
+  padding: clamp(1rem, 2.2svh, 1.5rem) clamp(1rem, 2.5vw, 1.8rem);
   border: 4px solid var(--ink);
-  border-radius: 34px;
-  background: rgb(255 255 255 / 0.95);
+  border-radius: 32px;
+  background: rgb(255 255 255 / 0.96);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 10px 0 var(--ink);
+  box-shadow: 0 9px 0 var(--ink);
   text-align: center;
 }
 
@@ -937,10 +948,16 @@
   margin: 0;
 }
 
+.devBanner .sticker {
+  font-size: clamp(1.5rem, 3.2vw, 2.45rem);
+  padding: 0.3em 0.85em 0.38em;
+  margin-block-end: 0;
+}
+
 .devList {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
+  gap: clamp(0.75rem, 2vw, 1.4rem);
   width: 100%;
   margin: 0;
   padding: 0;
@@ -950,38 +967,39 @@
 .devCard {
   display: grid;
   justify-items: center;
-  gap: 0.8rem;
-  padding: 1rem 1rem 0.9rem;
-  border: 3.5px solid var(--ink);
-  border-radius: 26px;
+  gap: clamp(0.35rem, 1svh, 0.7rem);
+  padding: clamp(0.55rem, 1.3svh, 0.9rem) clamp(0.55rem, 1.3vw, 0.9rem);
+  border: 3px solid var(--ink);
+  border-radius: 24px;
   background: color-mix(in srgb, var(--wash) 55%, var(--paper));
-  box-shadow: 0 6px 0 var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
   transition: translate var(--dur-press), box-shadow var(--dur-press), rotate var(--dur-press);
 }
 
 .devCard:first-child {
-  rotate: -1.4deg;
+  rotate: -1.2deg;
 }
 
 .devCard:last-child {
-  rotate: 1.4deg;
+  rotate: 1.2deg;
 }
 
 @media (hover: hover) {
   .devCard:hover {
     rotate: 0deg;
     translate: 0 -4px;
-    box-shadow: 0 9px 0 var(--ink);
+    box-shadow: 0 8px 0 var(--ink);
   }
 }
 
 .devAvatarWrap {
   display: block;
-  width: min(220px, 28svh, 100%);
+  height: clamp(135px, 27svh, 235px);
   aspect-ratio: 3 / 4;
+  max-width: 100%;
   overflow: hidden;
   border: 3px solid var(--ink);
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--paper);
 }
 
@@ -996,8 +1014,8 @@
 .devName {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
-  line-height: 1.25;
+  font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+  line-height: 1.2;
   color: var(--ink);
 }
 
@@ -1006,23 +1024,23 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  min-height: 64px;
-  padding: 0.65rem 1.9rem;
+  gap: 0.7rem;
+  min-height: 58px;
+  padding: 0.5rem 1.75rem;
   border-radius: var(--radius-pill);
   background: var(--sun);
   border: 3.5px solid var(--ink);
   color: var(--ink);
   text-decoration: none;
-  box-shadow: 0 6px 0 var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
   transition: background-color var(--dur-press), color var(--dur-press), translate var(--dur-press), box-shadow var(--dur-press);
 }
 
 .devPhoneIcon {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: var(--ink);
   color: var(--sun);
@@ -1032,12 +1050,12 @@
 .devPhoneLabel {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
 }
 
 .devPhoneNum {
   font-family: var(--font-mono);
-  font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
   font-weight: 800;
   letter-spacing: 0.04em;
 }
@@ -1047,7 +1065,7 @@
     background: var(--ink);
     color: var(--paper);
     translate: 0 -2px;
-    box-shadow: 0 8px 0 color-mix(in srgb, var(--ink) 65%, black);
+    box-shadow: 0 7px 0 color-mix(in srgb, var(--ink) 65%, black);
   }
 
   .devPhone:hover .devPhoneIcon {
@@ -1057,8 +1075,28 @@
 }
 
 .devPhone:active {
-  translate: 0 4px;
+  translate: 0 3px;
   box-shadow: 0 2px 0 var(--ink);
+}
+
+/* clear feature explanations in Closing (ShareCard + SignLesson) */
+.featureHint {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.signBox {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  padding: 0.65rem 0.9rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.84);
 }
 
 .closing {
@@ -1265,57 +1303,67 @@
     font-size: 0.84rem;
   }
 
-  /* big standalone developers section on phones */
+  /* big standalone developers section on phones — always fits cleanly above bottom dock */
   .devStage {
-    padding: max(3.6rem, env(safe-area-inset-top)) var(--space-3) calc(5.2rem + env(safe-area-inset-bottom));
+    padding: max(3.6rem, calc(env(safe-area-inset-top) + 2.4rem)) var(--space-3) calc(5.4rem + env(safe-area-inset-bottom));
   }
 
   .developers {
-    padding: 1.15rem 1rem 1.1rem;
-    gap: 0.9rem;
-    border-radius: 26px;
+    padding: 0.9rem 0.85rem;
+    gap: 0.7rem;
+    border-radius: 24px;
     border-width: 3px;
-    box-shadow: 0 7px 0 var(--ink);
+    box-shadow: 0 6px 0 var(--ink);
   }
 
   .devList {
-    gap: 0.8rem;
+    gap: 0.65rem;
   }
 
   .devCard {
-    padding: 0.65rem 0.55rem 0.6rem;
-    gap: 0.5rem;
-    border-radius: 20px;
-    border-width: 3px;
+    padding: 0.5rem 0.45rem 0.45rem;
+    gap: 0.4rem;
+    border-radius: 18px;
+    border-width: 2.5px;
   }
 
   .devAvatarWrap {
-    width: min(148px, 100%);
-    border-radius: 16px;
+    height: clamp(120px, 24svh, 195px);
+    width: auto;
+    border-radius: 15px;
   }
 
   .devName {
-    font-size: 1.25rem;
+    font-size: 1.18rem;
   }
 
   .devPhone {
     width: 100%;
-    min-height: 54px;
-    padding: 0.5rem 1.1rem;
-    gap: 0.55rem;
+    min-height: 50px;
+    padding: 0.42rem 0.95rem;
+    gap: 0.5rem;
   }
 
   .devPhoneIcon {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .devPhoneLabel {
-    font-size: 0.98rem;
+    font-size: 0.92rem;
   }
 
   .devPhoneNum {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
+  }
+
+  .featureHint {
+    font-size: 0.8rem;
+  }
+
+  .signBox {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
   }
 
   .closing {
@@ -1393,27 +1441,28 @@
   }
 
   .developers {
-    padding: 0.85rem 0.8rem;
-    gap: 0.65rem;
+    padding: 0.7rem 0.7rem;
+    gap: 0.55rem;
   }
 
   .devAvatarWrap {
-    width: min(116px, 100%);
-    border-radius: 14px;
+    height: clamp(100px, 21svh, 145px);
+    width: auto;
+    border-radius: 13px;
   }
 
   .devCard {
-    padding: 0.45rem 0.45rem 0.4rem;
-    gap: 0.35rem;
+    padding: 0.4rem 0.4rem 0.35rem;
+    gap: 0.3rem;
   }
 
   .devName {
-    font-size: 1.08rem;
+    font-size: 1.05rem;
   }
 
   .devPhone {
-    min-height: 48px;
-    padding: 0.4rem 0.9rem;
+    min-height: 46px;
+    padding: 0.35rem 0.85rem;
   }
 
   .devPhoneLabel {

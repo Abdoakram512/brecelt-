@@ -8,10 +8,24 @@ import type { Txt } from '../content/types';
 import type { AudioCode } from '../content/assets';
 import { CARD_H, CARD_W, drawCard } from '../core/card';
 import { muteMic, stopMic } from '../core/mic';
-import { ensurePlaying, playSound, setAmbience, setMuffle, setSoundOn } from '../core/sound';
+import { ensurePlaying, playSound, setAmbience, setMuffle, setSoundOn, stopSound } from '../core/sound';
 import { chapterKeys, scrollToChapter, setScrollLocked, startScroll, trackChapters } from '../core/scroll';
 import Haptics from '../sections/Haptics';
-import { CHAPTER_VH, CHAPTERS, HASH_TO_CHAPTER, local, range, smooth as smoothstep, story, type ChapterId } from './chapters';
+import {
+  CHAPTER_VH,
+  CHAPTERS,
+  CUTS,
+  cutHalf,
+  HASH_TO_CHAPTER,
+  local,
+  range,
+  smooth as smoothstep,
+  story,
+  TEAM_SPOT_END,
+  TEAM_SPOT_START,
+  teamSlotAt,
+  type ChapterId,
+} from './chapters';
 import { SignalFlash, VoiceCall } from './Feel';
 import { Autoplay, setAutoplay } from './Autoplay';
 import { Together } from './Together';
@@ -65,26 +79,20 @@ const CUES: Array<[number, AudioCode]> = [
   [8.14, 'A11'],
 ];
 
-const TEAM_START = 0.06;
-const TEAM_END = 0.9;
 const TEAM_TOTAL = team.students.length + 1; // 10 students + 1 supervisor
 
-/** Chapter progress fraction inside `team` that centres spotlight `slot` (0..10). */
-function teamSlotAt(slot: number): number {
-  const clamped = Math.max(0, Math.min(TEAM_TOTAL - 1, slot));
-  return TEAM_START + ((clamped + 0.5) / TEAM_TOTAL) * (TEAM_END - TEAM_START);
-}
-
-/** One loop moves every beat (no React re-render while scrolling). */
+/** One loop moves every beat and keeps sound locked to the 3D scene's exact position. */
 function useBeats() {
   useEffect(() => {
     let raf = 0;
     let s = story.p;
-    let prevLc = local(s, 'call');
-    let prevLl = local(s, 'light');
+    let prevW = story.smooth;
+    let prevLc = local(prevW, 'call');
+    let prevLl = local(prevW, 'light');
     let prevTeamSlot = -1;
-    let prevS = s;
+    let voiceWindow = false;
     let lastLine = 0;
+    const cutHalves = CUTS.map((c) => cutHalf(c.at));
     const beats = Array.from(document.querySelectorAll<HTMLElement>('[data-beat]')).map((el) => ({
       el,
       ch: el.dataset.beat as ChapterId,
@@ -93,6 +101,8 @@ function useBeats() {
     }));
     const frame = () => {
       s += (story.p - s) * 0.2;
+      // w tracks the 3D world's exact smooth camera position so audio never leads or lags the visuals
+      const w = story.smooth || s;
       for (const b of beats) {
         const l = local(s, b.ch);
         const f = Math.min(0.06, (b.to - b.from) / 4);
@@ -103,40 +113,59 @@ function useBeats() {
         b.el.style.setProperty('--shift', `${((1 - a) * 28 - (1 - z) * 28).toFixed(1)}px`);
         const on = o > 0.5;
         // a new line arrives with one soft note (not more than one every half second)
-        if (on && b.el.dataset.on === 'false' && s > prevS && performance.now() - lastLine > 500) {
+        if (on && b.el.dataset.on === 'false' && w > prevW && performance.now() - lastLine > 500) {
           lastLine = performance.now();
           playSound('A15');
         }
         b.el.dataset.on = on ? 'true' : 'false';
       }
-      // hearing loss, made audible: the «call» chapter muffles every sound; the bracelet clears it
-      // the mother's voice (A10): muffled twice in «call», then clear in «light» once he wears the bracelet
-      const lc = local(s, 'call');
-      const ll = local(s, 'light');
-      const muffle = 0.8 * range(lc, 0.1, 0.35) * (1 - range(ll, 0.0, 0.12));
-      setMuffle(muffle);
-      // the places, by ear: the kitchen while we are in it, the schoolyard in the town
-      const atKitchen = (1 - range(s, 1.9, 2.0)) + range(s, 4.3, 4.34) * (1 - range(s, 4.95, 5.0));
-      const atTown = range(s, 6.0, 6.05) * (1 - range(s, 6.95, 7.0));
+      // hearing loss, made audible: «call» muffles every sound smoothly as the waves fail to reach him; «light» clears it
+      const lc = local(w, 'call');
+      const ll = local(w, 'light');
+      const muffleAmount = range(lc, 0.14, 0.42) * (1 - range(ll, 0.0, 0.14));
+      setMuffle(0.82 * muffleAmount);
+      document.documentElement.style.setProperty('--muffle', muffleAmount.toFixed(3));
+
+      // fade ambience cleanly down during ripple cuts so transitions feel cinematic
+      let cutDip = 1;
+      for (let i = 0; i < CUTS.length; i++) {
+        const at = CUTS[i]!.at;
+        const h = cutHalves[i]!;
+        if (w > at - h.before && w < at + h.after) {
+          const dist = Math.abs(w - at) / (w < at ? h.before : h.after);
+          cutDip = Math.min(cutDip, Math.max(0, (dist - 0.35) / 0.65));
+        }
+      }
+      // the places, by ear: kitchen around home scenes, schoolyard in the town
+      const atKitchen = ((1 - range(w, 1.88, 1.98)) + range(w, 4.32, 4.4) * (1 - range(w, 4.92, 5.0))) * cutDip;
+      const atTown = range(w, 6.02, 6.1) * (1 - range(w, 6.92, 7.0)) * cutDip;
       setAmbience(Math.min(1, atKitchen), atTown);
+
       // the phones follow the story: the shared light, then the souvenir
-      setStage(s > 9.62 ? 'end' : s > 8.97 ? 'together' : 'story');
-      // …and visible: the words of the call blur the way the voice does
-      document.documentElement.style.setProperty('--muffle', (range(lc, 0.1, 0.35) * (1 - range(ll, 0.0, 0.12))).toFixed(3));
+      setStage(w > 9.45 ? 'end' : w > 8.97 ? 'together' : 'story');
+
+      // mother's call (A10): synced directly to the call & light waves, and stopped cleanly if scrolling away
+      const inCallVoice = lc > 0.06 && lc < 0.94;
+      const inLightVoice = ll > 0.28 && ll < 0.94;
+      const canSpeak = inCallVoice || inLightVoice;
+      if (!canSpeak && voiceWindow) stopSound('A10');
+      voiceWindow = canSpeak;
+
       const crossed = (from: number, to: number, at: number) => from < at && to >= at && to - from < 0.25;
-      if (crossed(prevLc, lc, 0.4) || crossed(prevLc, lc, 0.72) || crossed(prevLl, ll, 0.32)) {
+      if (crossed(prevLc, lc, 0.16) || crossed(prevLc, lc, 0.56) || crossed(prevLl, ll, 0.36)) {
         ensurePlaying('A10');
         muteMic(5600); // the mother's recording is not the visitor's call
       }
+
       // one-by-one team spotlight: scrolling steps through each of the 10 students, then the supervisor
-      const lTeam = local(s, 'team');
+      const lTeam = local(w, 'team');
       if (lTeam >= 0.02 && lTeam <= 0.96) {
-        const tNorm = range(lTeam, TEAM_START, TEAM_END);
+        const tNorm = range(lTeam, TEAM_SPOT_START, TEAM_SPOT_END);
         const slot = Math.min(TEAM_TOTAL - 1, Math.floor(tNorm * TEAM_TOTAL));
         if (slot !== prevTeamSlot) {
           prevTeamSlot = slot;
           if (getStory().name !== slot) setStory({ name: slot });
-          if (s > prevS && performance.now() - lastLine > 350) {
+          if (w > prevW && performance.now() - lastLine > 350) {
             lastLine = performance.now();
             playSound('A15');
           }
@@ -144,8 +173,9 @@ function useBeats() {
       } else {
         prevTeamSlot = -1;
       }
-      for (const [at, code] of CUES) if (prevS < at && s >= at && s - prevS < 0.25) playSound(code);
-      prevS = s;
+
+      for (const [at, code] of CUES) if (prevW < at && w >= at && w - prevW < 0.25) playSound(code);
+      prevW = w;
       prevLc = lc;
       prevLl = ll;
       raf = requestAnimationFrame(frame);
@@ -491,7 +521,7 @@ function Names() {
     const clamped = Math.max(0, Math.min(TEAM_TOTAL - 1, next));
     playSound('A2');
     setStory({ name: clamped });
-    scrollToChapter('team', teamSlotAt(clamped));
+    scrollToChapter('team', teamSlotAt(clamped, TEAM_TOTAL));
   };
 
   return (
@@ -554,6 +584,7 @@ function Names() {
         </button>
       </div>
 
+      <p className={styles.spotHint}>اسكرول أو دوس على أي اسم على الإسورة عشان تلفّ ناحيته</p>
       <button
         type="button"
         className={styles.spotAllBtn}
@@ -647,6 +678,7 @@ function ShareCard() {
     <div className={styles.card}>
       <img className={styles.cardPreview} src={img.url} width={CARD_W} height={CARD_H} alt={fill(site.story.card.title, name, site.story.card.titleAnon)} />
       <div className={styles.cardActions}>
+        <Fill t={site.story.card.about} as="p" className={styles.featureHint} />
         <button type="button" className={styles.again} onClick={img.shareable ? share : save}>
           <Icon name="share" size={24} strokeWidth={2.4} />
           <T t={img.shareable ? site.story.card.share : site.story.card.save} />
@@ -676,12 +708,15 @@ function Closing() {
       <T t={site.support.note} as="p" className={styles.note} />
       <ShareCard />
       {learned.length < SIGNS.length && (
-        <button type="button" className={`${styles.again} ${styles.signBtn}`} onClick={() => setLesson(true)}>
-          <span className={styles.signEmoji} aria-hidden="true">
-            👋
-          </span>
-          <T t={site.story.sign.open} />
-        </button>
+        <div className={styles.signBox}>
+          <button type="button" className={`${styles.again} ${styles.signBtn}`} onClick={() => setLesson(true)}>
+            <span className={styles.signEmoji} aria-hidden="true">
+              👋
+            </span>
+            <T t={site.story.sign.open} />
+          </button>
+          <T t={site.story.sign.about} as="p" className={styles.featureHint} />
+        </div>
       )}
       {lesson && (
         <Suspense fallback={null}>
