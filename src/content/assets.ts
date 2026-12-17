@@ -40,14 +40,24 @@ const snd = (code: string, note: string, seconds: number, loop = false, placehol
 });
 
 /**
- * Sound files. The bracelet's own sounds (A1–A9, A11: wake, taps, the three vibration patterns,
- * the signature…) are not files: they are played live in one key by core/synth.ts.
+ * Sound files — all generated with ElevenLabs (SFX, Egyptian voice, music and room ambience).
+ * WebAudio synthesis in core/synth.ts remains as an instant fallback and powers the live crowd notes.
  */
 export const AUDIO = {
-  A10: snd('A10', 'Mother’s call «آدم!… يا آدم! تعالى، الأكل جاهز» (voice: Seham) — muffled live by the call chapter, clear in light', 3.84, false, false),
-  A12: snd('A12', 'Music loop: kalimba, nylon guitar, frame drum, a touch of oud', 60, true, false),
-  A13: snd('A13', 'Kitchen room tone loop: a pot simmering, a spoon, the street through the window', 12, true, false),
-  A14: snd('A14', 'Schoolyard loop: children far away, birds, the city', 12, true, false),
+  A1: snd('A1', 'Bracelet wake chime: warm rising shimmer (ElevenLabs SFX)', 1.2, false, false),
+  A2: snd('A2', 'Tile tap: crisp warm wooden/silicone pop (ElevenLabs SFX)', 0.5, false, false),
+  A3: snd('A3', 'Message sent: rising airy whoosh with sparkle (ElevenLabs SFX)', 1.0, false, false),
+  A4: snd('A4', 'Notification arrived: warm two-note marimba chime (ElevenLabs SFX)', 1.0, false, false),
+  A5: snd('A5', 'Parent vibration: two short gentle pulses + warm double chime (ElevenLabs SFX)', 0.7, false, false),
+  A6: snd('A6', 'School alert vibration: one smooth sustained pulse + bell (ElevenLabs SFX)', 1.1, false, false),
+  A7: snd('A7', 'Urgent reminder vibration: three ascending pulses + chimes (ElevenLabs SFX)', 1.3, false, false),
+  A8: snd('A8', 'World transition ripple: velvety airy swoosh (ElevenLabs SFX)', 1.0, false, false),
+  A9: snd('A9', 'Bracelet exploded view: soft magnetic mechanical glide (ElevenLabs SFX)', 1.0, false, false),
+  A10: snd('A10', 'Mother’s call «يا آدم!… يا آدم، تعالى يا حبيبي، الأكل جاهز!» (ElevenLabs v3, voice: Laila) — muffled live in call, clear in light', 4.39, false, false),
+  A11: snd('A11', 'Signature three dots: delicate kalimba bell ticks (ElevenLabs SFX)', 0.8, false, false),
+  A12: snd('A12', 'Music loop: kalimba, nylon guitar, frame drum, a touch of oud (ElevenLabs Music)', 57.5, true, false),
+  A13: snd('A13', 'Kitchen room tone loop: simmering pot, spoon, distant street (ElevenLabs SFX)', 10.5, true, false),
+  A14: snd('A14', 'Schoolyard loop: children playing, birds, city hum (ElevenLabs SFX)', 10.5, true, false),
 } as const;
 
 export const STILLS = {
@@ -56,7 +66,7 @@ export const STILLS = {
 } as const satisfies Record<string, StillAsset>;
 
 export type FileCode = keyof typeof AUDIO;
-export type AudioCode = FileCode | import('../core/synth').SynthCode;
+export type AudioCode = FileCode;
 export type StillCode = keyof typeof STILLS;
 
 export const ALL_ASSETS: readonly Asset[] = [

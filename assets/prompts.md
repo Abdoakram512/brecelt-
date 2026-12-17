@@ -71,3 +71,21 @@ and the two places. ElevenLabs flow `QwlV7InvyhlNq2ATWxlP`, sources in `assets/s
 | A14 | eleven_text_to_sound_v3 | Distant schoolyard ambience, children playing and chattering far away, a few birds, light city hum, seamless loop, 12 seconds | 10.5s loop |
 
 Loops are made seamless by cross-fading the tail into the head (ffmpeg `acrossfade`), then loudness-normalised.
+
+## Sounds v4 — 2026-12-17 (Full ElevenLabs SFX + Laila Egyptian voice)
+
+All bracelet UI & haptic sounds (`A1`–`A9`, `A11`) upgraded to real ElevenLabs Sound Effects (`v1/sound-generation`), normalized to balanced loudness; `A10` regenerated with ElevenLabs `eleven_v3` using voice «Laila – Calm and Heartfelt» (`oua9NqBQkGutJTPyaTFT`); `A14` rebalanced to match `A13`; live voice ducking added in `src/core/sound.ts`. Sources in `assets/sfx-src/v4-elevenlabs/`.
+
+| Code | Tool / voice | Prompt / Line | Length |
+| --- | --- | --- | --- |
+| A1 | ElevenLabs SFX | Soft warm magical power-on chime rising gently like a friendly children's smartwatch waking up, delicate kalimba shimmer | 1.2s |
+| A2 | ElevenLabs SFX | Crisp warm wooden marimba UI button tap, short pleasant rounded pop click | 0.5s |
+| A3 | ElevenLabs SFX | Gentle airy whoosh sweeping softly upward with a light warm sparkling chime trail | 1.0s |
+| A4 | ElevenLabs SFX | Warm friendly two-note wooden marimba and soft glass notification chime | 1.0s |
+| A5 | ElevenLabs SFX | Two short soft smartwatch vibration buzzes with a gentle warm double chime beat | 0.7s |
+| A6 | ElevenLabs SFX | One smooth sustained soft smartwatch vibration hum with a calm warm bell tone | 1.1s |
+| A7 | ElevenLabs SFX | Three short smartwatch vibration buzzes growing gently stronger each beat with clear warm ascending chimes | 1.3s |
+| A8 | ElevenLabs SFX | Soft velvety air whoosh transition, smooth gentle swoosh like turning a storybook page in air | 1.0s |
+| A9 | ElevenLabs SFX | Soft precise magnetic mechanical glide as small smooth plastic and metal watch parts gently separate | 1.0s |
+| A10 | eleven_v3 · Laila (`oua9NqBQkGutJTPyaTFT`) | `يا آدم! ... يا آدم، تعالى يا حبيبي، الأكل جاهز!` | 4.39s |
+| A11 | ElevenLabs SFX | Three tiny delicate warm bell kalimba ticks in a gentle playful rhythm | 0.8s |

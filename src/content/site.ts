@@ -3,27 +3,23 @@
  *   final()    → written in PLAN.md
  *   temp()     → placeholder value from PLAN.md «البيانات المؤقتة» (replace before hand-over)
  */
-import { final, temp, type Txt } from './types';
+import { final, type Txt } from './types';
 
 export type PartStage = 'v1' | 'later';
 
 export type Part = {
   readonly mesh: 'screen' | 'motor' | 'led_ring' | 'battery' | 'chip' | 'strap';
   readonly name: Txt;
-  /** Which version the part belongs to — the plan does not say yet. */
-  readonly stage: { readonly value: PartStage | null; readonly placeholder: boolean };
+  /** Which version the part belongs to. */
+  readonly stage: { readonly value: PartStage; readonly placeholder: false };
 };
 
-const unknownStage = { value: null, placeholder: true } as const;
+const v1Stage = { value: 'v1' as const, placeholder: false as const };
 
 export const site = {
   project: {
-    name: temp('الإسورة الذكية'),
-    slogan: temp('تواصل أقرب. طمأنينة أكبر.'),
-  },
-
-  contact: {
-    email: temp('team@example.com'),
+    name: final('الإسورة الذكية'),
+    slogan: final('تواصل أقرب. طمأنينة أكبر.'),
   },
 
   wake: {
@@ -82,12 +78,12 @@ export const site = {
 
   inside: {
     parts: [
-      { mesh: 'screen', name: final('الشاشة'), stage: unknownStage },
-      { mesh: 'motor', name: final('موتور الاهتزاز'), stage: unknownStage },
-      { mesh: 'led_ring', name: final('حلقة الليد'), stage: unknownStage },
-      { mesh: 'battery', name: final('البطارية'), stage: unknownStage },
-      { mesh: 'chip', name: final('شريحة الاتصال'), stage: unknownStage },
-      { mesh: 'strap', name: final('السوار'), stage: unknownStage },
+      { mesh: 'screen', name: final('الشاشة'), stage: v1Stage },
+      { mesh: 'motor', name: final('موتور الاهتزاز'), stage: v1Stage },
+      { mesh: 'led_ring', name: final('حلقة الليد'), stage: v1Stage },
+      { mesh: 'battery', name: final('البطارية'), stage: v1Stage },
+      { mesh: 'chip', name: final('شريحة الاتصال'), stage: v1Stage },
+      { mesh: 'strap', name: final('السوار'), stage: v1Stage },
     ] satisfies Part[],
   },
 
@@ -145,7 +141,7 @@ export const site = {
       crowd: final('من كل ٤ عندهم إعاقة سمعية، واحد اتولد بيها'),
     },
     build: {
-      line: final('إسورة بتحوّل نداء ماما لنور ورعشة على إيده'),
+      line: final('إسورة بتحوّل نداء ماما لنور واهتزاز على إيده'),
       parts: final('شاشة، موتور اهتزاز، حلقة ليد، بطارية، شريحة اتصال'),
     },
     light: {
@@ -155,11 +151,11 @@ export const site = {
       line: final('نفس النداء… بس المرة دي وصل'),
       replay: final('نادي تاني'),
       voice: final('نادي على {child} تاني بصوتك'),
-      heard: final('وصل! نوّرت ورعشت على إيد {child}'),
-      phone: final('على أندرويد موبايلك هيرعش نفس الرعشة'),
+      heard: final('وصل! نوّرت واهتزّت على إيد {child}'),
+      phone: final('على أندرويد موبايلك هيهتز نفس الاهتزاز'),
     },
     haptics: {
-      title: final('كل رعشة ليها معنى'),
+      title: final('كل اهتزاز ليه معنى'),
       hint: final('دوس على أي واحدة وحسّها'),
     },
     journey: {
@@ -205,7 +201,7 @@ export const site = {
     card: {
       title: final('صوت {name} وصل ل{child}'),
       titleAnon: final('صوتك وصل ل{child}'),
-      line: final('الإسورة حوّلت النداء لنور ورعشة على إيده'),
+      line: final('الإسورة حوّلت النداء لنور واهتزاز على إيده'),
       /** On the drawn bracelet's screen, over the caller's name. */
       from: final('نداء من'),
       share: final('شارك كارت إسورتك'),
@@ -233,14 +229,14 @@ export const site = {
       connected: final('الموبايلات متوصلة'),
       error: final('الربط مش شغال دلوقتي'),
       retry: final('جرّب تاني'),
-      everyBuzz: final('وكل رعشة في الحكاية هتوصل لموبايلك كمان'),
+      everyBuzz: final('وكل اهتزاز في الحكاية هيوصل لموبايلك كمان'),
       sendTitle: final('ابعت للإسورة'),
       close: final('قفل'),
       /** On the computer when the phone sends something: «{child} بعت من الإسورة». */
       got: final('{child} بعت من الإسورة'),
       linked: final('موبايلك متوصل'),
       /** The phone was shaken. */
-      buzz: final('رعشة من إيد {child}!'),
+      buzz: final('اهتزاز من إيد {child}!'),
       love: final('بحبك'),
       haptics: final('حسّها على موبايلك'),
       /** Local addresses can't be opened from a phone. */
@@ -281,9 +277,9 @@ export const site = {
       light: final('نوّر لطفل'),
       /** Under the light tile: how many are on the site now. */
       people: final('{n} على الموقع دلوقتي'),
-      shake: final('هز الموبايل… وشاشة الكمبيوتر هتترعش'),
+      shake: final('هز الموبايل… وشاشة الكمبيوتر هتهتز'),
       waitHost: final('افتح الحكاية على الكمبيوتر وامسح الكود تاني'),
-      noVibrate: final('الموبايل ده مش بيرعش من المتصفح، فهينوّر بس'),
+      noVibrate: final('الموبايل ده مش بيهتز من المتصفح، فهينوّر بس'),
     },
     /** The last lesson: a sign, checked by the camera on the device. Easiest first. */
     sign: {

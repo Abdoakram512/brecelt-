@@ -3,10 +3,12 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { site } from '../content/site';
 import { team } from '../content/team';
+import { playSound } from '../core/sound';
 import { local, range, smooth, story } from '../story/chapters';
 import { partDots, partLabels, partLines, setStory, useStory } from '../story/state';
 import { BraceletModel, partAnchor } from '../three/BraceletModel';
 import { DEFAULT_DIMS } from '../three/dims';
+import { nameFocusAngle } from '../three/EngravedStrap';
 import { useScreenTexture } from '../three/ScreenTexture';
 import { CHILD } from '../story/fill';
 import { HERO, HERO_SCALE } from './layout';
@@ -86,14 +88,17 @@ export function Hero() {
   const tex = useScreenTexture({ lit: 5, greeting: greet ? { hello: site.story.light.screenHello.text, name: CHILD } : null });
   const names = useMemo(() => team.students.map((s) => s.text), []);
   const highlight = useStory((s) => s.name);
+  const focusAngle = useMemo(() => nameFocusAngle(highlight, names.length, d), [highlight, names.length]);
   const live = useRef({ awake: false, exploded: 1 }).current;
   const spin = useRef<THREE.Group>(null);
   const lay = useRef<THREE.Group>(null);
   const stage = useRef<THREE.Mesh>(null);
+  const sfxState = useRef({ woke: false, opened: false });
+  const teamRot = useRef(-0.9);
   const { camera, size } = useThree();
   const v = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
     const p = story.smooth;
     const t = clock.elapsedTime;
     // build: the parts fly together · inside: they come apart again · team: back together
@@ -102,7 +107,20 @@ export function Hero() {
     let ex = 1 - smooth(range(lb, 0.05, 0.75));
     if (li > -0.15) ex = smooth(range(li, 0.02, 0.6)) * (1 - smooth(range(li, 1.0, 1.15)));
     live.exploded = ex;
-    live.awake = local(p, 'light') > 0.02;
+    const isAwake = local(p, 'light') > 0.02;
+    if (isAwake && !sfxState.current.woke && local(p, 'light') < 0.25) {
+      sfxState.current.woke = true;
+      playSound('A1');
+    } else if (local(p, 'light') < -0.05) {
+      sfxState.current.woke = false;
+    }
+    if (li > 0.08 && li < 0.4 && !sfxState.current.opened) {
+      sfxState.current.opened = true;
+      playSound('A9');
+    } else if (li < -0.05 || li > 0.95) {
+      sfxState.current.opened = false;
+    }
+    live.awake = isAwake;
     const g = local(p, 'light') > 0.0 && local(p, 'light') < 0.3;
     if (g !== greet) setGreet(g);
     const s = local(p, 'team') > -0.05 ? 'team' : local(p, 'light') > 0 ? 'owner' : 'blank';
@@ -115,9 +133,16 @@ export function Hero() {
     const buildSpin = (1 - smooth(range(lb, 0, 0.85))) * 2.2 * (p < 4 ? 1 : 0);
     const insideY = wide ? Math.PI / 2 - 0.55 : 0;
     const insideX = wide ? 0.12 : -Math.PI / 2 + 0.32;
-    const teamSpin = local(p, 'team') * Math.PI * 1.6 + t * 0.12 - 0.9;
+    const autoTeamSpin = local(p, 'team') * Math.PI * 1.6 + t * 0.12 - 0.9;
+    let targetTeamY = autoTeamSpin;
+    if (focusAngle !== null) {
+      // Shortest angular path from current rotation to the selected name on the strap
+      const diff = Math.atan2(Math.sin(focusAngle - teamRot.current), Math.cos(focusAngle - teamRot.current));
+      targetTeamY = teamRot.current + diff;
+    }
+    teamRot.current = THREE.MathUtils.damp(teamRot.current, targetTeamY, focusAngle !== null ? 6.5 : 3.5, Math.min(dt, 0.05));
     if (spin.current) {
-      spin.current.rotation.y = (idle + buildSpin) * (1 - wInside - wTeam) + insideY * wInside + teamSpin * wTeam;
+      spin.current.rotation.y = (idle + buildSpin) * (1 - wInside - wTeam) + insideY * wInside + teamRot.current * wTeam;
       spin.current.rotation.x = 0.1 * (1 - wInside - wTeam) + insideX * wInside;
       spin.current.position.y = Math.sin(t * 0.9) * 0.06 * (1 - wInside);
     }

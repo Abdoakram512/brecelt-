@@ -3,7 +3,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary';
 import { Icon } from '../components/Icon';
 import { T } from '../components/Text';
 import { site } from '../content/site';
-import { team } from '../content/team';
+import { developers, team } from '../content/team';
 import type { Txt } from '../content/types';
 import { CARD_H, CARD_W, drawCard } from '../core/card';
 import { muteMic, stopMic } from '../core/mic';
@@ -192,7 +192,16 @@ function NeedPicker() {
   return (
     <div className={styles.choices} role="group">
       {NEEDS.map((n, i) => (
-        <button key={i} type="button" className={styles.choice} aria-pressed={need === i} onClick={() => setStory({ need: i })}>
+        <button
+          key={i}
+          type="button"
+          className={styles.choice}
+          aria-pressed={need === i}
+          onClick={() => {
+            playSound('A2');
+            setStory({ need: i });
+          }}
+        >
           <Icon name={n.icon} size={26} strokeWidth={2.2} />
           <T t={n.label} />
         </button>
@@ -206,7 +215,17 @@ function ReplyPicker() {
   return (
     <div className={styles.choices} role="group">
       {site.journey.replies.map((r, i) => (
-        <button key={i} type="button" className={`${styles.choice} ${styles.reply}`} aria-pressed={reply === i} aria-label={r.label.text} onClick={() => setStory({ reply: i })}>
+        <button
+          key={i}
+          type="button"
+          className={`${styles.choice} ${styles.reply}`}
+          aria-pressed={reply === i}
+          aria-label={r.label.text}
+          onClick={() => {
+            playSound('A2');
+            setStory({ reply: i });
+          }}
+        >
           <Icon name={r.icon} size={30} strokeWidth={2.4} />
         </button>
       ))}
@@ -299,21 +318,84 @@ function PartLabels() {
   );
 }
 
+/** Separate credit section for the site developers (distinct from the students team). */
+function Developers() {
+  return (
+    <aside className={styles.developers} aria-label={developers.title.text}>
+      <div className={styles.devHead}>
+        <span className={styles.devTitle}>
+          <T t={developers.title} />
+        </span>
+        <a className={styles.devPhone} href={`tel:${developers.phone}`} dir="ltr">
+          <Icon name="phone" size={15} strokeWidth={2.4} />
+          <span>{developers.phone}</span>
+        </a>
+      </div>
+      <ul className={styles.devList}>
+        {developers.members.map((dev, i) => (
+          <li key={i} className={styles.devCard}>
+            <span className={styles.devAvatarWrap}>
+              <img
+                className={styles.devAvatar}
+                src={dev.avatar}
+                width={512}
+                height={512}
+                loading="lazy"
+                decoding="async"
+                alt={dev.name.text}
+              />
+            </span>
+            <strong className={styles.devName}>
+              <T t={dev.name} />
+            </strong>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+}
+
 function Names() {
   const pick = useStory((s) => s.name);
+  const picked = pick >= 0 ? team.students[pick] : null;
   return (
     <div className={styles.team}>
-      <ul className={styles.names}>
+      {picked && (
+        <div className={styles.pickedCard} role="status" aria-live="polite">
+          <span className={styles.pickedBadge}>{String(pick + 1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]!)}</span>
+          <T t={picked} as="strong" className={styles.pickedName} />
+          <button
+            type="button"
+            className={styles.pickedClose}
+            aria-label={site.story.link.close.text}
+            onClick={() => {
+              playSound('A2');
+              setStory({ name: -1 });
+            }}
+          >
+            <Icon name="close" size={16} strokeWidth={2.4} />
+          </button>
+        </div>
+      )}
+      <ul className={styles.names} data-lenis-prevent>
         {team.students.map((n, i) => (
           <li key={i}>
-            <button type="button" className={styles.name} aria-pressed={pick === i} onClick={() => setStory({ name: pick === i ? -1 : i })}>
+            <button
+              type="button"
+              className={styles.name}
+              aria-pressed={pick === i}
+              onClick={() => {
+                playSound('A2');
+                setStory({ name: pick === i ? -1 : i });
+              }}
+            >
               <T t={n} />
             </button>
           </li>
         ))}
       </ul>
       <p className={styles.supervisor}>
-        <T t={team.supervisor.role} />
+        <T t={team.supervisor.role} className={styles.supervisorRole} />
         <T t={team.supervisor.name} as="strong" />
       </p>
     </div>
@@ -411,13 +493,7 @@ function Closing() {
           <SignLesson onClose={() => setLesson(false)} />
         </Suspense>
       )}
-      {/* no address is shown until the team gives a real one */}
-      {!site.contact.email.placeholder && (
-        <a className="btn" href={`mailto:${site.contact.email.text}`}>
-          <Icon name="contact" size={20} strokeWidth={2.2} />
-          {site.contact.email.text}
-        </a>
-      )}
+      <Developers />
     </div>
   );
 }
@@ -659,13 +735,13 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
     </Beat>
   ),
   team: () => (
-    <Beat ch="team" from={0.05} to={0.8} className={styles.side}>
+    <Beat ch="team" from={0.05} to={0.85} className={`${styles.side} ${styles.teamBeat}`}>
       <h2 id="ch-team">
         <Sticker tone={TONE.paper} big>
           <T t={site.story.team.title} />
         </Sticker>
       </h2>
-      <T t={site.story.team.hint} as="p" className={styles.small} />
+      <T t={site.story.team.hint} as="p" className={`${styles.small} ${styles.wideOnly}`} />
       <Names />
     </Beat>
   ),

@@ -3,17 +3,28 @@ import { AUDIO, type AudioCode, type FileCode } from '../content/assets';
 import { SYNTH, isSynth } from './synth';
 
 /**
- * Sound layer: the bracelet's own sounds are synthesised live (core/synth.ts); the voice,
- * the music and the two places (kitchen, schoolyard) are ElevenLabs files played with Howler. Off by default — the site is
- * fully understandable without it. The on/off choice is remembered per browser.
+ * Sound layer: all voice, SFX, music and room ambience are ElevenLabs files played with Howler
+ * (with WebAudio synth fallback if a clip fails to load). Off by default — the site is
+ * fully understandable without it. Includes live low-pass muffling and smooth voice ducking.
  */
 
 const STORAGE_KEY = 'smart-bracelet:sound';
 const MUSIC: FileCode = 'A12';
+const VOICE: FileCode = 'A10';
 const AMBIENCE: FileCode[] = ['A13', 'A14'];
-const AMBIENCE_VOLUME = 0.55;
-const MUSIC_VOLUME = 0.18;
-const UI_VOLUME = 0.7;
+const AMBIENCE_VOLUME = 0.48;
+const MUSIC_VOLUME = 0.2;
+const UI_VOLUME = 0.72;
+const VOICE_VOLUME = 0.92;
+const DUCK_MUSIC_FACTOR = 0.32;
+const DUCK_AMBIENCE_FACTOR = 0.45;
+
+const CODE_VOLUME: Partial<Record<FileCode, number>> = {
+  A2: 0.52,
+  A8: 0.48,
+  A10: VOICE_VOLUME,
+  A12: MUSIC_VOLUME,
+};
 
 function readStored(): boolean {
   try {
@@ -34,6 +45,35 @@ function writeStored(on: boolean): void {
 let enabled = typeof window !== 'undefined' ? readStored() : false;
 const listeners = new Set<(on: boolean) => void>();
 const howls = new Map<FileCode, Howl>();
+const failedFiles = new Set<FileCode>();
+let ducked = false;
+let duckTimer = 0;
+
+/** Smoothly duck background music and ambience while the mother's voice is speaking. */
+function setDucked(on: boolean): void {
+  if (ducked === on) return;
+  ducked = on;
+  const music = howls.get(MUSIC);
+  if (music?.playing()) {
+    const target = on ? MUSIC_VOLUME * DUCK_MUSIC_FACTOR : MUSIC_VOLUME;
+    music.fade(music.volume(), target, on ? 240 : 750);
+  }
+  for (const c of AMBIENCE) {
+    const h = howls.get(c);
+    const level = Math.max(0, ambienceLevel[c] ?? 0);
+    if (h?.playing()) {
+      const target = level * AMBIENCE_VOLUME * (on ? DUCK_AMBIENCE_FACTOR : 1);
+      h.fade(h.volume(), target, on ? 240 : 750);
+    }
+  }
+}
+
+function duckForVoice(): void {
+  window.clearTimeout(duckTimer);
+  setDucked(true);
+  // Safety release in case onend doesn't fire (e.g. tab backgrounded)
+  duckTimer = window.setTimeout(() => setDucked(false), 5200);
+}
 
 /** A tiny silent WAV, used whenever a file is missing or fails to load. */
 const SILENT_WAV = (() => {
@@ -67,15 +107,21 @@ function getHowl(code: FileCode): Howl {
   const existing = howls.get(code);
   if (existing) return existing;
   const asset = AUDIO[code];
-  const isMusic = code === MUSIC;
+  const baseVol = CODE_VOLUME[code] ?? UI_VOLUME;
   const howl = new Howl({
     src: [asset.webm, asset.mp3],
     format: ['webm', 'mp3'],
     loop: asset.loop === true,
-    volume: isMusic ? MUSIC_VOLUME : UI_VOLUME,
+    volume: baseVol,
     preload: true,
+    onend: () => {
+      if (code === VOICE) {
+        window.clearTimeout(duckTimer);
+        setDucked(false);
+      }
+    },
     onloaderror: () => {
-      // Missing file → swap in silence so nothing downstream breaks.
+      failedFiles.add(code);
       const wasPlaying = howl.playing();
       howl.unload();
       const silent = silentHowl(asset.loop === true);
@@ -90,18 +136,28 @@ function getHowl(code: FileCode): Howl {
 /** Play a sound — does nothing at all while sound is off. */
 export function playSound(code: AudioCode): void {
   if (!enabled) return;
-  if (isSynth(code)) {
-    getHowl(MUSIC); // makes sure Howler's context and master gain exist
+  if (failedFiles.has(code) && isSynth(code)) {
+    getHowl(MUSIC);
     SYNTH[code]();
     return;
   }
-  getHowl(code).play();
+  const howl = getHowl(code);
+  if (code === VOICE) {
+    howl.volume(VOICE_VOLUME);
+    duckForVoice();
+  }
+  howl.play();
 }
 
 /** Stop a sound that may still be playing (e.g. the mother's call when its chapter ends). */
 export function stopSound(code: FileCode): void {
   const howl = howls.get(code);
-  if (howl?.playing()) howl.fade(howl.volume(), 0, 300).once('fade', () => howl.stop().volume(UI_VOLUME));
+  const baseVol = CODE_VOLUME[code] ?? UI_VOLUME;
+  if (code === VOICE) {
+    window.clearTimeout(duckTimer);
+    setDucked(false);
+  }
+  if (howl?.playing()) howl.fade(howl.volume(), 0, 300).once('fade', () => howl.stop().volume(baseVol));
 }
 
 /** Play `code` only if it isn't already playing (for sounds tied to a chapter, not a tap). */
@@ -109,7 +165,8 @@ export function ensurePlaying(code: FileCode): void {
   if (!enabled) return;
   const howl = getHowl(code);
   if (!howl.playing()) {
-    howl.volume(UI_VOLUME);
+    howl.volume(CODE_VOLUME[code] ?? UI_VOLUME);
+    if (code === VOICE) duckForVoice();
     howl.play();
   }
 }
@@ -156,7 +213,7 @@ export function setAmbience(kitchen: number, town: number): void {
     const v = Math.round(Math.min(1, Math.max(0, want[c] ?? 0)) * 50) / 50;
     if (v === ambienceLevel[c]) continue;
     ambienceLevel[c] = v;
-    howls.get(c)?.volume(v * AMBIENCE_VOLUME);
+    howls.get(c)?.volume(v * AMBIENCE_VOLUME * (ducked ? DUCK_AMBIENCE_FACTOR : 1));
   }
 }
 
@@ -165,7 +222,7 @@ function startMusic(): void {
   if (!howl.playing()) {
     howl.volume(0);
     howl.play();
-    howl.fade(0, MUSIC_VOLUME, 1200);
+    howl.fade(0, ducked ? MUSIC_VOLUME * DUCK_MUSIC_FACTOR : MUSIC_VOLUME, 1200);
   }
 }
 

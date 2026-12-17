@@ -18,34 +18,51 @@ export type NameBox = { index: number; u0: number; u1: number; v0: number; v1: n
 
 /** Free arcs of the strap (between body and clasp), in u. */
 const ARCS: Array<[number, number]> = [
-  [0.335, 0.66],
-  [0.865, 1.165],
+  [0.32, 0.675],
+  [0.868, 1.18],
 ];
 
 /** Buckle holes, just past the clasp (u), on the band's centre line. */
 const HOLES = [0.818, 0.834, 0.85];
 
+/**
+ * Balanced distribution across both free arcs and two rows per arc:
+ * e.g. 10 names → 5 on each arc (3 on the upper row, 2 on the lower row), zero empty gaps.
+ */
 export function layoutNames(count: number, d: Dims): NameBox[] {
   const half = outerFaceHalfV(d);
-  const rowH = Math.min(0.085, half * 0.46);
+  const rowH = Math.min(0.088, half * 0.47);
   const rows: Array<[number, number]> = [
-    [0.5 + half * 0.08, 0.5 + half * 0.08 + rowH],
-    [0.5 - half * 0.08 - rowH, 0.5 - half * 0.08],
+    [0.5 + half * 0.06, 0.5 + half * 0.06 + rowH],
+    [0.5 - half * 0.06 - rowH, 0.5 - half * 0.06],
   ];
-  // slots: arc × row × per-arc columns, filled in reading order
-  const perArcPerRow = Math.max(1, Math.ceil(count / (ARCS.length * rows.length)));
   const boxes: NameBox[] = [];
   let i = 0;
-  for (const [a0, a1] of ARCS) {
-    for (const [v0, v1] of rows) {
-      const span = (a1 - a0) / perArcPerRow;
-      for (let c = 0; c < perArcPerRow && i < count; c++) {
+  ARCS.forEach(([a0, a1], arcIdx) => {
+    const arcTotal = Math.floor(count / ARCS.length) + (arcIdx < count % ARCS.length ? 1 : 0);
+    rows.forEach(([v0, v1], rowIdx) => {
+      const rowCount = Math.floor(arcTotal / rows.length) + (rowIdx < arcTotal % rows.length ? 1 : 0);
+      if (rowCount <= 0) return;
+      const span = (a1 - a0) / rowCount;
+      for (let c = 0; c < rowCount && i < count; c++) {
         boxes.push({ index: i, u0: a0 + c * span, u1: a0 + (c + 1) * span, v0, v1 });
         i++;
       }
-    }
-  }
+    });
+  });
   return boxes;
+}
+
+/** Target Y rotation (radians) that brings name `index` to face the camera in the Team chapter. */
+export function nameFocusAngle(index: number, count: number, d: Dims): number | null {
+  if (index < 0 || index >= count) return null;
+  const box = layoutNames(count, d)[index];
+  if (!box) return null;
+  const cu = ((box.u0 + box.u1) / 2) % 1;
+  const th = cu * Math.PI * 2;
+  // In Team, lay.rotation.z = +PI/2 maps (0, A cos th, B sin th) → (-A cos th, 0, B sin th).
+  // Rotating around Y by atan2(A cos th, B sin th) aligns that outward normal toward +Z (camera).
+  return Math.atan2(d.A * Math.cos(th), d.B * Math.sin(th));
 }
 
 /** Which name (index) a strap uv lands on, or -1. */
@@ -76,12 +93,16 @@ function drawEngraved(
     size -= 4;
     ctx.font = `${DISPLAY_WEIGHT} ${size}px ${DISPLAY_FONT}, "IBM Plex Sans Arabic", sans-serif`;
   }
-  // engraving: dark groove offset + light edge, then the face
-  ctx.fillStyle = 'rgba(8, 12, 60, 0.7)';
+  // engraving: dark groove offset + light edge, then the face (soft glow when highlighted)
+  if (highlight) {
+    ctx.shadowColor = 'rgba(255, 210, 63, 0.65)';
+    ctx.shadowBlur = 14;
+  }
+  ctx.fillStyle = 'rgba(8, 12, 60, 0.78)';
   ctx.fillText(text, cx - 2, cy - 3);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
   ctx.fillText(text, cx + 2, cy + 3);
-  ctx.fillStyle = highlight ? PALETTE.sun : '#E4E7FF';
+  ctx.fillStyle = highlight ? PALETTE.sun : '#EEF0FF';
   ctx.fillText(text, cx, cy);
   ctx.restore();
 }

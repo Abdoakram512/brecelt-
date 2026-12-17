@@ -2,14 +2,16 @@
   position: fixed;
   z-index: 50;
   inset-block-start: max(14px, env(safe-area-inset-top));
-  inset-inline-end: max(16px, env(safe-area-inset-left));
+  inset-inline-end: max(14px, env(safe-area-inset-left));
   display: grid;
   place-items: center;
   width: 48px;
   height: 48px;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  background: transparent;
+  background: rgb(255 255 255 / 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--ink);
   cursor: pointer;
   transition: background-color var(--dur-press), color var(--dur-press);
