@@ -12,8 +12,8 @@ const STORAGE_KEY = 'smart-bracelet:sound';
 const MUSIC: FileCode = 'A12';
 const VOICE: FileCode = 'A10';
 const AMBIENCE: FileCode[] = ['A13', 'A14'];
-const AMBIENCE_VOLUME = 0.48;
-const MUSIC_VOLUME = 0.2;
+const AMBIENCE_VOLUME = 0.5;
+const MUSIC_VOLUME = 0.24;
 const UI_VOLUME = 0.72;
 const VOICE_VOLUME = 0.92;
 const DUCK_MUSIC_FACTOR = 0.32;
@@ -136,13 +136,14 @@ function getHowl(code: FileCode): Howl {
 /** Play a sound — does nothing at all while sound is off. */
 export function playSound(code: AudioCode): void {
   if (!enabled) return;
-  if (failedFiles.has(code) && isSynth(code)) {
+  if ((!(code in AUDIO) || failedFiles.has(code as FileCode)) && isSynth(code)) {
     getHowl(MUSIC);
     SYNTH[code]();
     return;
   }
-  const howl = getHowl(code);
-  if (code === VOICE) {
+  const fileCode = code as FileCode;
+  const howl = getHowl(fileCode);
+  if (fileCode === VOICE) {
     howl.volume(VOICE_VOLUME);
     duckForVoice();
   }

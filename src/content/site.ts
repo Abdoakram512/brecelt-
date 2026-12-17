@@ -161,6 +161,7 @@ export const site = {
     journey: {
       pick: final('{child} في المدرسة. يبعت إيه لماما؟'),
       sent: final('رسالته طالعة من حوش المدرسة'),
+      crossing: final('بتعدّي الشارع… في ثانية'),
       arrived: final('وصلت لماما'),
       reply: final('رد مكان ماما'),
       replySent: final('رد ماما طالع على المدرسة'),
@@ -169,6 +170,14 @@ export const site = {
     inside: {
       title: final('من جوه'),
       hint: final('اسكرول والإسورة تتفك'),
+      jobs: final('كل حتة ليها شغلانة'),
+      each: [
+        final('الشاشة بتكتب مين بينادي'),
+        final('الموتور بيهتز بالإيقاع'),
+        final('الليد بينوّر بلون الرسالة'),
+        final('الشريحة بتوصّلها بموبايل ماما'),
+      ] as const,
+      small: final('صغيرة… بس شايلة صوت ماما كله'),
     },
     team: {
       title: final('اللي عملوها'),
@@ -314,6 +323,19 @@ export const site = {
       pause: final('وقّف'),
     },
     nav: final('فصول الحكاية'),
+    /** Chapter names on the rail across the top. */
+    rail: {
+      silence: final('البداية'),
+      call: final('النداء'),
+      number: final('مش لوحده'),
+      build: final('الفكرة'),
+      light: final('النور'),
+      haptics: final('لغة الاهتزاز'),
+      journey: final('في المدرسة'),
+      inside: final('من جوه'),
+      team: final('الفريق'),
+      together: final('سوا'),
+    },
   },
 
   ui: {

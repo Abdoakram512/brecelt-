@@ -14,7 +14,7 @@ let lenis: Lenis | null = null;
 
 export function startScroll(): () => void {
   if (!prefersReducedMotion()) {
-    lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9, touchMultiplier: 1.4 });
+    lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1.25, touchMultiplier: 1.7 });
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time: number) => lenis?.raf(time * 1000);
     gsap.ticker.add(tick);

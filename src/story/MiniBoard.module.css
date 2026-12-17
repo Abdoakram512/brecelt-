@@ -1,18 +1,79 @@
-.progress {
+/* the chapter rail across the top: a segment per chapter, the current one named under it */
+.rail {
   position: fixed;
-  inset-inline: 0;
-  top: 0;
   z-index: 5;
-  height: 5px;
-  background: rgb(29 39 153 / 0.12);
+  top: 0;
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
   pointer-events: none;
+  transition: opacity var(--dur-pulse);
 }
 
-.fill {
+.rail[data-hidden='true'] {
+  opacity: 0;
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  height: 7px;
+  pointer-events: auto;
+}
+
+.segment {
+  position: relative;
+  flex-basis: 0;
+  min-width: 0;
   height: 100%;
+  padding: 0;
+  border: 0;
+  background: rgb(29 39 153 / 0.14);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/* a taller hit area than the 7px line */
+.segment::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -14px;
+}
+
+.segment > span {
+  position: absolute;
+  inset: 0;
   background: var(--ink);
   transform-origin: right center; /* RTL: fills from the right */
   transform: scaleX(0);
+}
+
+.segment[aria-current='step'] > span {
+  background: var(--ink);
+}
+
+.segment:hover {
+  background: rgb(29 39 153 / 0.3);
+}
+
+.now {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0.15rem 0.85rem 0.2rem;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.82);
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.count {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
 }
 
 /* the needs-board as a dock: five colour tiles, same order and colours as the bracelet's screen */

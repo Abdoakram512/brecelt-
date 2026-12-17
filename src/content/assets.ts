@@ -66,7 +66,7 @@ export const STILLS = {
 } as const satisfies Record<string, StillAsset>;
 
 export type FileCode = keyof typeof AUDIO;
-export type AudioCode = FileCode;
+export type AudioCode = FileCode | import('../core/synth').SynthCode;
 export type StillCode = keyof typeof STILLS;
 
 export const ALL_ASSETS: readonly Asset[] = [

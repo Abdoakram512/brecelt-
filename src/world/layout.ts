@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { range, smooth } from '../story/chapters';
+import { arriveAfter as A, holdBefore as B, range, smooth } from '../story/chapters';
 
 /**
  * Where everything sits in the one 3D world, and where the camera is at every point of the story.
@@ -39,26 +39,26 @@ export const KEYS: Key[] = [
   { p: 1.25, pos: [2.9, 2.0, 3.6], look: [-0.1, 0.5, -0.1] },
   { p: 1.85, pos: [2.3, 1.15, 2.35], look: [0.2, 0.45, 0.1] },
   // cut 2.0 → the crowd (jump while the ripple covers the screen: 1.95 … 2.06)
-  { p: 1.965, pos: [2.15, 1.05, 2.2], look: [0.2, 0.45, 0.1] },
-  { p: 2.04, pos: [4.25, 8.8, 5.13], look: [1.45, 6.0, -0.67] }, // slid right so the crowd sits left of the statistic
+  { p: B(2.0), pos: [2.15, 1.05, 2.2], look: [0.2, 0.45, 0.1] },
+  { p: A(2.0), pos: [4.25, 8.8, 5.13], look: [1.45, 6.0, -0.67] }, // slid right so the crowd sits left of the statistic
   { p: 2.8, pos: [3.38, 7.6, 3.99], look: [1.48, 6.1, -0.61] },
   // cut 3.0 → the bracelet (2.91 … 3.05)
-  { p: 2.93, pos: [3.3, 7.5, 3.9], look: [1.48, 6.1, -0.61] },
-  { p: 3.035, pos: h(2.0, 0.6, 11.0), look: h(0, 0, 0) },
+  { p: B(3.0), pos: [3.3, 7.5, 3.9], look: [1.48, 6.1, -0.61] },
+  { p: A(3.0), pos: h(2.0, 0.6, 11.0), look: h(0, 0, 0) },
   { p: 3.9, pos: h(0, 0.3, 9.2), look: h(0, 0, 0) },
   { p: 4.18, pos: h(0, 0.2, 7.6), look: h(0, 0, 0) },
   // cut 4.3 → the kitchen, the bracelet now on his wrist (4.25 … 4.34)
-  { p: 4.265, pos: h(0, 0.2, 7.2), look: h(0, 0, 0) },
-  { p: 4.325, pos: [3.6, 2.6, 4.4], look: [0, 0.4, 0] },
+  { p: B(4.3), pos: h(0, 0.2, 7.2), look: h(0, 0, 0) },
+  { p: A(4.3), pos: [3.6, 2.6, 4.4], look: [0, 0.4, 0] },
   { p: 4.7, pos: [2.5, 1.35, 2.7], look: [0.3, 0.45, 0.2] },
   { p: 4.92, pos: [3.0, 1.9, 3.4], look: [0, 0.45, 0] },
   // cut 5.0 → the bracelet, for its language (4.95 … 5.06)
-  { p: 4.965, pos: [3.1, 1.95, 3.5], look: [0, 0.45, 0] },
-  { p: 5.05, pos: h(0, 0.4, 8.2), look: h(0, 0, 0) },
+  { p: B(5.0), pos: [3.1, 1.95, 3.5], look: [0, 0.45, 0] },
+  { p: A(5.0), pos: h(0, 0.4, 8.2), look: h(0, 0, 0) },
   { p: 5.85, pos: h(0, 0.4, 8.2), look: h(0, 0, 0) },
   // cut 6.0 → the town (5.91 … 6.02)
-  { p: 5.93, pos: h(0, 0.4, 8.0), look: h(0, 0, 0) },
-  { p: 6.012, pos: t(-3.0, 2.4, 3.6), look: t(-4.0, 0.55, -0.5) },
+  { p: B(6.0), pos: h(0, 0.4, 8.0), look: h(0, 0, 0) },
+  { p: A(6.0), pos: t(-3.0, 2.4, 3.6), look: t(-4.0, 0.55, -0.5) },
   { p: 6.17, pos: t(-3.2, 2.1, 3.2), look: t(-4.0, 0.6, -0.5) },
   { p: 6.3, pos: t(-1.5, 4.2, 7.5), look: t(-1.0, 1.0, 0) },
   { p: 6.46, pos: t(2.4, 3.0, 5.6), look: t(3.4, 0.8, -0.3) },
@@ -67,13 +67,13 @@ export const KEYS: Key[] = [
   { p: 6.86, pos: t(0.5, 5.0, 8.2), look: t(0, 1.0, 0) },
   { p: 6.96, pos: t(-3.1, 2.2, 3.4), look: t(-4.0, 0.6, -0.5) },
   // cut 7.0 → inside the bracelet (6.97 … 7.05)
-  { p: 6.98, pos: t(-3.1, 2.2, 3.4), look: t(-4.0, 0.6, -0.5) },
-  { p: 7.035, pos: h(0, 0.8, 10), look: h(0, 0, 0) },
+  { p: B(7.0), pos: t(-3.1, 2.2, 3.4), look: t(-4.0, 0.6, -0.5) },
+  { p: A(7.0), pos: h(0, 0.8, 10), look: h(0, 0, 0) },
   { p: 7.9, pos: h(0, 1.0, 10.5), look: h(0, 0, 0) },
   { p: 8.1, pos: h(0, 1.6, 9.2), look: h(0, 0, 0) },
   // cut 9.0 → the crowd again, now to be lit by everyone (8.93 … 9.04)
-  { p: 8.94, pos: h(0, 1.6, 9.0), look: h(0, 0, 0) },
-  { p: 9.03, pos: [4.6, 10.0, 6.6], look: [1.5, 6.0, -0.4] }, // the island left of the words, like «number»
+  { p: B(9.0), pos: h(0, 1.6, 9.0), look: h(0, 0, 0) },
+  { p: A(9.0), pos: [4.6, 10.0, 6.6], look: [1.5, 6.0, -0.4] }, // the island left of the words, like «number»
   { p: 9.6, pos: [4.1, 9.3, 5.8], look: [1.5, 6.1, -0.5] },
   { p: 10.0, pos: [5.1, 10.6, 7.3], look: [1.6, 6.0, -0.4] },
 ];

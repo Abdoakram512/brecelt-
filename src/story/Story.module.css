@@ -269,6 +269,19 @@
   font-weight: 600;
 }
 
+.parts li {
+  transition: background-color 0.3s ease, opacity 0.3s ease, scale 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.6);
+}
+
+.parts li[data-in='false'] {
+  opacity: 0.45;
+  scale: 0.92;
+}
+
+.parts li[data-in='true'] {
+  background: var(--sun);
+}
+
 /* ── light ── */
 .again {
   display: inline-flex;
@@ -646,6 +659,24 @@
   font-weight: 700;
   white-space: nowrap;
   will-change: transform, opacity;
+}
+
+/* ── inside: what each part does ── */
+.jobs {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jobs li {
+  padding: 0.45rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 /* ── team ── */

@@ -5,12 +5,13 @@ import { T } from '../components/Text';
 import { site } from '../content/site';
 import { developers, team } from '../content/team';
 import type { Txt } from '../content/types';
+import type { AudioCode } from '../content/assets';
 import { CARD_H, CARD_W, drawCard } from '../core/card';
 import { muteMic, stopMic } from '../core/mic';
 import { ensurePlaying, playSound, setAmbience, setMuffle, setSoundOn } from '../core/sound';
 import { chapterKeys, scrollToChapter, setScrollLocked, startScroll, trackChapters } from '../core/scroll';
 import Haptics from '../sections/Haptics';
-import { CHAPTER_VH, CHAPTERS, HASH_TO_CHAPTER, local, range, story, type ChapterId } from './chapters';
+import { CHAPTER_VH, CHAPTERS, HASH_TO_CHAPTER, local, range, smooth as smoothstep, story, type ChapterId } from './chapters';
 import { SignalFlash, VoiceCall } from './Feel';
 import { Autoplay, setAutoplay } from './Autoplay';
 import { Together } from './Together';
@@ -46,6 +47,24 @@ function Beat({ ch, from, to, className, children }: { ch: ChapterId; from: numb
   );
 }
 
+/**
+ * Sounds tied to what happens on screen (only when scrolling forward through them): the parts
+ * clicking together, the signature once it is whole, the wake, the coming apart, the reply leaving.
+ */
+const CUES: Array<[number, AudioCode]> = [
+  // one click per part, as its name lights up (BuildParts: 0.18 + i × 0.12)
+  [3.18, 'A16'],
+  [3.3, 'A16'],
+  [3.42, 'A16'],
+  [3.54, 'A16'],
+  [3.66, 'A16'],
+  [3.78, 'A11'],
+  [4.02, 'A1'],
+  [6.74, 'A3'],
+  [7.05, 'A9'],
+  [8.14, 'A11'],
+];
+
 /** One loop moves every beat (no React re-render while scrolling). */
 function useBeats() {
   useEffect(() => {
@@ -53,6 +72,8 @@ function useBeats() {
     let s = story.p;
     let prevLc = local(s, 'call');
     let prevLl = local(s, 'light');
+    let prevS = s;
+    let lastLine = 0;
     const beats = Array.from(document.querySelectorAll<HTMLElement>('[data-beat]')).map((el) => ({
       el,
       ch: el.dataset.beat as ChapterId,
@@ -69,7 +90,13 @@ function useBeats() {
         const o = Math.min(a, z);
         b.el.style.opacity = o.toFixed(3);
         b.el.style.setProperty('--shift', `${((1 - a) * 28 - (1 - z) * 28).toFixed(1)}px`);
-        b.el.dataset.on = o > 0.5 ? 'true' : 'false';
+        const on = o > 0.5;
+        // a new line arrives with one soft note (not more than one every half second)
+        if (on && b.el.dataset.on === 'false' && s > prevS && performance.now() - lastLine > 500) {
+          lastLine = performance.now();
+          playSound('A15');
+        }
+        b.el.dataset.on = on ? 'true' : 'false';
       }
       // hearing loss, made audible: the «call» chapter muffles every sound; the bracelet clears it
       // the mother's voice (A10): muffled twice in «call», then clear in «light» once he wears the bracelet
@@ -90,6 +117,8 @@ function useBeats() {
         ensurePlaying('A10');
         muteMic(5600); // the mother's recording is not the visitor's call
       }
+      for (const [at, code] of CUES) if (prevS < at && s >= at && s - prevS < 0.25) playSound(code);
+      prevS = s;
       prevLc = lc;
       prevLl = ll;
       raf = requestAnimationFrame(frame);
@@ -168,13 +197,68 @@ function Intro({ onStart }: { onStart: (name: string, sound: boolean, auto?: boo
   );
 }
 
+/** «٢٣٫٦٪» → 23.6 */
+function parseArabicNumber(s: string): number {
+  const ascii = s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace('٫', '.');
+  return Number.parseFloat(ascii.replace(/[^\d.]/g, ''));
+}
+
+/** The parts named as they fly into place (in step with the 3D build and its clicks). */
+function BuildParts() {
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      const lb = local(story.p, 'build');
+      list.current?.querySelectorAll('li').forEach((li, i) => {
+        const on = lb > 0.18 + i * 0.12 ? 'true' : 'false';
+        if (li.dataset.in !== on) li.dataset.in = on;
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return (
+    <ul ref={list} className={styles.parts}>
+      {site.story.build.parts.text.split('، ').map((p) => (
+        <li key={p} data-in="false">
+          {p}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Statistic() {
   const raw = site.problem.statistic.value.text;
   const num = raw.match(/\(([^)]+)\)/)?.[1] ?? '';
   const sentence = raw.replace(/\s*\([^)]*\)/, '');
+  // the number counts up as the crowd lights, and settles on the sourced figure
+  const out = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const target = parseArabicNumber(num);
+    if (!Number.isFinite(target)) return;
+    const digits = num.includes('٫') ? 1 : 0;
+    let raf = 0;
+    let shown = '';
+    const tick = () => {
+      const k = smoothstep(range(local(story.p, 'number'), 0.1, 0.4));
+      const text = k >= 1 ? num : (target * k).toLocaleString('ar-EG', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + '٪';
+      if (text !== shown && out.current) {
+        shown = text;
+        out.current.textContent = text;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [num]);
   return (
     <figure className={styles.stat} data-placeholder={import.meta.env.DEV && site.problem.statistic.value.placeholder ? 'true' : undefined}>
-      <span className={styles.statNum}>{num}</span>
+      <span ref={out} className={styles.statNum} aria-label={num}>
+        {num}
+      </span>
       <figcaption>
         <p className={styles.statLine}>{sentence}</p>
         <a className={styles.source} href={site.problem.statistic.sourceUrl.text} target="_blank" rel="noreferrer">
@@ -611,19 +695,19 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
           </Sticker>
         </h2>
       </Beat>
-      <Beat ch="call" from={0.46} to={0.9} className={`${styles.side} ${styles.top} ${styles.muffled}`}>
+      <Beat ch="call" from={0.46} to={0.86} className={`${styles.side} ${styles.top} ${styles.muffled}`}>
         <Sticker tone={TONE.coral} tilt={1.5} big>
           <T t={site.story.call.second} />
         </Sticker>
         <T t={site.story.call.muffled} as="p" className={styles.small} />
       </Beat>
-      <Beat ch="call" from={0.2} to={0.9} className={`${styles.foot} ${styles.footSide}`}>
+      <Beat ch="call" from={0.2} to={0.86} className={`${styles.foot} ${styles.footSide}`}>
         <VoiceCall mode="call" fallback={callAgain} />
       </Beat>
     </>
   ),
   number: () => (
-    <Beat ch="number" from={0.1} to={0.86} className={styles.side}>
+    <Beat ch="number" from={0.1} to={0.8} className={styles.side}>
       <h2 id="ch-number">
         <Sticker tone={TONE.paper}>
           <T t={site.story.number.crowd} />
@@ -639,23 +723,19 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
           <T t={site.story.build.line} />
         </Sticker>
       </h2>
-      <ul className={styles.parts}>
-        {site.story.build.parts.text.split('، ').map((p) => (
-          <li key={p}>{p}</li>
-        ))}
-      </ul>
+      <BuildParts />
     </Beat>
   ),
   light: ({ callAgain }) => (
     <>
-      <Beat ch="light" from={0.0} to={0.2} className={styles.side}>
+      <Beat ch="light" from={0.0} to={0.18} className={styles.side}>
         <h2 id="ch-light">
           <Sticker tone={TONE.sun} big>
             <Fill t={site.story.light.woke} />
           </Sticker>
         </h2>
       </Beat>
-      <Beat ch="light" from={0.36} to={0.6} className={styles.side}>
+      <Beat ch="light" from={0.4} to={0.6} className={styles.side}>
         <Sticker tone={TONE.mint} big>
           <T t={site.story.light.line} />
         </Sticker>
@@ -692,9 +772,15 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
         </h2>
         <NeedPicker />
       </Beat>
-      <Beat ch="journey" from={0.19} to={0.5} className={styles.side}>
+      <Beat ch="journey" from={0.19} to={0.34} className={styles.side}>
         <Sticker tone={TONE.paper} tilt={1.5}>
           <T t={site.story.journey.sent} />
+        </Sticker>
+        <SentChip />
+      </Beat>
+      <Beat ch="journey" from={0.34} to={0.5} className={styles.side}>
+        <Sticker tone={TONE.sky} tilt={-1.5}>
+          <T t={site.story.journey.crossing} />
         </Sticker>
         <SentChip />
       </Beat>
@@ -710,13 +796,13 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
         </Sticker>
         <ReplyPicker />
       </Beat>
-      <Beat ch="journey" from={0.74} to={0.91} className={styles.side}>
+      <Beat ch="journey" from={0.74} to={0.9} className={styles.side}>
         <Sticker tone={TONE.paper} tilt={-1.5}>
           <T t={site.story.journey.replySent} />
         </Sticker>
         <ReplyChip />
       </Beat>
-      <Beat ch="journey" from={0.91} to={0.965} className={styles.side}>
+      <Beat ch="journey" from={0.9} to={0.95} className={styles.side}>
         <Sticker tone={TONE.mint} tilt={1.5}>
           <Fill t={site.story.journey.back} />
         </Sticker>
@@ -725,17 +811,36 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
     </>
   ),
   inside: () => (
-    <Beat ch="inside" from={0.08} to={0.4} className={styles.side}>
-      <h2 id="ch-inside">
-        <Sticker tone={TONE.sky} big>
-          <T t={site.story.inside.title} />
+    <>
+      <Beat ch="inside" from={0.08} to={0.36} className={`${styles.side} ${styles.narrow}`}>
+        <h2 id="ch-inside">
+          <Sticker tone={TONE.sky} big>
+            <T t={site.story.inside.title} />
+          </Sticker>
+        </h2>
+        <T t={site.story.inside.hint} as="p" className={styles.small} />
+      </Beat>
+      <Beat ch="inside" from={0.36} to={0.68} className={`${styles.side} ${styles.narrow}`}>
+        <Sticker tone={TONE.sun} tilt={1.5}>
+          <T t={site.story.inside.jobs} />
         </Sticker>
-      </h2>
-      <T t={site.story.inside.hint} as="p" className={styles.small} />
-    </Beat>
+        <ul className={styles.jobs}>
+          {site.story.inside.each.map((j, i) => (
+            <li key={i}>
+              <T t={j} />
+            </li>
+          ))}
+        </ul>
+      </Beat>
+      <Beat ch="inside" from={0.68} to={0.96} className={`${styles.side} ${styles.narrow}`}>
+        <Sticker tone={TONE.mint} tilt={-1.5}>
+          <T t={site.story.inside.small} />
+        </Sticker>
+      </Beat>
+    </>
   ),
   team: () => (
-    <Beat ch="team" from={0.05} to={0.85} className={`${styles.side} ${styles.teamBeat}`}>
+    <Beat ch="team" from={0.05} to={0.78} className={`${styles.side} ${styles.teamBeat}`}>
       <h2 id="ch-team">
         <Sticker tone={TONE.paper} big>
           <T t={site.story.team.title} />

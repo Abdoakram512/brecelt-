@@ -163,7 +163,11 @@ function playSignal(kind: SignalKind): void {
   });
 }
 
-export type SynthCode = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A9' | 'A11';
+export type SynthCode = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A9' | 'A11' | 'A15' | 'A16';
+
+/** The words of the story arrive on a gentle walk up the scale, one note per new line. */
+const LINE_NOTES = [N.D5, N.E5, N.Fs5, N.A5, N.B5, N.A5, N.Fs5, N.E5];
+let line = 0;
 
 export const SYNTH: Record<SynthCode, () => void> = {
   /** the bracelet wakes: four notes climbing */
@@ -192,6 +196,13 @@ export const SYNTH: Record<SynthCode, () => void> = {
   },
   /** the signature: three dots */
   A11: () => arp([N.D5, N.Fs5, N.A5], 0.13, 0.38, 0.8),
+  /** a new line of the story appears: one soft note */
+  A15: () => pluck(LINE_NOTES[line++ % LINE_NOTES.length]!, 0, 0.16, 0.9),
+  /** a part clicks into place */
+  A16: () => {
+    pluck(N.A4 * 2, 0, 0.22, 0.18);
+    air(0, 0.12, 2400, 1400, 0.05);
+  },
 };
 
 export function isSynth(code: string): code is SynthCode {

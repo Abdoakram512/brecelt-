@@ -3,7 +3,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { site } from '../content/site';
 import { team } from '../content/team';
-import { playSound } from '../core/sound';
 import { local, range, smooth, story } from '../story/chapters';
 import { partDots, partLabels, partLines, setStory, useStory } from '../story/state';
 import { BraceletModel, partAnchor } from '../three/BraceletModel';
@@ -52,7 +51,8 @@ function layoutCallouts(items: Callout[], W: number, H: number): void {
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   // keep clear of the words on wide screens (they take the right side) and of the dock and toggles
   const right = W >= H ? W * 0.6 : W - EDGE;
-  const top = 72;
+  // below the corner buttons and the chapter rail (phones also have the play button there)
+  const top = W >= H ? 96 : 128;
   const bottom = H - 112;
   const half = Math.floor(items.length / 2);
   if (x1 - x0 >= (y1 - y0) * 0.8) {
@@ -93,7 +93,6 @@ export function Hero() {
   const spin = useRef<THREE.Group>(null);
   const lay = useRef<THREE.Group>(null);
   const stage = useRef<THREE.Mesh>(null);
-  const sfxState = useRef({ woke: false, opened: false });
   const teamRot = useRef(-0.9);
   const { camera, size } = useThree();
   const v = useMemo(() => new THREE.Vector3(), []);
@@ -107,20 +106,7 @@ export function Hero() {
     let ex = 1 - smooth(range(lb, 0.05, 0.75));
     if (li > -0.15) ex = smooth(range(li, 0.02, 0.6)) * (1 - smooth(range(li, 1.0, 1.15)));
     live.exploded = ex;
-    const isAwake = local(p, 'light') > 0.02;
-    if (isAwake && !sfxState.current.woke && local(p, 'light') < 0.25) {
-      sfxState.current.woke = true;
-      playSound('A1');
-    } else if (local(p, 'light') < -0.05) {
-      sfxState.current.woke = false;
-    }
-    if (li > 0.08 && li < 0.4 && !sfxState.current.opened) {
-      sfxState.current.opened = true;
-      playSound('A9');
-    } else if (li < -0.05 || li > 0.95) {
-      sfxState.current.opened = false;
-    }
-    live.awake = isAwake;
+    live.awake = local(p, 'light') > 0.02;
     const g = local(p, 'light') > 0.0 && local(p, 'light') < 0.3;
     if (g !== greet) setGreet(g);
     const s = local(p, 'team') > -0.05 ? 'team' : local(p, 'light') > 0 ? 'owner' : 'blank';
@@ -145,6 +131,8 @@ export function Hero() {
       spin.current.rotation.y = (idle + buildSpin) * (1 - wInside - wTeam) + insideY * wInside + teamRot.current * wTeam;
       spin.current.rotation.x = 0.1 * (1 - wInside - wTeam) + insideX * wInside;
       spin.current.position.y = Math.sin(t * 0.9) * 0.06 * (1 - wInside);
+      // taken apart it is wide: on wide screens slide it away from the words
+      spin.current.position.x = wide ? -0.85 * smooth(wInside) : 0;
     }
     if (lay.current) lay.current.rotation.z = (Math.PI / 2) * smooth(wTeam);
     if (stage.current) stage.current.rotation.y = t * 0.1;

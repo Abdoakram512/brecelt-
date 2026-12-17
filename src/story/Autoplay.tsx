@@ -2,11 +2,16 @@ import { useEffect, useState } from 'react';
 import { site } from '../content/site';
 import { crowd, onCrowd } from '../core/crowd';
 import { scrollByNow } from '../core/scroll';
-import { local, story } from './chapters';
+import { CUTS, cutHalf, local, story } from './chapters';
 import styles from './Autoplay.module.css';
 
-/** Reading pace, in viewport heights a second: the whole story in about three and a half minutes. */
-const PACE = 14;
+/**
+ * Pace, in viewport heights a second: a reading pace while words are on screen, quicker through
+ * the stretches between them, steady through a cut so its ripple plays out.
+ */
+const READ = 19;
+const BETWEEN = 38;
+const CUT = 24;
 /** At the shared light the story waits for the children to be lit (or this long). */
 const WAIT_MS = 25_000;
 
@@ -52,7 +57,14 @@ export function Autoplay() {
           return;
         }
       }
-      const left = scrollByNow((PACE / 100) * window.innerHeight * dt);
+      const p = story.p;
+      const inCut = CUTS.some(({ at }) => {
+        const h = cutHalf(at);
+        return p > at - h.before && p < at + h.after;
+      });
+      const reading = !!document.querySelector('[data-beat][data-on="true"]');
+      const pace = inCut ? CUT : reading ? READ : BETWEEN;
+      const left = scrollByNow((pace / 100) * window.innerHeight * dt);
       if (left < 1) {
         setAutoplay(false);
         return;

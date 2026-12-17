@@ -9,20 +9,20 @@ export type ChapterId = (typeof CHAPTERS)[number];
 
 /** Section height in viewport heights: how long each chapter lasts under the scroll. */
 export const CHAPTER_VH: Record<ChapterId, number> = {
-  silence: 160,
-  call: 340,
-  number: 240,
-  build: 280,
-  light: 360,
-  haptics: 240,
-  journey: 560,
-  inside: 300,
-  team: 260,
-  together: 340,
+  silence: 130,
+  call: 280,
+  number: 220,
+  build: 230,
+  light: 300,
+  haptics: 220,
+  journey: 420,
+  inside: 240,
+  team: 200,
+  together: 300,
 };
 
 /** Scroll (in vh) each side of a cut that the ripple takes to cover, and then to uncover, the screen. */
-export const CUT_VH = 30;
+export const CUT_VH = 24;
 
 /**
  * Cuts: where the story moves from one toy world to another. Rings of colour ripple out of the
@@ -81,3 +81,7 @@ export const HASH_TO_CHAPTER: Record<string, ChapterId> = {
   support: 'together',
   together: 'together',
 };
+
+/** Camera keys for a cut: hold the old view until the screen is covered, arrive before it opens. */
+export const holdBefore = (at: number) => at - 0.25 * cutHalf(at).before;
+export const arriveAfter = (at: number) => at + 0.15 * cutHalf(at).after;
