@@ -422,8 +422,8 @@ function Developers() {
               <img
                 className={styles.devAvatar}
                 src={dev.avatar}
-                width={512}
-                height={512}
+                width={480}
+                height={640}
                 loading="lazy"
                 decoding="async"
                 alt={dev.name.text}
