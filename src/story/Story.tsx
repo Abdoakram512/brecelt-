@@ -65,6 +65,16 @@ const CUES: Array<[number, AudioCode]> = [
   [8.14, 'A11'],
 ];
 
+const TEAM_START = 0.06;
+const TEAM_END = 0.9;
+const TEAM_TOTAL = team.students.length + 1; // 10 students + 1 supervisor
+
+/** Chapter progress fraction inside `team` that centres spotlight `slot` (0..10). */
+function teamSlotAt(slot: number): number {
+  const clamped = Math.max(0, Math.min(TEAM_TOTAL - 1, slot));
+  return TEAM_START + ((clamped + 0.5) / TEAM_TOTAL) * (TEAM_END - TEAM_START);
+}
+
 /** One loop moves every beat (no React re-render while scrolling). */
 function useBeats() {
   useEffect(() => {
@@ -72,6 +82,7 @@ function useBeats() {
     let s = story.p;
     let prevLc = local(s, 'call');
     let prevLl = local(s, 'light');
+    let prevTeamSlot = -1;
     let prevS = s;
     let lastLine = 0;
     const beats = Array.from(document.querySelectorAll<HTMLElement>('[data-beat]')).map((el) => ({
@@ -116,6 +127,22 @@ function useBeats() {
       if (crossed(prevLc, lc, 0.4) || crossed(prevLc, lc, 0.72) || crossed(prevLl, ll, 0.32)) {
         ensurePlaying('A10');
         muteMic(5600); // the mother's recording is not the visitor's call
+      }
+      // one-by-one team spotlight: scrolling steps through each of the 10 students, then the supervisor
+      const lTeam = local(s, 'team');
+      if (lTeam >= 0.02 && lTeam <= 0.96) {
+        const tNorm = range(lTeam, TEAM_START, TEAM_END);
+        const slot = Math.min(TEAM_TOTAL - 1, Math.floor(tNorm * TEAM_TOTAL));
+        if (slot !== prevTeamSlot) {
+          prevTeamSlot = slot;
+          if (getStory().name !== slot) setStory({ name: slot });
+          if (s > prevS && performance.now() - lastLine > 350) {
+            lastLine = performance.now();
+            playSound('A15');
+          }
+        }
+      } else {
+        prevTeamSlot = -1;
       }
       for (const [at, code] of CUES) if (prevS < at && s >= at && s - prevS < 0.25) playSound(code);
       prevS = s;
@@ -402,19 +429,17 @@ function PartLabels() {
   );
 }
 
-/** Separate credit section for the site developers (distinct from the students team). */
+const toArabicDigits = (n: number) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]!);
+
+/** Grand standalone credit section for the site developers (distinct from the students team). */
 function Developers() {
   return (
     <aside className={styles.developers} aria-label={developers.title.text}>
-      <div className={styles.devHead}>
-        <span className={styles.devTitle}>
+      <h2 className={styles.devBanner}>
+        <Sticker tone={TONE.sun} tilt={-1.5} big>
           <T t={developers.title} />
-        </span>
-        <a className={styles.devPhone} href={`tel:${developers.phone}`} dir="ltr">
-          <Icon name="phone" size={15} strokeWidth={2.4} />
-          <span>{developers.phone}</span>
-        </a>
-      </div>
+        </Sticker>
+      </h2>
       <ul className={styles.devList}>
         {developers.members.map((dev, i) => (
           <li key={i} className={styles.devCard}>
@@ -435,53 +460,139 @@ function Developers() {
           </li>
         ))}
       </ul>
+      <a className={styles.devPhone} href={`tel:${developers.phone}`}>
+        <span className={styles.devPhoneIcon} aria-hidden="true">
+          <Icon name="phone" size={24} strokeWidth={2.4} />
+        </span>
+        <span className={styles.devPhoneLabel}>تواصل مع فريق التطوير</span>
+        <span className={styles.devPhoneNum} dir="ltr">
+          {developers.phone}
+        </span>
+      </a>
     </aside>
   );
 }
 
+/**
+ * One-by-one spotlight for the 10 students + academic supervisor.
+ * Driven by scroll (and autoplay) so every student gets her own proud moment on screen
+ * while the 3D bracelet rotates to highlight her engraved name; Prev / Next / dots / «عرض الكل»
+ * let the visitor step or jump to any student immediately.
+ */
 function Names() {
-  const pick = useStory((s) => s.name);
-  const picked = pick >= 0 ? team.students[pick] : null;
+  const raw = useStory((s) => s.name);
+  const [showAll, setShowAll] = useState(false);
+  const totalStudents = team.students.length;
+  const slot = raw >= 0 && raw < TEAM_TOTAL ? raw : 0;
+  const isSupervisor = slot === totalStudents;
+  const student = !isSupervisor ? team.students[slot]! : null;
+
+  const jumpTo = (next: number) => {
+    const clamped = Math.max(0, Math.min(TEAM_TOTAL - 1, next));
+    playSound('A2');
+    setStory({ name: clamped });
+    scrollToChapter('team', teamSlotAt(clamped));
+  };
+
   return (
     <div className={styles.team}>
-      {picked && (
-        <div className={styles.pickedCard} role="status" aria-live="polite">
-          <span className={styles.pickedBadge}>{String(pick + 1).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]!)}</span>
-          <T t={picked} as="strong" className={styles.pickedName} />
-          <button
-            type="button"
-            className={styles.pickedClose}
-            aria-label={site.story.link.close.text}
-            onClick={() => {
-              playSound('A2');
-              setStory({ name: -1 });
-            }}
-          >
-            <Icon name="close" size={16} strokeWidth={2.4} />
-          </button>
+      <div
+        key={slot}
+        className={`${styles.spotlight} ${isSupervisor ? styles.spotlightSup : ''}`}
+        role="status"
+        aria-live="polite"
+      >
+        <div className={styles.spotMeta}>
+          <span className={styles.spotBadge}>
+            {isSupervisor
+              ? team.supervisor.role.text
+              : `${toArabicDigits(slot + 1)} / ${toArabicDigits(totalStudents)}`}
+          </span>
+          {!isSupervisor && <span className={styles.spotTag}>فريق المشروع</span>}
         </div>
-      )}
-      <ul className={styles.names} data-lenis-prevent>
-        {team.students.map((n, i) => (
-          <li key={i}>
+        <strong className={styles.spotName}>
+          {isSupervisor ? <T t={team.supervisor.name} /> : <T t={student!} />}
+        </strong>
+        <div className={styles.spotBar} aria-hidden="true">
+          <span style={{ transform: `scaleX(${((slot + 1) / TEAM_TOTAL).toFixed(4)})` }} />
+        </div>
+      </div>
+
+      <div className={styles.spotControls}>
+        <button
+          type="button"
+          className={styles.spotNav}
+          disabled={slot <= 0}
+          onClick={() => jumpTo(slot - 1)}
+        >
+          السابق
+        </button>
+        <div className={styles.spotDots} role="tablist" aria-label="أسماء الفريق">
+          {Array.from({ length: TEAM_TOTAL }, (_, i) => {
+            const sup = i === totalStudents;
+            return (
+              <button
+                key={i}
+                type="button"
+                role="tab"
+                aria-selected={slot === i}
+                aria-label={sup ? team.supervisor.name.text : team.students[i]!.text}
+                title={sup ? team.supervisor.name.text : team.students[i]!.text}
+                className={`${styles.spotDot} ${sup ? styles.spotDotSup : ''}`}
+                onClick={() => jumpTo(i)}
+              />
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          className={styles.spotNav}
+          disabled={slot >= TEAM_TOTAL - 1}
+          onClick={() => jumpTo(slot + 1)}
+        >
+          التالي
+        </button>
+      </div>
+
+      <button
+        type="button"
+        className={styles.spotAllBtn}
+        aria-expanded={showAll}
+        onClick={() => {
+          playSound('A2');
+          setShowAll((v) => !v);
+        }}
+      >
+        {showAll ? 'إخفاء القائمة' : `عرض كل الأسماء (${toArabicDigits(totalStudents)})`}
+      </button>
+
+      {showAll && (
+        <ul className={styles.names} data-lenis-prevent>
+          {team.students.map((n, i) => (
+            <li key={i}>
+              <button
+                type="button"
+                className={styles.name}
+                aria-pressed={slot === i}
+                onClick={() => jumpTo(i)}
+              >
+                <span className={styles.nameNum}>{toArabicDigits(i + 1)}</span>
+                <T t={n} />
+              </button>
+            </li>
+          ))}
+          <li>
             <button
               type="button"
-              className={styles.name}
-              aria-pressed={pick === i}
-              onClick={() => {
-                playSound('A2');
-                setStory({ name: pick === i ? -1 : i });
-              }}
+              className={`${styles.name} ${styles.nameSup}`}
+              aria-pressed={isSupervisor}
+              onClick={() => jumpTo(totalStudents)}
             >
-              <T t={n} />
+              <T t={team.supervisor.name} />
             </button>
           </li>
-        ))}
-      </ul>
-      <p className={styles.supervisor}>
-        <T t={team.supervisor.role} className={styles.supervisorRole} />
-        <T t={team.supervisor.name} as="strong" />
-      </p>
+        </ul>
+      )}
     </div>
   );
 }
@@ -577,7 +688,6 @@ function Closing() {
           <SignLesson onClose={() => setLesson(false)} />
         </Suspense>
       )}
-      <Developers />
     </div>
   );
 }
@@ -840,19 +950,18 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
     </>
   ),
   team: () => (
-    <Beat ch="team" from={0.05} to={0.78} className={`${styles.side} ${styles.teamBeat}`}>
+    <Beat ch="team" from={0.03} to={0.94} className={`${styles.side} ${styles.teamBeat}`}>
       <h2 id="ch-team">
         <Sticker tone={TONE.paper} big>
           <T t={site.story.team.title} />
         </Sticker>
       </h2>
-      <T t={site.story.team.hint} as="p" className={`${styles.small} ${styles.wideOnly}`} />
       <Names />
     </Beat>
   ),
   together: () => (
     <>
-      <Beat ch="together" from={0.06} to={0.62} className={styles.side}>
+      <Beat ch="together" from={0.05} to={0.42} className={styles.side}>
         <h2 id="ch-together">
           <Sticker tone={TONE.sun} big>
             <T t={site.story.together.title} />
@@ -861,11 +970,14 @@ const CONTENT: Record<ChapterId, (c: Ctx) => ReactNode> = {
         <T t={site.story.together.hint} as="p" className={`${styles.small} ${styles.wideOnly}`} />
         <Together />
       </Beat>
-      <Beat ch="together" from={0.62} to={1.2} className={styles.side}>
+      <Beat ch="together" from={0.42} to={0.72} className={styles.side}>
         <Sticker tone={TONE.mint} big>
           <T t={site.story.team.last} />
         </Sticker>
         <Closing />
+      </Beat>
+      <Beat ch="together" from={0.72} to={1.25} className={styles.devStage}>
+        <Developers />
       </Beat>
     </>
   ),

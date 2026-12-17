@@ -53,7 +53,7 @@ export const AUDIO = {
   A7: snd('A7', 'Urgent reminder vibration: three ascending pulses + chimes (ElevenLabs SFX)', 1.3, false, false),
   A8: snd('A8', 'World transition ripple: velvety airy swoosh (ElevenLabs SFX)', 1.0, false, false),
   A9: snd('A9', 'Bracelet exploded view: soft magnetic mechanical glide (ElevenLabs SFX)', 1.0, false, false),
-  A10: snd('A10', 'Mother’s call «يا آدم!… يا آدم، تعالى يا حبيبي، الأكل جاهز!» (ElevenLabs v3, voice: Laila) — muffled live in call, clear in light', 4.39, false, false),
+  A10: snd('A10', 'Mother’s call «يا آدم!… يا آدم! تعالى يا حبيبي، الأكل جاهز!» (ElevenLabs v3, voice: Hoda Egyptian) — muffled live in call, clear in light', 5.12, false, false),
   A11: snd('A11', 'Signature three dots: delicate kalimba bell ticks (ElevenLabs SFX)', 0.8, false, false),
   A12: snd('A12', 'Music loop: kalimba, nylon guitar, frame drum, a touch of oud (ElevenLabs Music)', 57.5, true, false),
   A13: snd('A13', 'Kitchen room tone loop: simmering pot, spoon, distant street (ElevenLabs SFX)', 10.5, true, false),

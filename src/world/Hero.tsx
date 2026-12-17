@@ -203,8 +203,9 @@ export function Hero() {
             names={strap === 'team' ? names : []}
             ownerName={strap === 'owner' ? CHILD : null}
             supervisor={team.supervisor.name.text}
-            highlightName={highlight}
+            highlightName={highlight < names.length ? highlight : -1}
             onNameClick={(i) => setStory({ name: i })}
+            onClaspClick={() => setStory({ name: names.length })}
           />
         </group>
       </group>

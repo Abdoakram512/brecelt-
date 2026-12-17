@@ -17,8 +17,8 @@ export const CHAPTER_VH: Record<ChapterId, number> = {
   haptics: 220,
   journey: 420,
   inside: 240,
-  team: 200,
-  together: 300,
+  team: 560,
+  together: 440,
 };
 
 /** Scroll (in vh) each side of a cut that the ripple takes to cover, and then to uncover, the screen. */

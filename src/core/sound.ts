@@ -72,7 +72,7 @@ function duckForVoice(): void {
   window.clearTimeout(duckTimer);
   setDucked(true);
   // Safety release in case onend doesn't fire (e.g. tab backgrounded)
-  duckTimer = window.setTimeout(() => setDucked(false), 5200);
+  duckTimer = window.setTimeout(() => setDucked(false), 5800);
 }
 
 /** A tiny silent WAV, used whenever a file is missing or fails to load. */

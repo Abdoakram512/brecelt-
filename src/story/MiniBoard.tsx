@@ -13,7 +13,7 @@ const JUMP: Record<SectionId, [ChapterId, number]> = {
   problem: ['call', 0.1],
   journey: ['journey', 0.02],
   inside: ['inside', 0.3],
-  team: ['team', 0.2],
+  team: ['team', 0.08],
   support: ['together', 0.05],
 };
 

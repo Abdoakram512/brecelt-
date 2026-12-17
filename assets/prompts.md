@@ -87,5 +87,5 @@ All bracelet UI & haptic sounds (`A1`–`A9`, `A11`) upgraded to real ElevenLabs
 | A7 | ElevenLabs SFX | Three short smartwatch vibration buzzes growing gently stronger each beat with clear warm ascending chimes | 1.3s |
 | A8 | ElevenLabs SFX | Soft velvety air whoosh transition, smooth gentle swoosh like turning a storybook page in air | 1.0s |
 | A9 | ElevenLabs SFX | Soft precise magnetic mechanical glide as small smooth plastic and metal watch parts gently separate | 1.0s |
-| A10 | eleven_v3 · Laila (`oua9NqBQkGutJTPyaTFT`) | `يا آدم! ... يا آدم، تعالى يا حبيبي، الأكل جاهز!` | 4.39s |
+| A10 | eleven_v3 · Hoda Egyptian (`meAbY2VpJkt1q46qk56T`) | `[strong Egyptian Arabic accent, warm mother calling from the kitchen] يا آدم!... [pause] يا آدم! [warmly] تعالى يا حبيبي، الأكل جاهز!` | 5.12s |
 | A11 | ElevenLabs SFX | Three tiny delicate warm bell kalimba ticks in a gentle playful rhythm | 0.8s |

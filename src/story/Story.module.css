@@ -679,87 +679,219 @@
   line-height: 1.5;
 }
 
-/* ── team ── */
+/* ── team: one-by-one student & supervisor spotlight ── */
 .team {
   display: grid;
   gap: var(--space-3);
   width: 100%;
 }
 
-.pickedCard {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 0.55rem 0.9rem;
-  border: 3px solid var(--ink);
-  border-radius: var(--radius-tile);
-  background: var(--sun);
-  box-shadow: 0 5px 0 var(--ink);
-  animation: pickedIn 240ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+.spotlight {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1.25rem 1.4rem 1.1rem;
+  border: 3.5px solid var(--ink);
+  border-radius: 26px;
+  background: var(--paper);
+  box-shadow: 0 7px 0 var(--ink);
+  animation: spotlightIn 340ms cubic-bezier(0.2, 0.9, 0.25, 1.18) both;
 }
 
-@keyframes pickedIn {
+.spotlightSup {
+  background: var(--sun);
+}
+
+@keyframes spotlightIn {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.96);
+    transform: translateY(14px) scale(0.96);
   }
 }
 
-.pickedBadge {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+.spotMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.spotBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.85rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--sun);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.spotlightSup .spotBadge {
   background: var(--ink);
   color: var(--sun);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.9rem;
 }
 
-.pickedName {
-  flex: 1;
+.spotTag {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.spotName {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.15rem;
-  line-height: 1.3;
+  font-size: clamp(1.55rem, 2.8vw, 2.35rem);
+  line-height: 1.35;
   color: var(--ink);
+  text-wrap: balance;
 }
 
-.pickedClose {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
+.spotBar {
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: rgb(29 39 153 / 0.14);
+  overflow: hidden;
+}
+
+.spotBar > span {
+  display: block;
+  height: 100%;
+  background: var(--mint);
+  transform-origin: right center;
+  transition: transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.spotlightSup .spotBar > span {
+  background: var(--ink);
+}
+
+.spotControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.spotNav {
+  min-height: 44px;
+  padding: 0.35rem 1rem;
+  border: 2.5px solid var(--ink);
+  border-radius: var(--radius-pill);
   background: var(--paper);
   color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+  transition: translate var(--dur-press), box-shadow var(--dur-press), background-color var(--dur-press);
+}
+
+.spotNav:active:not(:disabled) {
+  translate: 0 2px;
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.spotNav:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .spotNav:hover:not(:disabled) {
+    background: var(--sun);
+  }
+}
+
+.spotDots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.38rem;
+  flex: 1;
+}
+
+.spotDot {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+  cursor: pointer;
+  transition: transform var(--dur-press), background-color var(--dur-press), width var(--dur-press);
+}
+
+.spotDot[aria-selected='true'] {
+  width: 24px;
+  border-radius: var(--radius-pill);
+  background: var(--mint);
+}
+
+.spotDotSup {
+  border-color: var(--ink);
+  background: var(--sun);
+}
+
+.spotDotSup[aria-selected='true'] {
+  background: var(--ink);
+}
+
+.spotAllBtn {
+  justify-self: start;
+  min-height: 38px;
+  padding: 0.25rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.82);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .names {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.4rem;
+  max-height: 11.5rem;
+  overflow-y: auto;
   margin: 0;
-  padding: 0;
+  padding: 4px 2px 6px;
   list-style: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 .name {
-  min-height: 40px;
-  padding: 0.3rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0.25rem 0.8rem;
   border: 2px solid var(--ink);
   border-radius: var(--radius-pill);
   background: var(--paper);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--dur-press), translate var(--dur-press), box-shadow var(--dur-press);
+}
+
+.nameNum {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--wash);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
 }
 
 .name[aria-pressed='true'] {
@@ -768,62 +900,48 @@
   translate: 0 -2px;
 }
 
-.supervisor {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0.5rem 0.95rem;
-  border: 2.5px solid var(--ink);
-  border-radius: 16px;
-  background: rgb(255 255 255 / 0.88);
-  font-weight: 600;
-  font-size: 0.98rem;
+.name[aria-pressed='true'] .nameNum {
+  background: var(--ink);
+  color: var(--sun);
 }
 
-.supervisorRole {
-  padding: 0.1rem 0.6rem;
-  border-radius: var(--radius-pill);
-  background: var(--sun);
-  border: 1.5px solid var(--ink);
-  font-size: 0.82rem;
+.nameSup {
+  background: color-mix(in srgb, var(--sun) 35%, var(--paper));
   font-weight: 700;
 }
 
-/* ── developers section (separate from the students project team) ── */
+/* ── developers grand standalone stage (separate from the students project team) ── */
+.devStage {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: max(4.2rem, env(safe-area-inset-top)) var(--space-4) calc(5.8rem + env(safe-area-inset-bottom));
+}
+
 .developers {
   display: grid;
-  gap: 0.65rem;
-  width: 100%;
-  max-width: 24rem;
-  margin-top: var(--space-1);
-  padding: 0.75rem 0.95rem;
-  border: 3px solid var(--ink);
-  border-radius: 22px;
-  background: rgb(255 255 255 / 0.94);
-  box-shadow: 0 5px 0 var(--ink);
+  justify-items: center;
+  gap: 1.35rem;
+  width: min(46rem, 100%);
+  padding: 1.8rem 2rem 1.7rem;
+  border: 4px solid var(--ink);
+  border-radius: 34px;
+  background: rgb(255 255 255 / 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 0 var(--ink);
+  text-align: center;
 }
 
-.devHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.devTitle {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.95rem;
-  color: var(--ink);
+.devBanner {
+  margin: 0;
 }
 
 .devList {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
+  gap: 1.5rem;
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -832,38 +950,38 @@
 .devCard {
   display: grid;
   justify-items: center;
-  gap: 0.4rem;
-  padding: 0.55rem 0.5rem 0.45rem;
-  border: 2.5px solid var(--ink);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--wash) 65%, var(--paper));
-  box-shadow: 0 3px 0 var(--ink);
+  gap: 0.8rem;
+  padding: 1rem 1rem 0.9rem;
+  border: 3.5px solid var(--ink);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--wash) 55%, var(--paper));
+  box-shadow: 0 6px 0 var(--ink);
   transition: translate var(--dur-press), box-shadow var(--dur-press), rotate var(--dur-press);
 }
 
 .devCard:first-child {
-  rotate: -1.2deg;
+  rotate: -1.4deg;
 }
 
 .devCard:last-child {
-  rotate: 1.2deg;
+  rotate: 1.4deg;
 }
 
 @media (hover: hover) {
   .devCard:hover {
     rotate: 0deg;
-    translate: 0 -3px;
-    box-shadow: 0 6px 0 var(--ink);
+    translate: 0 -4px;
+    box-shadow: 0 9px 0 var(--ink);
   }
 }
 
 .devAvatarWrap {
   display: block;
-  width: 96px;
+  width: min(220px, 28svh, 100%);
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border: 2.5px solid var(--ink);
-  border-radius: 16px;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
   background: var(--paper);
 }
 
@@ -878,34 +996,69 @@
 .devName {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1rem;
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
   line-height: 1.25;
   color: var(--ink);
 }
 
 .devPhone {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.22rem 0.72rem;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 64px;
+  padding: 0.65rem 1.9rem;
   border-radius: var(--radius-pill);
   background: var(--sun);
-  border: 2px solid var(--ink);
+  border: 3.5px solid var(--ink);
   color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.86rem;
-  font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 2px 0 var(--ink);
-  transition: background-color var(--dur-press), color var(--dur-press), translate var(--dur-press);
+  box-shadow: 0 6px 0 var(--ink);
+  transition: background-color var(--dur-press), color var(--dur-press), translate var(--dur-press), box-shadow var(--dur-press);
+}
+
+.devPhoneIcon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--sun);
+  flex: none;
+}
+
+.devPhoneLabel {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.devPhoneNum {
+  font-family: var(--font-mono);
+  font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 @media (hover: hover) {
   .devPhone:hover {
     background: var(--ink);
     color: var(--paper);
-    translate: 0 -1px;
+    translate: 0 -2px;
+    box-shadow: 0 8px 0 color-mix(in srgb, var(--ink) 65%, black);
   }
+
+  .devPhone:hover .devPhoneIcon {
+    background: var(--sun);
+    color: var(--ink);
+  }
+}
+
+.devPhone:active {
+  translate: 0 4px;
+  box-shadow: 0 2px 0 var(--ink);
 }
 
 .closing {
@@ -1063,7 +1216,7 @@
     font-size: 0.95rem;
   }
 
-  /* team chapter on mobile: keep the 3D bracelet visible at top while all 10 names + credits scroll cleanly */
+  /* team chapter on mobile: big one-by-one spotlight card under the 3D bracelet */
   .teamBeat {
     gap: var(--space-2);
   }
@@ -1072,62 +1225,97 @@
     gap: var(--space-2);
   }
 
+  .spotlight {
+    padding: 0.9rem 1rem 0.85rem;
+    gap: 0.55rem;
+    border-radius: 22px;
+  }
+
+  .spotName {
+    font-size: clamp(1.35rem, 6.2vw, 1.85rem);
+  }
+
+  .spotNav {
+    min-height: 40px;
+    padding: 0.28rem 0.85rem;
+    font-size: 0.88rem;
+  }
+
+  .spotDots {
+    gap: 0.28rem;
+  }
+
+  .spotDot {
+    width: 9px;
+    height: 9px;
+  }
+
+  .spotDot[aria-selected='true'] {
+    width: 18px;
+  }
+
   .names {
-    max-height: 28svh;
-    overflow-y: auto;
-    padding: 2px 2px 6px;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
+    max-height: 22svh;
     gap: 0.35rem;
   }
 
   .name {
-    min-height: 36px;
-    padding: 0.25rem 0.72rem;
-    font-size: 0.86rem;
+    min-height: 34px;
+    padding: 0.22rem 0.65rem;
+    font-size: 0.84rem;
   }
 
-  .pickedCard {
-    padding: 0.4rem 0.7rem;
-  }
-
-  .pickedName {
-    font-size: 1rem;
-  }
-
-  .supervisor {
-    padding: 0.38rem 0.75rem;
-    font-size: 0.88rem;
+  /* big standalone developers section on phones */
+  .devStage {
+    padding: max(3.6rem, env(safe-area-inset-top)) var(--space-3) calc(5.2rem + env(safe-area-inset-bottom));
   }
 
   .developers {
-    padding: 0.5rem 0.7rem;
-    gap: 0.45rem;
-    border-radius: 18px;
+    padding: 1.15rem 1rem 1.1rem;
+    gap: 0.9rem;
+    border-radius: 26px;
+    border-width: 3px;
+    box-shadow: 0 7px 0 var(--ink);
   }
 
   .devList {
-    gap: 0.45rem;
+    gap: 0.8rem;
   }
 
   .devCard {
-    padding: 0.4rem 0.4rem 0.35rem;
-    gap: 0.3rem;
-    border-radius: 14px;
+    padding: 0.65rem 0.55rem 0.6rem;
+    gap: 0.5rem;
+    border-radius: 20px;
+    border-width: 3px;
   }
 
   .devAvatarWrap {
-    width: 70px;
-    border-radius: 13px;
+    width: min(148px, 100%);
+    border-radius: 16px;
   }
 
   .devName {
-    font-size: 0.88rem;
+    font-size: 1.25rem;
   }
 
   .devPhone {
-    font-size: 0.78rem;
-    padding: 0.16rem 0.58rem;
+    width: 100%;
+    min-height: 54px;
+    padding: 0.5rem 1.1rem;
+    gap: 0.55rem;
+  }
+
+  .devPhoneIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .devPhoneLabel {
+    font-size: 0.98rem;
+  }
+
+  .devPhoneNum {
+    font-size: 1.25rem;
   }
 
   .closing {
@@ -1196,13 +1384,44 @@
     width: 58px;
   }
 
+  .spotlight {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .spotName {
+    font-size: clamp(1.2rem, 5.8vw, 1.55rem);
+  }
+
+  .developers {
+    padding: 0.85rem 0.8rem;
+    gap: 0.65rem;
+  }
+
   .devAvatarWrap {
-    width: 56px;
-    border-radius: 11px;
+    width: min(116px, 100%);
+    border-radius: 14px;
   }
 
   .devCard {
-    padding: 0.32rem 0.35rem;
+    padding: 0.45rem 0.45rem 0.4rem;
+    gap: 0.35rem;
+  }
+
+  .devName {
+    font-size: 1.08rem;
+  }
+
+  .devPhone {
+    min-height: 48px;
+    padding: 0.4rem 0.9rem;
+  }
+
+  .devPhoneLabel {
+    display: none;
+  }
+
+  .devPhoneNum {
+    font-size: 1.18rem;
   }
 
   .introForm {
@@ -1428,7 +1647,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .introForm {
+  .introForm,
+  .spotlight {
     animation: none;
   }
 

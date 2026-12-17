@@ -53,9 +53,15 @@ export function layoutNames(count: number, d: Dims): NameBox[] {
   return boxes;
 }
 
+/** Target Y rotation (radians) that brings the supervisor's clasp (u = 0.75) to face the camera. */
+export function claspFocusAngle(): number {
+  return Math.PI;
+}
+
 /** Target Y rotation (radians) that brings name `index` to face the camera in the Team chapter. */
 export function nameFocusAngle(index: number, count: number, d: Dims): number | null {
-  if (index < 0 || index >= count) return null;
+  if (index === count) return claspFocusAngle();
+  if (index < 0 || index > count) return null;
   const box = layoutNames(count, d)[index];
   if (!box) return null;
   const cu = ((box.u0 + box.u1) / 2) % 1;
