@@ -2,8 +2,8 @@
 .auto {
   position: fixed;
   z-index: 30;
-  inset-block-start: max(72px, calc(env(safe-area-inset-top) + 58px));
-  inset-inline-end: 14px;
+  inset-block-start: max(70px, calc(env(safe-area-inset-top) + 64px));
+  inset-inline-end: max(12px, env(safe-area-inset-left));
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -13,6 +13,8 @@
   border: 2px solid var(--ink);
   border-radius: var(--radius-pill);
   background: rgb(255 255 255 / 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--ink);
   font: inherit;
   font-weight: 700;
@@ -24,12 +26,31 @@
   background: var(--sun);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 640px) {
   .label {
     display: none;
   }
 
   .auto {
+    inset-block-start: max(64px, calc(env(safe-area-inset-top) + 58px));
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+/* landscape phones: sit next to SoundToggle so the top-left stays single-row */
+@media (orientation: landscape) and (max-height: 540px) {
+  .label {
+    display: none;
+  }
+
+  .auto {
+    inset-block-start: max(12px, calc(env(safe-area-inset-top) + 6px));
+    inset-inline-end: max(64px, calc(env(safe-area-inset-left) + 64px));
+    min-width: 44px;
+    min-height: 44px;
     padding: 0;
     justify-content: center;
   }

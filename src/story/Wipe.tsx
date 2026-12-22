@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { site } from '../content/site';
 import { playSound } from '../core/sound';
+import { isSideBySide } from '../core/viewport';
 import { CUTS, cutHalf, story } from './chapters';
 import { fill } from './fill';
 import { useStory } from './state';
@@ -58,8 +59,8 @@ export function Wipe() {
         shown = k;
         setCut(k);
       }
-      // where the subject is: left of centre on wide screens, upper middle on phones
-      const wide = innerWidth >= innerHeight;
+      // where the subject is: left of centre on side-by-side screens, upper middle on stacked portrait
+      const wide = isSideBySide(innerWidth, innerHeight);
       const ox = wide ? innerWidth * 0.37 : innerWidth * 0.5;
       const oy = wide ? innerHeight * 0.5 : innerHeight * 0.32;
       const far = Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy)) + 8;

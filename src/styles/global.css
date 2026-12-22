@@ -72,6 +72,8 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
 }
 
 h1,
@@ -89,6 +91,11 @@ h3,
   font-size: 0.8125rem;
   direction: ltr;
   unicode-bidi: isolate;
+}
+
+button,
+a {
+  touch-action: manipulation;
 }
 
 button {

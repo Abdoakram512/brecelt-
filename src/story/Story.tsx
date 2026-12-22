@@ -8,6 +8,7 @@ import type { Txt } from '../content/types';
 import type { AudioCode } from '../content/assets';
 import { CARD_H, CARD_W, drawCard } from '../core/card';
 import { muteMic, stopMic } from '../core/mic';
+import { prefersReducedMotion } from '../core/motion';
 import { ensurePlaying, playSound, setAmbience, setMuffle, setSoundOn, stopSound } from '../core/sound';
 import { chapterKeys, scrollToChapter, setScrollLocked, startScroll, trackChapters } from '../core/scroll';
 import Haptics from '../sections/Haptics';
@@ -92,6 +93,8 @@ function useBeats() {
     let prevTeamSlot = -1;
     let voiceWindow = false;
     let lastLine = 0;
+    let lastT = performance.now();
+    const reduce = prefersReducedMotion();
     const cutHalves = CUTS.map((c) => cutHalf(c.at));
     const beats = Array.from(document.querySelectorAll<HTMLElement>('[data-beat]')).map((el) => ({
       el,
@@ -100,7 +103,17 @@ function useBeats() {
       to: Number(el.dataset.to),
     }));
     const frame = () => {
-      s += (story.p - s) * 0.2;
+      const now = performance.now();
+      const dt = Math.min(0.1, Math.max(0.001, (now - lastT) / 1000));
+      lastT = now;
+      if (reduce) {
+        s = story.p;
+        story.smooth = story.p;
+      } else {
+        const k = 1 - Math.exp(-14 * dt);
+        s += (story.p - s) * k;
+        if (Math.abs(story.p - s) < 1e-4) s = story.p;
+      }
       // w tracks the 3D world's exact smooth camera position so audio never leads or lags the visuals
       const w = story.smooth || s;
       for (const b of beats) {
@@ -479,7 +492,7 @@ function Developers() {
                 src={dev.avatar}
                 width={480}
                 height={640}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
                 alt={dev.name.text}
               />

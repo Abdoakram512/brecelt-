@@ -5,6 +5,7 @@ import { site } from '../content/site';
 import { team } from '../content/team';
 import { scrollToChapter } from '../core/scroll';
 import { playSound } from '../core/sound';
+import { isShortLandscape, isSideBySide } from '../core/viewport';
 import { local, range, smooth, story, teamSlotAt } from '../story/chapters';
 import { partDots, partLabels, partLines, setStory, useStory } from '../story/state';
 import { BraceletModel, partAnchor } from '../three/BraceletModel';
@@ -18,9 +19,9 @@ const d = DEFAULT_DIMS;
 const PARTS = site.inside.parts.map((p) => p.mesh);
 
 type Callout = { i: number; ax: number; ay: number; w: number; h: number; x: number; y: number };
-const GAP = 12; // between two labels
-const REACH = 46; // from the farthest part to its row of labels
-const EDGE = 14; // from the screen edge
+const GAP = 10; // between two labels
+const REACH = 38; // from the farthest part to its row of labels
+const EDGE = 12; // from the screen edge
 
 /** Lays labels side by side along one axis, as close to their parts as they can be without touching. */
 function pack(list: Callout[], axis: 'x' | 'y', lo: number, hi: number): void {
@@ -39,39 +40,58 @@ function pack(list: Callout[], axis: 'x' | 'y', lo: number, hi: number): void {
     c[axis] = Math.min(c[axis], edge - size(c) / 2);
     edge = c[axis] - size(c) / 2 - GAP;
   }
+  // final clamp so the first item never slips before `lo`
+  edge = lo;
+  for (const c of list) {
+    c[axis] = Math.max(c[axis], edge + size(c) / 2);
+    edge = c[axis] + size(c) / 2 + GAP;
+  }
 }
 
 /**
  * Callouts for the parts: labels in a row above and a row below the bracelet (or a column each
- * side, when the parts spread up and down), never on top of each other, each joined to its part
- * by a thin line ending in a dot.
+ * side, when the parts spread up and down), never on top of each other, never over the words,
+ * top chrome, or bottom dock.
  */
 function layoutCallouts(items: Callout[], W: number, H: number): void {
   if (!items.length) return;
+  const side = isSideBySide(W, H);
+  const shortLand = isShortLandscape(W, H);
   const xs = items.map((c) => c.ax);
   const ys = items.map((c) => c.ay);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  // keep clear of the words on wide screens (they take the right side) and of the dock and toggles
-  const right = W >= H ? W * 0.6 : W - EDGE;
-  // below the corner buttons and the chapter rail (phones also have the play button there)
-  const top = W >= H ? 96 : 128;
-  const bottom = H - 112;
+  // keep clear of the words on side-by-side screens (RTL: words occupy the right side)
+  const left = EDGE;
+  const right = side ? W * (shortLand ? 0.5 : W <= 1180 ? 0.53 : 0.58) : W - EDGE;
+  // stay cleanly below the chapter rail and corner SoundToggle / Autoplay buttons
+  const top = side ? (shortLand ? 62 : 128) : W >= 641 ? 136 : 120;
+  // on stacked portrait screens, keep callouts strictly in the upper 3D half above the copy card
+  const bottom = side ? (shortLand ? H - 64 : H - 108) : Math.min(H - 112, Math.round(H * (H < 700 ? 0.48 : 0.52)));
   const half = Math.floor(items.length / 2);
-  if (x1 - x0 >= (y1 - y0) * 0.8) {
+  const reach = shortLand || W <= 400 ? 20 : REACH;
+
+  // use horizontal top/bottom rows only if parts are spread horizontally AND each row fits without crowding
+  const availW = right - left;
+  const totalW = items.reduce((s, c) => s + c.w, 0);
+  const fitsHorizontal = totalW / 2 + half * GAP < availW - 8;
+
+  if (x1 - x0 >= (y1 - y0) * 0.8 && fitsHorizontal) {
     const byY = [...items].sort((a, b) => a.ay - b.ay);
     const hTop = Math.max(...items.map((c) => c.h));
-    const yTop = Math.max(top + hTop / 2, y0 - REACH - hTop / 2);
-    const yBot = Math.min(bottom - hTop / 2, y1 + REACH + hTop / 2);
+    const yTop = Math.max(top + hTop / 2, Math.min(bottom - hTop * 1.8, y0 - reach - hTop / 2));
+    const yBot = Math.min(bottom - hTop / 2, Math.max(yTop + hTop + GAP, y1 + reach + hTop / 2));
     byY.slice(0, half).forEach((c) => (c.y = yTop));
     byY.slice(half).forEach((c) => (c.y = yBot));
-    pack(byY.slice(0, half), 'x', EDGE, right);
-    pack(byY.slice(half), 'x', EDGE, right);
+    pack(byY.slice(0, half), 'x', left, right);
+    pack(byY.slice(half), 'x', left, right);
   } else {
     const byX = [...items].sort((a, b) => a.ax - b.ax);
     const wL = Math.max(...byX.slice(0, half).map((c) => c.w));
     const wR = Math.max(...byX.slice(half).map((c) => c.w));
-    byX.slice(0, half).forEach((c) => (c.x = Math.max(EDGE + wL / 2, x0 - REACH - wL / 2)));
-    byX.slice(half).forEach((c) => (c.x = Math.min(right - wR / 2, x1 + REACH + wR / 2)));
+    const xL = Math.max(left + wL / 2, x0 - reach - wL / 2);
+    const xR = Math.min(right - wR / 2, Math.max(xL + wL / 2 + wR / 2 + GAP, x1 + reach + wR / 2));
+    byX.slice(0, half).forEach((c) => (c.x = xL));
+    byX.slice(half).forEach((c) => (c.x = xR));
     pack(byX.slice(0, half), 'y', top, bottom);
     pack(byX.slice(half), 'y', top, bottom);
   }
@@ -114,7 +134,7 @@ export function Hero() {
     const s = local(p, 'team') > -0.05 ? 'team' : local(p, 'light') > 0 ? 'owner' : 'blank';
     if (s !== strap) setStrap(s);
 
-    const wide = size.width >= size.height;
+    const wide = isSideBySide(size.width, size.height);
     const wInside = range(li, -0.1, 0.12) * (1 - range(li, 0.95, 1.12));
     const wTeam = range(local(p, 'team'), -0.1, 0.15);
     const idle = Math.sin(t * 0.5) * 0.22;
@@ -142,6 +162,7 @@ export function Hero() {
     // inside: callouts for the parts
     const show = wInside > 0.6 && ex > 0.35;
     const alpha = String(range(ex, 0.35, 0.6));
+    const vpKey = `${Math.round(size.width)}x${Math.round(size.height)}`;
     const items: Callout[] = [];
     PARTS.forEach((part, i) => {
       const el = partLabels[i];
@@ -158,10 +179,11 @@ export function Hero() {
       v.set(a[0], a[1], a[2]);
       lay.current.localToWorld(v);
       v.project(camera);
-      // label sizes don't change: measure once
-      if (!el.dataset.w || el.dataset.w === '0') {
+      // re-measure whenever the viewport size/orientation changes
+      if (!el.dataset.w || el.dataset.w === '0' || el.dataset.vp !== vpKey) {
         el.dataset.w = String(el.offsetWidth);
         el.dataset.h = String(el.offsetHeight);
+        el.dataset.vp = vpKey;
       }
       items.push({ i, ax: (v.x * 0.5 + 0.5) * size.width, ay: (-v.y * 0.5 + 0.5) * size.height, w: Number(el.dataset.w), h: Number(el.dataset.h), x: 0, y: 0 });
     });

@@ -18,10 +18,12 @@
 /* before it is worn: one big tap target */
 .wear {
   align-self: center;
+  width: 100%;
+  max-width: 24rem;
   display: grid;
   justify-items: center;
   gap: var(--space-4);
-  padding: var(--space-5);
+  padding: var(--space-3);
   border: 0;
   background: none;
   color: var(--paper);
@@ -244,11 +246,14 @@
 .nameField {
   display: grid;
   gap: var(--space-2);
-  width: min(20rem, 84vw);
+  width: min(20rem, 100%);
   font-weight: 700;
 }
 
 .nameField input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 60px;
   padding: 0.3rem 1rem;
   border: 3px solid var(--paper);
@@ -358,6 +363,7 @@
 .shotFrame {
   position: relative;
   width: min(22rem, 88vw);
+  max-height: 58dvh;
   aspect-ratio: 1080 / 1350;
   overflow: hidden;
   border: 4px solid var(--paper);
@@ -427,21 +433,212 @@
   }
 }
 
+/* compact / short portrait phones (360×640, iPhone SE 375×667) */
 @media (max-height: 700px) {
+  .page {
+    gap: var(--space-3);
+  }
+
+  .body {
+    width: min(15.5rem, 62vw, 31dvh);
+    border-radius: 2.6rem;
+    padding: 9px;
+  }
+
+  .face {
+    padding: var(--space-3);
+    border-radius: 2rem;
+    gap: 0.35rem;
+  }
+
+  .status {
+    inset-block-start: var(--space-2);
+    font-size: 0.8rem;
+  }
+
+  .clock {
+    font-size: 1.85rem;
+  }
+
+  .name {
+    font-size: clamp(2rem, 11vw, 3rem);
+  }
+
+  .needs {
+    gap: var(--space-2);
+  }
+
+  .tiles {
+    gap: var(--space-2);
+  }
+
   .tile {
-    min-height: 4.8rem;
-    padding: var(--space-2);
+    min-height: 4.5rem;
+    padding: 0.45rem 0.35rem;
     border-radius: 18px;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
+    gap: 0.3rem;
   }
 
   .emoji {
-    font-size: 1.55rem;
+    font-size: 1.5rem;
+  }
+
+  .wear {
+    gap: var(--space-3);
+    padding: var(--space-3);
   }
 
   .wearFace {
-    width: 9.5rem;
-    height: 10.5rem;
+    width: 8.5rem;
+    height: 9.2rem;
+    border-width: 8px;
+    border-radius: 2.4rem;
+  }
+
+  .nameField input,
+  .wearBtn {
+    min-height: 52px;
+  }
+}
+
+/* portrait tablets (744×1133..1024×1366): generous centered layout */
+@media (orientation: portrait) and (min-width: 641px) {
+  .page {
+    gap: var(--space-5);
+    padding: max(var(--space-6), env(safe-area-inset-top)) var(--space-6) max(var(--space-6), env(safe-area-inset-bottom));
+  }
+
+  .body {
+    width: min(21rem, 48vw, 34dvh);
+  }
+
+  .needs {
+    width: min(30rem, 100%);
+    gap: var(--space-4);
+  }
+
+  .tile {
+    min-height: 7.2rem;
+    font-size: 1.08rem;
+  }
+
+  .wearFace {
+    width: 14rem;
+    height: 15rem;
+  }
+}
+
+/* landscape phones & landscape tablets: side-by-side bracelet + needs controller */
+@media (orientation: landscape) and (min-width: 561px) {
+  .page[data-worn='true'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: 1fr;
+    align-items: center;
+    align-content: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding-inline: max(var(--space-5), env(safe-area-inset-left)) max(var(--space-5), env(safe-area-inset-right));
+  }
+
+  .page[data-worn='true'] .body {
+    width: min(19rem, 36vw, 72dvh);
+  }
+
+  .page[data-worn='true'] .needs {
+    width: min(28rem, 100%);
+  }
+}
+
+/* short landscape phones (e.g. 844×390, 667×375): compact two-column pre-wear & worn */
+@media (orientation: landscape) and (max-height: 540px) {
+  .page {
+    padding: max(0.6rem, env(safe-area-inset-top)) max(1.2rem, env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom)) max(1.2rem, env(safe-area-inset-left));
+    gap: 1rem;
+  }
+
+  .page[data-worn='false'] .wear {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: 0.55rem 1.5rem;
+    width: min(38rem, 100%);
+    padding: 0.5rem;
+    text-align: start;
+  }
+
+  .page[data-worn='false'] .wearFace {
+    grid-row: span 3;
+    width: 8.5rem;
+    height: 9.5rem;
+    border-width: 7px;
+    border-radius: 2.2rem;
+  }
+
+  .page[data-worn='false'] .nameField {
+    width: 100%;
+    text-align: start;
+  }
+
+  .page[data-worn='false'] .nameField input {
+    min-height: 46px;
+    font-size: 1.25rem;
+  }
+
+  .page[data-worn='false'] .wearBtn {
+    min-height: 46px;
+    font-size: 1.1rem;
+    padding: 0.3rem 1.5rem;
+  }
+
+  .page[data-worn='true'] .body {
+    width: min(14.5rem, 32vw, 76dvh);
+    border-radius: 2.4rem;
+    padding: 8px;
+  }
+
+  .page[data-worn='true'] .face {
+    padding: 0.65rem;
+    border-radius: 1.85rem;
+    gap: 0.25rem;
+  }
+
+  .page[data-worn='true'] .clock {
+    font-size: 1.65rem;
+  }
+
+  .page[data-worn='true'] .name {
+    font-size: clamp(1.7rem, 5vw, 2.4rem);
+  }
+
+  .page[data-worn='true'] .needs {
+    gap: 0.4rem;
+  }
+
+  .page[data-worn='true'] .needsTitle {
+    font-size: 0.9rem;
+  }
+
+  .page[data-worn='true'] .photoBtn {
+    min-height: 36px;
+    padding: 0.2rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .page[data-worn='true'] .tiles {
+    gap: 0.45rem;
+  }
+
+  .page[data-worn='true'] .tile {
+    min-height: 3.9rem;
+    padding: 0.35rem;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    gap: 0.2rem;
+  }
+
+  .page[data-worn='true'] .note {
+    font-size: 0.78rem;
   }
 }
 

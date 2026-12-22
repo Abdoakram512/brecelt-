@@ -687,13 +687,7 @@
   margin: 0;
 }
 
-@media (max-width: 760px) {
-  .linkWrap,
-  .linkButton,
-  .corner {
-    display: none;
-  }
-
+@media (max-width: 760px), (orientation: portrait) and (max-width: 900px) {
   .link,
   .sign {
     grid-template-columns: 1fr;
@@ -706,17 +700,137 @@
   }
 
   .fingers {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
   }
 
   .finger {
     flex-direction: column;
-    padding: 0.25rem;
-    font-size: 0.78rem;
+    padding: 0.22rem 0.15rem;
+    font-size: 0.74rem;
+    text-align: center;
   }
 
   .emoji {
-    font-size: 3.6rem;
+    font-size: 3.4rem;
+  }
+
+  .qrBox {
+    width: min(232px, 68vw);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .qr {
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .backdrop {
+    padding: max(var(--space-3), env(safe-area-inset-top)) max(var(--space-3), env(safe-area-inset-right)) max(var(--space-3), env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
+  }
+
+  .dialog {
+    padding: var(--space-4);
+    border-radius: 22px;
+    max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+
+  .head {
+    margin-block-end: var(--space-3);
+  }
+
+  .picker {
+    gap: 0.4rem;
+    margin-block-end: var(--space-3);
+  }
+
+  .pick {
+    min-height: 44px;
+    padding: 0.25rem 0.75rem 0.25rem 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .pickEmoji {
+    font-size: 1.35rem;
+  }
+
+  .linkWrap,
+  .linkButton,
+  .corner {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .linkWrap,
+  .linkButton,
+  .corner {
+    display: none;
+  }
+
+  .backdrop {
+    padding: max(0.5rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  }
+
+  .dialog {
+    width: min(46rem, 100%);
+    max-height: calc(100dvh - 1rem);
+    padding: 0.85rem 1rem;
+    border-radius: 20px;
+    overflow-x: hidden;
+  }
+
+  .head {
+    margin-block-end: 0.5rem;
+  }
+
+  .title {
+    font-size: 1.2rem;
+  }
+
+  .picker {
+    gap: 0.35rem;
+    margin-block-end: 0.5rem;
+  }
+
+  .pick {
+    min-height: 40px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.86rem;
+  }
+
+  .sign {
+    grid-template-columns: minmax(0, 1fr) 10rem;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .camera {
+    max-height: 48dvh;
+    width: 100%;
+  }
+
+  .target {
+    width: 10rem;
+    gap: 0.4rem;
+  }
+
+  .emoji {
+    font-size: 2.8rem;
+  }
+
+  .fingers {
+    grid-template-columns: 1fr;
+  }
+
+  .finger {
+    flex-direction: row;
+    padding: 0.16rem 0.5rem;
+    font-size: 0.76rem;
   }
 }
 

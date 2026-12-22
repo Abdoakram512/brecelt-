@@ -170,15 +170,83 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (orientation: portrait), (max-width: 640px) {
+  .together {
+    gap: var(--space-3);
+  }
+
   .send {
-    min-height: 62px;
-    font-size: 1.35rem;
+    min-height: 60px;
+    font-size: 1.32rem;
     padding-inline: 1.6rem;
   }
 
   .meter {
-    width: 100%;
+    width: min(24rem, 100%);
+  }
+}
+
+@media (max-width: 400px), (orientation: portrait) and (max-height: 700px) {
+  .together {
+    gap: 0.55rem;
+  }
+
+  .people {
+    font-size: 0.86rem;
+    padding: 0.35rem 0.75rem;
+  }
+
+  .send {
+    min-height: 50px;
+    font-size: 1.15rem;
+    padding: 0.3rem 1.3rem;
+  }
+
+  .invite {
+    min-height: 44px;
+    padding: 0.3rem 0.95rem;
+    font-size: 0.9rem;
+  }
+
+  .meter {
+    gap: 4px;
+  }
+
+  .count {
+    font-size: 1.02rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .together {
+    gap: 0.45rem;
+  }
+
+  .people {
+    font-size: 0.82rem;
+    padding: 0.28rem 0.7rem;
+  }
+
+  .send {
+    min-height: 46px;
+    font-size: 1.08rem;
+    padding: 0.28rem 1.2rem;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  .invite {
+    min-height: 40px;
+    padding: 0.25rem 0.85rem;
+    font-size: 0.84rem;
+  }
+
+  .meter {
+    gap: 4px;
+    width: min(17rem, 100%);
+  }
+
+  .count {
+    font-size: 0.95rem;
   }
 }
 

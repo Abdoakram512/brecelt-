@@ -188,7 +188,7 @@ export default function Wrist({ code }: { code: string }) {
 
   if (!worn) {
     return (
-      <main className={styles.page}>
+      <main className={styles.page} data-worn="false">
         <form
           className={styles.wear}
           onSubmit={(e) => {
@@ -215,7 +215,7 @@ export default function Wrist({ code }: { code: string }) {
   const status = state === 'connected' ? site.story.wrist.connected.text : state === 'waiting' || state === 'error' ? site.story.wrist.lost.text : site.story.wrist.connecting.text;
   const tone = alert ? SIGNAL_COLORS[alert.kind].css : 'var(--mint)';
   return (
-    <main className={styles.page} data-shook={shook}>
+    <main className={styles.page} data-worn="true" data-shook={shook}>
       <div className={styles.body}>
         <div ref={face} className={styles.face} data-alert={alert ? 'true' : 'false'} style={{ '--tone': tone } as CSSProperties}>
           <p className={styles.status} data-state={state}>

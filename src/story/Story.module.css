@@ -32,14 +32,14 @@
   visibility: hidden;
 }
 
-/* wide screens: controls that belong to a chapter's words sit under them, not over the world */
-@media (min-width: 761px) {
+/* side-by-side screens: controls that belong to a chapter's words sit under them, not over the world */
+@media (orientation: landscape) and (min-width: 561px) {
   .foot.footSide {
     inset-inline: clamp(1.5rem, 6vw, 6rem) auto;
     width: min(34rem, 40vw);
     justify-items: start;
     text-align: start;
-    bottom: 7.5rem;
+    bottom: calc(6.5rem + env(safe-area-inset-bottom));
   }
 
   .foot.footSide .voiceRow {
@@ -97,12 +97,11 @@
 }
 
 .hero {
-  inset-inline: 0;
+  inset-inline: 11.5rem;
   top: 9vh;
   display: grid;
   justify-items: center;
   text-align: center;
-  padding-inline: 1rem;
 }
 
 /* ── stickers: thick ink outline, a solid offset like a printed toy label ── */
@@ -425,14 +424,14 @@
   line-height: 1;
 }
 
-@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+@media (max-width: 760px), (max-height: 540px), (hover: none) and (pointer: coarse) {
   .desktopOnly {
     display: none;
   }
 }
 
-/* a line that only fits beside the world, not under it */
-@media (max-width: 760px) {
+/* a line that only fits beside the world on tall landscape screens */
+@media (orientation: portrait), (max-width: 760px), (max-height: 540px) {
   .wideOnly {
     display: none;
   }
@@ -1117,404 +1116,6 @@
   font-weight: 600;
 }
 
-/* ── tablets (761px..1080px): keep words clear of the 3D subject ── */
-@media (min-width: 761px) and (max-width: 1080px) {
-  .side {
-    inset-inline-start: clamp(1rem, 3.5vw, 2.5rem);
-    width: min(26rem, 45vw);
-    gap: var(--space-4);
-  }
-
-  .hapticsBeat {
-    inset-inline-start: clamp(1rem, 3.5vw, 2.5rem);
-    width: min(24rem, 44vw);
-  }
-
-  .sticker {
-    font-size: clamp(1.35rem, 2.3vw, 1.8rem);
-  }
-
-  .big {
-    font-size: clamp(1.65rem, 3.2vw, 2.4rem);
-  }
-}
-
-/* ── phones: the world takes the top, words sit at the bottom above the dock ── */
-@media (max-width: 760px) {
-  .cardPreview {
-    width: 72px;
-  }
-
-  .side,
-  .hapticsBeat {
-    inset-inline: var(--space-4);
-    top: auto;
-    bottom: calc(5.5rem + env(safe-area-inset-bottom));
-    translate: none;
-    width: auto;
-    gap: var(--space-3);
-  }
-
-  .foot {
-    bottom: calc(5.5rem + env(safe-area-inset-bottom));
-  }
-
-  /* when a chapter has words and controls at once, the words go up top */
-  .side.top {
-    top: max(4.5rem, calc(env(safe-area-inset-top) + 3.6rem));
-    bottom: auto;
-  }
-
-  .again {
-    min-height: 50px;
-    font-size: 1.05rem;
-    padding: 0.4rem 1.15rem;
-  }
-
-  .sticker {
-    font-size: 1.28rem;
-    padding: 0.38em 0.8em 0.46em;
-  }
-
-  .big {
-    font-size: clamp(1.45rem, 6.8vw, 2.05rem);
-  }
-
-  .hero {
-    top: max(6vh, calc(env(safe-area-inset-top) + 2.5rem));
-  }
-
-  .title {
-    font-size: clamp(2.4rem, 11vw, 3.8rem);
-  }
-
-  .slogan {
-    font-size: clamp(1.05rem, 4.4vw, 1.35rem);
-  }
-
-  .small {
-    font-size: 0.94rem;
-    padding: 0.45rem 0.85rem;
-  }
-
-  .side .stat {
-    padding: var(--space-3) var(--space-4);
-    gap: var(--space-2);
-  }
-
-  .side .statNum {
-    font-size: clamp(3rem, 14vw, 4.6rem);
-  }
-
-  .statLine {
-    font-size: 1.05rem;
-  }
-
-  .source {
-    margin-top: var(--space-2);
-    font-size: 0.82rem;
-  }
-
-  .haptics :global(section) {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.4rem;
-  }
-
-  .haptics :global(.card) {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    padding: 0.5rem 0.3rem;
-    text-align: center;
-  }
-
-  .haptics :global(.card) > :first-child {
-    grid-row: auto;
-    width: 42px;
-    height: 42px;
-  }
-
-  .haptics :global(.card) svg:last-of-type {
-    display: none;
-  }
-
-  .haptics :global(.card) > span {
-    font-size: 0.92rem;
-  }
-
-  .phone {
-    width: 100%;
-    padding: var(--space-3);
-    border-radius: 22px;
-    gap: var(--space-3);
-  }
-
-  .choice {
-    min-height: 48px;
-    padding: 0.35rem 0.95rem;
-    font-size: 0.95rem;
-  }
-
-  /* team chapter on mobile: big one-by-one spotlight card under the 3D bracelet */
-  .teamBeat {
-    gap: var(--space-2);
-  }
-
-  .team {
-    gap: var(--space-2);
-  }
-
-  .spotlight {
-    padding: 0.9rem 1rem 0.85rem;
-    gap: 0.55rem;
-    border-radius: 22px;
-  }
-
-  .spotName {
-    font-size: clamp(1.35rem, 6.2vw, 1.85rem);
-  }
-
-  .spotNav {
-    min-height: 40px;
-    padding: 0.28rem 0.85rem;
-    font-size: 0.88rem;
-  }
-
-  .spotDots {
-    gap: 0.28rem;
-  }
-
-  .spotDot {
-    width: 9px;
-    height: 9px;
-  }
-
-  .spotDot[aria-selected='true'] {
-    width: 18px;
-  }
-
-  .names {
-    max-height: 22svh;
-    gap: 0.35rem;
-  }
-
-  .name {
-    min-height: 34px;
-    padding: 0.22rem 0.65rem;
-    font-size: 0.84rem;
-  }
-
-  /* big standalone developers section on phones — always fits cleanly above bottom dock */
-  .devStage {
-    padding: max(3.6rem, calc(env(safe-area-inset-top) + 2.4rem)) var(--space-3) calc(5.4rem + env(safe-area-inset-bottom));
-  }
-
-  .developers {
-    padding: 0.9rem 0.85rem;
-    gap: 0.7rem;
-    border-radius: 24px;
-    border-width: 3px;
-    box-shadow: 0 6px 0 var(--ink);
-  }
-
-  .devList {
-    gap: 0.65rem;
-  }
-
-  .devCard {
-    padding: 0.5rem 0.45rem 0.45rem;
-    gap: 0.4rem;
-    border-radius: 18px;
-    border-width: 2.5px;
-  }
-
-  .devAvatarWrap {
-    height: clamp(120px, 24svh, 195px);
-    width: auto;
-    border-radius: 15px;
-  }
-
-  .devName {
-    font-size: 1.18rem;
-  }
-
-  .devPhone {
-    width: 100%;
-    min-height: 50px;
-    padding: 0.42rem 0.95rem;
-    gap: 0.5rem;
-  }
-
-  .devPhoneIcon {
-    width: 34px;
-    height: 34px;
-  }
-
-  .devPhoneLabel {
-    font-size: 0.92rem;
-  }
-
-  .devPhoneNum {
-    font-size: 1.2rem;
-  }
-
-  .featureHint {
-    font-size: 0.8rem;
-  }
-
-  .signBox {
-    width: 100%;
-    padding: 0.5rem 0.7rem;
-  }
-
-  .closing {
-    gap: var(--space-2);
-    width: 100%;
-  }
-
-  .note {
-    font-size: 0.88rem;
-    padding: 0.4rem 0.8rem;
-  }
-
-  .intro {
-    padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
-    overflow-y: auto;
-  }
-
-  .introForm {
-    gap: var(--space-4);
-  }
-
-  .field input {
-    min-height: 58px;
-    font-size: clamp(1.3rem, 5.5vw, 1.7rem);
-  }
-
-  .start {
-    min-height: 54px;
-    padding: 0.4rem 1.4rem;
-    font-size: 1.2rem;
-  }
-}
-
-/* ── compact / small phones (iPhone SE, 360px Androids, short screens) ── */
-@media (max-width: 400px), (max-width: 760px) and (max-height: 700px) {
-  .side,
-  .hapticsBeat {
-    inset-inline: var(--space-3);
-    bottom: calc(4.9rem + env(safe-area-inset-bottom));
-    gap: var(--space-2);
-  }
-
-  .foot {
-    bottom: calc(4.9rem + env(safe-area-inset-bottom));
-  }
-
-  .sticker {
-    font-size: 1.12rem;
-  }
-
-  .big {
-    font-size: clamp(1.28rem, 6vw, 1.65rem);
-  }
-
-  .names {
-    max-height: 22svh;
-  }
-
-  .name {
-    min-height: 32px;
-    padding: 0.2rem 0.6rem;
-    font-size: 0.8rem;
-  }
-
-  .cardPreview {
-    width: 58px;
-  }
-
-  .spotlight {
-    padding: 0.75rem 0.85rem;
-  }
-
-  .spotName {
-    font-size: clamp(1.2rem, 5.8vw, 1.55rem);
-  }
-
-  .developers {
-    padding: 0.7rem 0.7rem;
-    gap: 0.55rem;
-  }
-
-  .devAvatarWrap {
-    height: clamp(100px, 21svh, 145px);
-    width: auto;
-    border-radius: 13px;
-  }
-
-  .devCard {
-    padding: 0.4rem 0.4rem 0.35rem;
-    gap: 0.3rem;
-  }
-
-  .devName {
-    font-size: 1.05rem;
-  }
-
-  .devPhone {
-    min-height: 46px;
-    padding: 0.35rem 0.85rem;
-  }
-
-  .devPhoneLabel {
-    display: none;
-  }
-
-  .devPhoneNum {
-    font-size: 1.18rem;
-  }
-
-  .introForm {
-    gap: var(--space-3);
-  }
-
-  .introAsk {
-    font-size: clamp(1.7rem, 7vw, 2.3rem);
-  }
-
-  .introPromise {
-    font-size: 1rem;
-  }
-}
-
-/* ── landscape phones (short height, wide width) ── */
-@media (max-height: 520px) and (orientation: landscape) {
-  .side,
-  .hapticsBeat {
-    inset-inline: clamp(1rem, 4vw, 2rem) auto;
-    top: 50%;
-    bottom: auto;
-    translate: 0 -50%;
-    width: min(23rem, 48vw);
-    max-height: calc(100svh - 5.5rem);
-    overflow-y: auto;
-    gap: var(--space-2);
-  }
-
-  .side.top {
-    top: 50%;
-  }
-
-  .names {
-    max-height: 28svh;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wheel::after {
-    animation: none;
-  }
-}
-
 /* ── the opening screen: name + sound, over the grey, blurred kitchen ── */
 .intro {
   position: fixed;
@@ -1665,15 +1266,14 @@
   letter-spacing: calc(var(--muffle, 0) * 0.04em);
 }
 
-/* the statistic sits beside the crowd, not centred */
-/* build: the exploded bracelet is wide, so its words take a slimmer column */
-@media (min-width: 761px) {
+/* build & inside: the exploded bracelet is wide, so its words take a slimmer column in landscape */
+@media (orientation: landscape) and (min-width: 561px) and (min-height: 541px) {
   .side.narrow {
-    width: min(27rem, 32vw);
+    width: min(27rem, 34vw);
   }
 
   .side.narrow .sticker {
-    font-size: clamp(1.8rem, 2.9vw, 2.7rem);
+    font-size: clamp(1.5rem, 2.7vw, 2.5rem);
   }
 }
 
@@ -1695,7 +1295,999 @@
   justify-items: start;
 }
 
+/* ── landscape tablets (1024×768..1280×800): balanced side-by-side beside the 3D world ── */
+@media (orientation: landscape) and (min-width: 561px) and (max-width: 1280px) and (min-height: 541px) {
+  .side {
+    inset-inline-start: clamp(1.25rem, 3.5vw, 3rem);
+    width: min(29rem, 42vw);
+    gap: var(--space-4);
+  }
+
+  .teamBeat {
+    top: calc(50% - 26px);
+    gap: var(--space-3);
+  }
+
+  .names {
+    max-height: min(8.8rem, 15.5svh);
+    padding: 6px;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.72);
+  }
+
+  .hapticsBeat {
+    inset-inline-start: clamp(1.25rem, 3.5vw, 3rem);
+    width: min(25rem, 42vw);
+    gap: var(--space-3);
+  }
+
+  .foot.footSide {
+    inset-inline: clamp(1.25rem, 3.5vw, 3rem) auto;
+    width: min(29rem, 42vw);
+    bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  .sticker {
+    font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+  }
+
+  .big {
+    font-size: clamp(1.55rem, 2.9vw, 2.3rem);
+  }
+
+  .devStage {
+    padding: max(4rem, calc(env(safe-area-inset-top) + 2.8rem)) var(--space-4) calc(6.2rem + env(safe-area-inset-bottom));
+  }
+
+  .developers {
+    width: min(44rem, 100%);
+    gap: clamp(0.65rem, 1.6svh, 1.1rem);
+  }
+
+  .devAvatarWrap {
+    height: clamp(128px, 24svh, 205px);
+  }
+}
+
+/* ── stacked mode: ALL portrait phones & portrait tablets (aligned with World.tsx aspect < 1) ── */
+@media (orientation: portrait), (max-width: 560px) {
+  .side,
+  .hapticsBeat {
+    inset-inline: var(--space-4);
+    top: auto;
+    bottom: calc(5.6rem + env(safe-area-inset-bottom));
+    translate: none;
+    width: auto;
+    gap: var(--space-3);
+  }
+
+  .foot {
+    bottom: calc(5.6rem + env(safe-area-inset-bottom));
+  }
+
+  /* when a chapter has words and controls at once (call), the words go up top clear of chrome */
+  .side.top {
+    top: max(4rem, calc(env(safe-area-inset-top) + 3.2rem));
+    bottom: auto;
+    inset-inline: var(--space-4) 4.4rem;
+  }
+
+  .hero {
+    top: max(4.6rem, calc(env(safe-area-inset-top) + 3.6rem));
+    inset-inline: 4.4rem;
+  }
+}
+
+/* ── portrait tablets (iPad Mini 744×1133, iPad 768×1024, Tab S9 800×1280, Air 820×1180, Pro 834/1024) ── */
+@media (orientation: portrait) and (min-width: 641px) {
+  .side,
+  .hapticsBeat {
+    inset-inline: 0;
+    margin-inline: auto;
+    width: min(40rem, calc(100vw - 4rem));
+    bottom: calc(6.3rem + env(safe-area-inset-bottom));
+    gap: var(--space-4);
+  }
+
+  .side.top {
+    top: max(4.6rem, calc(env(safe-area-inset-top) + 3.5rem));
+    inset-inline: 2rem 12rem;
+    margin-inline: 0;
+    width: auto;
+  }
+
+  .hero {
+    top: max(5.2rem, calc(env(safe-area-inset-top) + 4rem));
+    inset-inline: 11.5rem;
+  }
+
+  .foot {
+    bottom: calc(6.3rem + env(safe-area-inset-bottom));
+  }
+
+  .sticker {
+    font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  }
+
+  .big {
+    font-size: clamp(1.85rem, 3.6vw, 2.65rem);
+  }
+
+  .haptics :global(section) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .haptics :global(.card) {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: 0.8rem 0.65rem;
+    gap: 0.45rem;
+  }
+
+  .haptics :global(.card) > :first-child {
+    grid-row: auto;
+    width: 48px;
+    height: 48px;
+  }
+
+  .haptics :global(.card) svg {
+    height: 20px;
+  }
+
+  .haptics :global(.card) > span {
+    font-size: 1rem;
+  }
+
+  .phone {
+    width: min(26rem, 100%);
+  }
+
+  .names {
+    max-height: 20svh;
+  }
+
+  .devStage {
+    padding: max(4.8rem, calc(env(safe-area-inset-top) + 3.4rem)) var(--space-5) calc(6.8rem + env(safe-area-inset-bottom));
+  }
+
+  .developers {
+    width: min(42rem, 100%);
+  }
+
+  .devAvatarWrap {
+    height: clamp(160px, 24svh, 245px);
+  }
+
+  .intro {
+    padding: max(4.8rem, calc(env(safe-area-inset-top) + 3.8rem)) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+}
+
+/* ── portrait phones (<= 640px): compact, thumb-friendly, always clear of dock & top chrome ── */
+@media (max-width: 640px) {
+  .cardPreview {
+    width: 68px;
+  }
+
+  .partLabel {
+    font-size: 0.8rem;
+    padding: 0.22rem 0.62rem;
+    border-width: 2px;
+  }
+
+  .again {
+    min-height: 48px;
+    font-size: 1.02rem;
+    padding: 0.38rem 1.1rem;
+  }
+
+  .sticker {
+    font-size: 1.24rem;
+    padding: 0.36em 0.78em 0.44em;
+  }
+
+  .big {
+    font-size: clamp(1.4rem, 6.4vw, 1.98rem);
+  }
+
+  .title {
+    font-size: clamp(2.25rem, 10.5vw, 3.6rem);
+  }
+
+  .slogan {
+    font-size: clamp(1.02rem, 4.2vw, 1.3rem);
+  }
+
+  .small {
+    font-size: 0.92rem;
+    padding: 0.42rem 0.8rem;
+  }
+
+  .side .stat {
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-2);
+  }
+
+  .side .statNum {
+    font-size: clamp(2.9rem, 13.5vw, 4.4rem);
+  }
+
+  .statLine {
+    font-size: 1.02rem;
+  }
+
+  .source {
+    margin-top: var(--space-2);
+    font-size: 0.8rem;
+  }
+
+  .haptics :global(section) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .haptics :global(.card) {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 0.5rem 0.3rem;
+    text-align: center;
+  }
+
+  .haptics :global(.card) > :first-child {
+    grid-row: auto;
+    width: 42px;
+    height: 42px;
+  }
+
+  .haptics :global(.card) svg:last-of-type {
+    display: none;
+  }
+
+  .haptics :global(.card) > span {
+    font-size: 0.9rem;
+  }
+
+  .phone {
+    width: 100%;
+    padding: var(--space-3);
+    border-radius: 22px;
+    gap: var(--space-3);
+  }
+
+  .choice {
+    min-height: 46px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.94rem;
+  }
+
+  .jobs li {
+    padding: 0.38rem 0.85rem;
+    font-size: 0.92rem;
+  }
+
+  /* team chapter on phones: keep bracelet visible above and list contained above dock */
+  .teamBeat {
+    gap: var(--space-2);
+  }
+
+  .team {
+    gap: 0.45rem;
+  }
+
+  .spotlight {
+    padding: 0.8rem 0.95rem 0.78rem;
+    gap: 0.45rem;
+    border-radius: 20px;
+  }
+
+  .spotName {
+    font-size: clamp(1.3rem, 5.8vw, 1.75rem);
+  }
+
+  .spotNav {
+    min-height: 40px;
+    padding: 0.25rem 0.8rem;
+    font-size: 0.86rem;
+  }
+
+  .spotDots {
+    gap: 0.26rem;
+  }
+
+  .spotDot {
+    width: 9px;
+    height: 9px;
+  }
+
+  .spotDot[aria-selected='true'] {
+    width: 18px;
+  }
+
+  .spotHint {
+    font-size: 0.8rem;
+  }
+
+  .names {
+    max-height: 16svh;
+    gap: 0.32rem;
+    padding: 6px;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 0.76);
+  }
+
+  .name {
+    min-height: 34px;
+    padding: 0.2rem 0.62rem;
+    font-size: 0.82rem;
+  }
+
+  /* big standalone developers section on phones — always fits cleanly above bottom dock */
+  .devStage {
+    padding: max(3.6rem, calc(env(safe-area-inset-top) + 2.6rem)) var(--space-3) calc(5.4rem + env(safe-area-inset-bottom));
+  }
+
+  .developers {
+    padding: 0.85rem 0.8rem;
+    gap: 0.62rem;
+    border-radius: 24px;
+    border-width: 3px;
+    box-shadow: 0 6px 0 var(--ink);
+  }
+
+  .devList {
+    gap: 0.6rem;
+  }
+
+  .devCard {
+    padding: 0.48rem 0.42rem 0.42rem;
+    gap: 0.35rem;
+    border-radius: 18px;
+    border-width: 2.5px;
+  }
+
+  .devAvatarWrap {
+    height: clamp(114px, 23svh, 190px);
+    width: auto;
+    border-radius: 15px;
+  }
+
+  .devName {
+    font-size: 1.14rem;
+  }
+
+  .devPhone {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.4rem 0.9rem;
+    gap: 0.5rem;
+  }
+
+  .devPhoneIcon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .devPhoneLabel {
+    font-size: 0.9rem;
+  }
+
+  .devPhoneNum {
+    font-size: 1.18rem;
+  }
+
+  .featureHint {
+    font-size: 0.79rem;
+    line-height: 1.42;
+  }
+
+  .signBox {
+    width: 100%;
+    padding: 0.48rem 0.68rem;
+    gap: 0.3rem;
+  }
+
+  .closing {
+    gap: 0.48rem;
+    width: 100%;
+  }
+
+  .note {
+    font-size: 0.84rem;
+    padding: 0.36rem 0.75rem;
+  }
+
+  .intro {
+    padding: max(4.3rem, calc(env(safe-area-inset-top) + 3.5rem)) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+
+  .introForm {
+    gap: var(--space-4);
+  }
+
+  .field input {
+    min-height: 56px;
+    font-size: clamp(1.28rem, 5.4vw, 1.65rem);
+  }
+
+  .start {
+    min-height: 52px;
+    padding: 0.4rem 1.35rem;
+    font-size: 1.18rem;
+  }
+}
+
+/* ── compact / short portrait phones (360×640, iPhone SE 375×667) ── */
+@media (max-width: 400px), (orientation: portrait) and (max-height: 700px) {
+  .side,
+  .hapticsBeat {
+    inset-inline: var(--space-3);
+    bottom: calc(5.1rem + env(safe-area-inset-bottom));
+    gap: 0.45rem;
+  }
+
+  .foot {
+    bottom: calc(5.1rem + env(safe-area-inset-bottom));
+  }
+
+  .side.top {
+    top: max(3.6rem, calc(env(safe-area-inset-top) + 2.8rem));
+    inset-inline: var(--space-3) 4.2rem;
+  }
+
+  .hero {
+    top: max(4.2rem, calc(env(safe-area-inset-top) + 3.3rem));
+    inset-inline: 4.2rem;
+  }
+
+  .sticker {
+    font-size: 1.08rem;
+    padding: 0.3em 0.72em 0.38em;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  .big {
+    font-size: clamp(1.2rem, 5.6vw, 1.58rem);
+  }
+
+  .again {
+    min-height: 44px;
+    font-size: 0.95rem;
+    padding: 0.3rem 0.95rem;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  .small {
+    font-size: 0.85rem;
+    padding: 0.35rem 0.7rem;
+  }
+
+  .jobs li {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  .names {
+    max-height: 12.5svh;
+  }
+
+  .name {
+    min-height: 32px;
+    padding: 0.18rem 0.56rem;
+    font-size: 0.78rem;
+  }
+
+  .cardPreview {
+    width: 54px;
+  }
+
+  .closing {
+    gap: 0.38rem;
+  }
+
+  .note {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.65rem;
+  }
+
+  .featureHint {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .signBox {
+    padding: 0.4rem 0.6rem;
+    gap: 0.22rem;
+    border-radius: 16px;
+  }
+
+  .spotlight {
+    padding: 0.62rem 0.8rem;
+    gap: 0.32rem;
+    border-radius: 18px;
+    box-shadow: 0 5px 0 var(--ink);
+  }
+
+  .spotName {
+    font-size: clamp(1.16rem, 5.4vw, 1.48rem);
+  }
+
+  .spotNav {
+    min-height: 36px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.82rem;
+  }
+
+  .spotHint {
+    font-size: 0.76rem;
+  }
+
+  .spotAllBtn {
+    min-height: 34px;
+    font-size: 0.8rem;
+  }
+
+  .devStage {
+    padding: max(3.4rem, calc(env(safe-area-inset-top) + 2.4rem)) var(--space-3) calc(4.9rem + env(safe-area-inset-bottom));
+  }
+
+  .developers {
+    padding: 0.65rem 0.65rem;
+    gap: 0.45rem;
+    border-radius: 20px;
+  }
+
+  .devBanner .sticker {
+    font-size: clamp(1.2rem, 5vw, 1.55rem);
+    padding: 0.22em 0.7em 0.28em;
+  }
+
+  .devAvatarWrap {
+    height: clamp(86px, 18.5svh, 138px);
+    width: auto;
+    border-radius: 13px;
+  }
+
+  .devCard {
+    padding: 0.38rem 0.38rem 0.34rem;
+    gap: 0.28rem;
+  }
+
+  .devName {
+    font-size: 1rem;
+  }
+
+  .devPhone {
+    min-height: 44px;
+    padding: 0.32rem 0.8rem;
+  }
+
+  .devPhoneIcon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .devPhoneLabel {
+    display: none;
+  }
+
+  .devPhoneNum {
+    font-size: 1.12rem;
+  }
+
+  .intro {
+    padding: max(4rem, calc(env(safe-area-inset-top) + 3.2rem)) var(--space-3) max(var(--space-3), env(safe-area-inset-bottom));
+  }
+
+  .introForm {
+    gap: 0.75rem;
+  }
+
+  .introAsk {
+    font-size: clamp(1.65rem, 6.8vw, 2.2rem);
+  }
+
+  .introPromise {
+    font-size: 0.96rem;
+  }
+
+  .field input {
+    min-height: 52px;
+  }
+
+  .start {
+    min-height: 48px;
+    font-size: 1.1rem;
+  }
+}
+
+/* ── landscape phones (short height <= 540px, wide width): compact side-by-side layout ── */
+@media (orientation: landscape) and (max-height: 540px) {
+  .partLabel {
+    font-size: 0.74rem;
+    padding: 0.16rem 0.55rem;
+    border-width: 2px;
+  }
+
+  .side,
+  .hapticsBeat {
+    inset-inline: clamp(0.9rem, 3vw, 1.75rem) auto;
+    top: calc(50% - 14px);
+    bottom: auto;
+    translate: 0 -50%;
+    width: min(24rem, 47vw);
+    max-height: calc(100svh - 6.8rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 6px 8px;
+    gap: 0.45rem;
+  }
+
+  .side.narrow {
+    width: min(21rem, 42vw);
+  }
+
+  .side.top {
+    top: max(2.6rem, calc(env(safe-area-inset-top) + 2.1rem));
+    translate: none;
+    max-height: 42svh;
+    overflow: visible;
+    padding-inline-end: 0;
+  }
+
+  .foot {
+    bottom: calc(3.6rem + env(safe-area-inset-bottom));
+    gap: 0.35rem;
+  }
+
+  .foot.footSide {
+    inset-inline: clamp(0.9rem, 3vw, 1.75rem) auto;
+    width: min(24rem, 47vw);
+    bottom: calc(3.6rem + env(safe-area-inset-bottom));
+  }
+
+  .hero {
+    top: max(2.6rem, calc(env(safe-area-inset-top) + 2rem));
+    inset-inline: 7.5rem;
+  }
+
+  .title {
+    font-size: clamp(2rem, 5.8vw, 3rem);
+  }
+
+  .slogan {
+    font-size: 1rem;
+    margin-top: 0.25rem;
+  }
+
+  .hello {
+    font-size: 1.05rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .sticker {
+    font-size: clamp(1rem, 2.4vw, 1.28rem);
+    padding: 0.28em 0.68em 0.36em;
+    box-shadow: 0 4px 0 var(--ink);
+    margin-block-end: 0.2rem;
+  }
+
+  .big {
+    font-size: clamp(1.12rem, 2.8vw, 1.5rem);
+  }
+
+  .small {
+    font-size: 0.82rem;
+    padding: 0.32rem 0.65rem;
+    line-height: 1.45;
+  }
+
+  .again {
+    min-height: 42px;
+    padding: 0.25rem 0.95rem;
+    font-size: 0.94rem;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  .micIcon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .voiceAlt {
+    min-height: 36px;
+    font-size: 0.84rem;
+    padding: 0.25rem 0.75rem;
+  }
+
+  .voiceNote {
+    font-size: 0.74rem;
+    padding: 0.2rem 0.6rem;
+  }
+
+  .side .stat {
+    padding: 0.5rem 0.85rem;
+    gap: 0.3rem;
+  }
+
+  .side .statNum {
+    font-size: clamp(2.3rem, 6.8vw, 3.5rem);
+  }
+
+  .statLine {
+    font-size: 0.88rem;
+  }
+
+  .source {
+    margin-top: 0.2rem;
+    font-size: 0.72rem;
+  }
+
+  .parts {
+    gap: 0.35rem;
+  }
+
+  .parts li {
+    padding: 0.22rem 0.7rem;
+    font-size: 0.82rem;
+  }
+
+  .haptics :global(section) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .haptics :global(.card) {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: 0.42rem 0.25rem;
+    gap: 0.25rem;
+  }
+
+  .haptics :global(.card) > :first-child {
+    grid-row: auto;
+    width: 36px;
+    height: 36px;
+  }
+
+  .haptics :global(.card) svg:last-of-type {
+    display: none;
+  }
+
+  .haptics :global(.card) > span {
+    font-size: 0.82rem;
+  }
+
+  .choice {
+    min-height: 40px;
+    padding: 0.25rem 0.8rem;
+    font-size: 0.86rem;
+  }
+
+  .phone {
+    padding: 0.55rem;
+    gap: 0.4rem;
+    border-radius: 18px;
+  }
+
+  .notice {
+    padding: 0.45rem 0.65rem;
+  }
+
+  .features {
+    font-size: 0.78rem;
+    gap: 0.2rem;
+  }
+
+  .jobs {
+    gap: 0.3rem;
+  }
+
+  .jobs li {
+    padding: 0.26rem 0.65rem;
+    font-size: 0.82rem;
+  }
+
+  .team {
+    gap: 0.35rem;
+  }
+
+  .spotlight {
+    padding: 0.55rem 0.75rem;
+    gap: 0.28rem;
+    border-radius: 18px;
+    border-width: 2.5px;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  .spotName {
+    font-size: 1.15rem;
+  }
+
+  .spotNav {
+    min-height: 34px;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.8rem;
+  }
+
+  .spotHint {
+    display: none;
+  }
+
+  .spotAllBtn {
+    min-height: 32px;
+    font-size: 0.78rem;
+  }
+
+  .names {
+    max-height: 20svh;
+    gap: 0.28rem;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.76);
+  }
+
+  .name {
+    min-height: 30px;
+    padding: 0.16rem 0.55rem;
+    font-size: 0.76rem;
+  }
+
+  .closing {
+    gap: 0.35rem;
+  }
+
+  .cardPreview {
+    width: 52px;
+  }
+
+  .note {
+    font-size: 0.76rem;
+    padding: 0.26rem 0.6rem;
+  }
+
+  .featureHint {
+    font-size: 0.74rem;
+    line-height: 1.3;
+  }
+
+  .signBox {
+    padding: 0.38rem 0.6rem;
+    gap: 0.2rem;
+    border-radius: 14px;
+  }
+
+  /* horizontal two-column developers card so it fits comfortably in 390px height */
+  .devStage {
+    padding: max(2.4rem, calc(env(safe-area-inset-top) + 1.8rem)) var(--space-4) calc(3.4rem + env(safe-area-inset-bottom));
+  }
+
+  .developers {
+    width: min(44rem, 100%);
+    grid-template-columns: minmax(12rem, auto) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    justify-items: center;
+    gap: 0.55rem 1rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 22px;
+    border-width: 3px;
+    box-shadow: 0 5px 0 var(--ink);
+  }
+
+  .devBanner {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .devBanner .sticker {
+    font-size: 1.25rem;
+    padding: 0.22em 0.65em 0.28em;
+  }
+
+  .devPhone {
+    grid-column: 1;
+    grid-row: 2;
+    width: 100%;
+    min-height: 42px;
+    padding: 0.28rem 0.75rem;
+    gap: 0.45rem;
+    border-width: 2.5px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .devPhoneIcon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .devPhoneLabel {
+    display: none;
+  }
+
+  .devPhoneNum {
+    font-size: 1.05rem;
+  }
+
+  .devList {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    gap: 0.6rem;
+  }
+
+  .devCard {
+    padding: 0.35rem 0.4rem;
+    gap: 0.25rem;
+    border-radius: 16px;
+    border-width: 2.5px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .devAvatarWrap {
+    height: clamp(86px, 34svh, 130px);
+    border-radius: 12px;
+    border-width: 2px;
+  }
+
+  .devName {
+    font-size: 0.98rem;
+  }
+
+  /* compact intro form for landscape phones */
+  .intro {
+    padding: max(0.75rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+    overflow-y: auto;
+  }
+
+  .introForm {
+    gap: 0.5rem;
+    width: min(34rem, 100%);
+  }
+
+  .introAsk {
+    font-size: clamp(1.45rem, 3.8vw, 1.95rem);
+  }
+
+  .introPromise {
+    font-size: 0.92rem;
+  }
+
+  .field input {
+    min-height: 44px;
+    font-size: 1.18rem;
+    padding: 0.25rem 1rem;
+    border-radius: 16px;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  .introActions {
+    gap: 0.6rem;
+  }
+
+  .start {
+    min-height: 44px;
+    padding: 0.28rem 1.2rem;
+    font-size: 1.02rem;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  .silent {
+    min-height: 36px;
+    font-size: 0.88rem;
+    padding: 0.2rem 0.65rem;
+  }
+
+  .introNote {
+    font-size: 0.78rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .wheel::after,
   .introForm,
   .spotlight {
     animation: none;

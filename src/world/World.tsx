@@ -5,6 +5,8 @@ import { Bloom, EffectComposer, HueSaturation, Vignette } from '@react-three/pos
 import type { HueSaturationEffect } from 'postprocessing';
 import * as THREE from 'three';
 import { PALETTE } from '../core/palette';
+import { prefersReducedMotion } from '../core/motion';
+import { isShortLandscape, isSideBySide } from '../core/viewport';
 import { local, range, story } from '../story/chapters';
 import { Crowd } from './Crowd';
 import { Hero } from './Hero';
@@ -47,30 +49,52 @@ function Rig({ fx }: { fx: React.RefObject<HueSaturationEffect | null> }) {
   const bg = useMemo(() => new THREE.Color(), []);
   const sun = useRef<THREE.DirectionalLight>(null);
   const mouse = useRef({ x: 0, y: 0 });
+  const reduce = useMemo(() => prefersReducedMotion(), []);
+  const coarse = useMemo(() => window.matchMedia?.('(pointer: coarse)').matches ?? false, []);
 
   useFrame((state, dt) => {
-    // ease the scroll position so the camera glides, never jumps
-    story.smooth = THREE.MathUtils.damp(story.smooth, story.p, 6.5, Math.min(dt, 0.05));
-    if (Math.abs(story.smooth - story.p) < 1e-4) story.smooth = story.p;
+    // ease the scroll position so the camera glides, never jumps (snaps for reduced motion)
+    if (reduce) {
+      story.smooth = story.p;
+    } else {
+      story.smooth = THREE.MathUtils.damp(story.smooth, story.p, 6.5, Math.min(dt, 0.05));
+      if (Math.abs(story.smooth - story.p) < 1e-4) story.smooth = story.p;
+    }
     const p = story.smooth;
     cameraAt(p, pos, look);
-    // phones: back off so the island still fits the narrow screen
-    const aspect = size.width / size.height;
-    if (aspect < 1) {
-      dir.subVectors(pos, look).multiplyScalar(Math.min(2.0, 0.74 / aspect));
+    const aspect = size.width / Math.max(1, size.height);
+    const side = isSideBySide(size.width, size.height);
+    const shortLand = isShortLandscape(size.width, size.height);
+
+    // portrait phones & tablets: back off so the island/bracelet fits comfortably in the upper zone
+    if (!side) {
+      const pull = aspect < 0.62 ? Math.min(2.05, 0.78 / aspect) : Math.min(1.55, Math.max(1.24, 0.94 / aspect));
+      dir.subVectors(pos, look).multiplyScalar(pull);
+      pos.copy(look).add(dir);
+    } else if (shortLand) {
+      // landscape phones (e.g. 844×390): pull slightly back so top/bottom aren't cropped
+      dir.subVectors(pos, look).multiplyScalar(1.18);
+      pos.copy(look).add(dir);
+    } else if (size.width <= 1180) {
+      // landscape tablets (1024×768..1180×820): gentle backoff for comfortable framing beside copy
+      dir.subVectors(pos, look).multiplyScalar(1.08);
       pos.copy(look).add(dir);
     }
-    // a little parallax from the pointer (desktop)
-    mouse.current.x = THREE.MathUtils.damp(mouse.current.x, state.pointer.x, 2, dt);
-    mouse.current.y = THREE.MathUtils.damp(mouse.current.y, state.pointer.y, 2, dt);
-    pos.x += mouse.current.x * 0.18;
-    pos.y += mouse.current.y * 0.12;
+
+    // subtle pointer parallax on fine-pointer desktop devices only
+    if (!coarse && !reduce) {
+      mouse.current.x = THREE.MathUtils.damp(mouse.current.x, state.pointer.x, 2, dt);
+      mouse.current.y = THREE.MathUtils.damp(mouse.current.y, state.pointer.y, 2, dt);
+      pos.x += mouse.current.x * 0.18;
+      pos.y += mouse.current.y * 0.12;
+    }
     camera.position.copy(pos);
     camera.lookAt(look);
-    // frame the subject beside the words: left of centre on desktop, above them on phones
+
+    // frame the subject beside the words in side-by-side mode, or above the words in stacked mode
     const cam = camera as THREE.PerspectiveCamera;
-    const ox = aspect >= 1 ? size.width * 0.13 : 0;
-    const oy = aspect >= 1 ? 0 : size.height * 0.18;
+    const ox = side ? size.width * (shortLand ? 0.19 : size.width <= 1180 ? 0.16 : 0.13) : 0;
+    const oy = side ? 0 : size.height * (size.height < 700 ? 0.2 : size.width >= 641 ? 0.115 : 0.18);
     if (!cam.view || cam.view.offsetX !== ox || cam.view.offsetY !== oy || cam.view.fullWidth !== size.width || cam.view.fullHeight !== size.height) {
       cam.setViewOffset(size.width, size.height, ox, oy, size.width, size.height);
     }
